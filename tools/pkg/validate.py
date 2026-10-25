@@ -16,6 +16,22 @@ Per package:
 Across packages (all given dirs): unique id / owner / key, global allocation overlaps, same file or same row touched
 twice, overlapping code edits, PACKAGE-hash clashes, requires/conflicts.
 Optional --pkginfo (a PACKAGE_INFO.BIN you extracted yourself; read-only): 'add' paths must be new, 'replace' must exist.
+Format 1.1 (P2.8, docs/PACKAGE-FORMAT.md §16; 1.0 packages are checked exactly as before):
+  registry      a 1.1 fighter names "registry": "registry.json" (top-level file, in the inventory); its row owner /
+                package = the manifest owner / id; layout C fighters require the engine package
+  codecs        a 1.1 row may carry "codec" (odir.v1, acab.v1, text.v1, grid-id.v1, positional.v1, append.v1,
+                pak-fill.v1, bytes.v1; tools/pkg/containers.py); key {"at": identity}: an integer, or "owner:k" for
+                append.v1. A 1.1 row without a codec may not 'add' grid rows by final index, and byte-offset rows
+                (bytes leaves) must say codec bytes.v1 (one editor per ns)
+  across        a bytes.v1 ns edited by two packages = error; a layout pin on a container another package also edits
+                = warning (the installer re-encodes it canonically, Mat Q-P28-M2)
+  string tables (P2.18, docs/PACKAGE-FORMAT.md §16.5) strtab.v1 (ability / item / item_help / bgm_name /
+                battle_voice_name; key = text id, replace needs old_sha256), manual.v1 (manual_param; key = row id),
+                cmdlist.v1 (command_list_param; key = ability id), acas.v1 (system.bin acas; "owner:N" / "main:N")
+  shared tables (P2.15, docs/PACKAGE-FORMAT.md §16.4) seco.v1 (brai seco; key "owner:N" / "set:ID" / "group:ID" /
+                "0xc0:ID" ...), assist.v1 (assist.bin; key = owner, fields.actions), catalog.v1 (update_list_param;
+                key = purchase flag, add needs fields.tab): each only on its own node; they may share the node with ONE
+                package's bytes.v1 rows (bytes first, then the identity rows)
 Exit 0 = valid (warnings allowed unless --strict), 1 = errors.
 """
 import argparse
@@ -28,6 +44,18 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import pkgformat as P  # noqa: E402
+
+# format 1.1 identity codecs (docs/PACKAGE-FORMAT.md §16; tools/pkg/containers.py CODECS_11)
+CODECS_11 = ('odir.v1', 'acab.v1', 'text.v1', 'grid-id.v1', 'positional.v1', 'append.v1', 'pak-fill.v1', 'bytes.v1',
+             'seco.v1', 'assist.v1', 'catalog.v1',
+             'strtab.v1', 'manual.v1', 'cmdlist.v1', 'acas.v1')          # P2.18 (F5)
+# P2.15 shared-table codecs: the one node each applies to (tools/pkg/containers.py LAYERED_11)
+SHARED_NS = {'seco.v1': r'^pkg:battle_non_residing\.bin!brai\.0$', 'assist.v1': r'main\.bin!assist\.bin$',
+             'catalog.v1': r'^pkg:update_list_param\.bin$'}
+# P2.18 (F5, notes/phase2/P2.18-string-codecs.md): string tables, Battle Tips topics, command charts, CPU random assist
+F5_NS = {'strtab.v1': r'(main_lang\.bin!(ability|item|item_help|bgm_name)\.bin|field_lang\.bin!battle_voice_name\.bin)$',
+         'manual.v1': r'main\.bin!manual_param\.bin$', 'cmdlist.v1': r'^pkg:command_list_param\.bin$',
+         'acas.v1': r'main\.bin!system\.bin!acas$'}
 
 SCHEMA_DIR = os.path.join(HERE, 'schema')
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -186,6 +214,115 @@ def version_ok(pkg, rel, fv):
         pkg.e('%s: format %s newer than validator %d.%d - update tools/pkg' % (rel, fv, P.FORMAT_MAJOR, P.FORMAT_MINOR))
 
 
+def _minor(fv):
+    try:
+        return int(str(fv).split('.')[1])
+    except (IndexError, ValueError):
+        return 0
+
+
+def check_11(pkg, man, tables):
+    """format 1.1 rules (only for 1.1 manifests / files)"""
+    if man.get('kind') == 'fighter':
+        if man.get('registry') != 'registry.json':
+            pkg.e('manifest: a format 1.1 fighter needs "registry": "registry.json"')
+        elif 'registry.json' not in (man.get('inventory') or {}):
+            pkg.e('registry.json: missing from the inventory')
+        else:
+            try:
+                sys.path.insert(0, os.path.join(ROOT, 'tools', 'dlc'))
+                import registry as REG
+                reg = REG.load_source(os.path.join(pkg.dir, 'registry.json'))
+                row = reg.get('row', {})
+                if row.get('owner') != man.get('owner'):
+                    pkg.e('registry.json: row.owner %r != manifest owner %r' % (row.get('owner'), man.get('owner')))
+                if reg.get('package') != man.get('id'):
+                    pkg.e('registry.json: package %r != manifest id %r' % (reg.get('package'), man.get('id')))
+            except (OSError, ValueError, KeyError, TypeError) as ex:
+                pkg.e('registry.json: cannot read (%s)' % ex)
+        if 'C' in man.get('layouts', []) and not any(r.get('id') == 'engine' for r in man.get('requires', [])):
+            pkg.e('manifest: layout C needs requires engine')
+        if man.get('features'):
+            pkg.w('manifest: features in a 1.1 fighter (the registry source is the one source)')
+    elif man.get('kind') == 'engine':
+        if man.get('registry'):
+            pkg.e('manifest: the engine package has no registry source')
+        for t, doc in pkg.patches.items():
+            if doc.get('set') != 'engine':
+                pkg.e('patches/%s.json: set %r in the engine package (must be engine)' % (t, doc.get('set')))
+    try:
+        import containers as K
+    except ImportError:
+        K = None
+    for t, doc in pkg.rows.items():
+        if _minor(doc.get('format_version')) < 1:
+            continue
+        rel = 'rows/%s.json' % t
+        if doc.get('codec') is not None:
+            pkg.e('%s: format 1.1 puts the codec on each row, not on the file' % rel)
+        for i, row in enumerate(doc.get('rows', [])):
+            w = '%s rows[%d]' % (rel, i)
+            c, at = row.get('codec'), (row.get('key') or {}).get('at')
+            ns = row.get('ns', '')
+            spec = K.leaf_codec(ns) if K else None
+            if c is not None and c not in CODECS_11:
+                pkg.e('%s: unknown codec %r' % (w, c))
+            elif c == 'append.v1':
+                if not (isinstance(at, str) and re.match(r'^[0-9]+:[0-9]+$', at)):
+                    pkg.e('%s: append.v1 key at must be "owner:k"' % w)
+            elif c in SHARED_NS:                                  # P2.15
+                if not re.search(SHARED_NS[c], ns.lower()):
+                    pkg.e('%s: %s applies only to %s' % (w, c, SHARED_NS[c]))
+                if c == 'seco.v1':
+                    if not (isinstance(at, str) and re.match(r'^(owner|set|group|0x(b4|c0|cc|f0)):-?[0-9]+$', at)):
+                        pkg.e('%s: seco.v1 key at must be "owner:N", "set:ID", "group:ID" or "0xc0:ID" (0xb4 0xcc 0xf0)' % w)
+                    if row.get('op') != 'add':
+                        pkg.e('%s: seco.v1 rows are adds' % w)
+                elif not isinstance(at, int) or isinstance(at, bool):
+                    pkg.e('%s: %s key at must be an integer identity (%s)' % (
+                        w, c, 'owner' if c == 'assist.v1' else 'purchase flag'))
+                f = row.get('fields') or {}
+                if c == 'assist.v1' and not isinstance(f.get('actions'), list):
+                    pkg.e('%s: assist.v1 needs fields.actions (the action ids of its records)' % w)
+                if c == 'catalog.v1' and row.get('op') == 'add' and not isinstance(f.get('tab'), int):
+                    pkg.e('%s: catalog.v1 add needs fields.tab (0..4) and optional fields.after' % w)
+                if row.get('op') not in ('add', 'replace'):
+                    pkg.e('%s: %s op must be add or replace' % (w, c))
+            elif c in F5_NS:                                      # P2.18
+                if not re.search(F5_NS[c], ns.lower()):
+                    pkg.e('%s: %s applies only to %s' % (w, c, F5_NS[c]))
+                if c == 'acas.v1':
+                    if not (isinstance(at, str) and re.match(r'^(owner|main):[0-9]+$', at)):
+                        pkg.e('%s: acas.v1 key at must be "owner:N" or "main:N"' % w)
+                elif not isinstance(at, int) or isinstance(at, bool):
+                    pkg.e('%s: %s key at must be an integer identity (%s)' % (
+                        w, c, {'strtab.v1': 'entry index = text id', 'manual.v1': 'row id',
+                               'cmdlist.v1': 'ability id'}[c]))
+                if c == 'strtab.v1' and row.get('op') == 'replace' and not row.get('old_sha256'):
+                    pkg.e('%s: strtab.v1 replace needs old_sha256 (sha256 of the clean plain entry)' % w)
+                if row.get('op') not in ('add', 'replace'):
+                    pkg.e('%s: %s op must be add or replace' % (w, c))
+            elif c in ('odir.v1', 'acab.v1', 'text.v1', 'grid-id.v1', 'positional.v1', 'pak-fill.v1'):
+                if not isinstance(at, int) or isinstance(at, bool):
+                    pkg.e('%s: %s key at must be an integer identity' % (w, c))
+                if c == 'text.v1' and row.get('op') in ('replace', 'delete') and not row.get('old_sha256'):
+                    pkg.e('%s: text.v1 %s needs old_sha256' % (w, row.get('op')))
+            elif c is None:
+                tail = K is not None and any(re.search(rx, ns.lower()) for rx in getattr(K, 'GRID_TAIL_APPEND', ()))
+                if tail and row.get('op') == 'add':
+                    # Phase 3 P3.4 (2026-10-23): owner-sorted grids (chrp) take a package row of owner o as an add at
+                    # o - 1 past the clean end; the final index is derived (appended in owner order), so the key is
+                    # the owner identity, not a final index (containers.GRID_TAIL_APPEND)
+                    o = man.get('owner')
+                    if not isinstance(at, int) or isinstance(at, bool) or not isinstance(o, int) or at != o - 1:
+                        pkg.e('%s: an add to %s must be keyed at owner - 1 (%r)' % (
+                            w, ns.rsplit('!', 1)[-1], None if not isinstance(o, int) else o - 1))
+                elif spec and spec[0] in ('grid', 'grid-sec') and row.get('op') == 'add':
+                    pkg.e('%s: grid add by final index in format 1.1 (use positional.v1 / grid-id.v1 / append.v1)' % w)
+                if spec and spec[0] == 'bytes':
+                    pkg.e('%s: byte-offset row in format 1.1 needs codec bytes.v1 (or an identity codec)' % w)
+
+
 def check_package(pkg, S, tables, spaces):
     man = load_json(pkg, 'manifest.json', S['manifest'], 'manifest')
     if not isinstance(man, dict):
@@ -205,9 +342,12 @@ def check_package(pkg, S, tables, spaces):
     # ---- inventory / hashes
     inv = man.get('inventory') or {}
     disk = [r for r in P.walk_files(pkg.dir) if r != 'manifest.json']
+    v11 = _minor(man.get('format_version')) >= 1
     for r in disk:
         top = r.split('/')[0]
-        if top not in P.TOP_DIRS and r != 'order.json':
+        if r in P.TOP_FILES_11 and v11 and man.get('registry') == r:
+            pass
+        elif top not in P.TOP_DIRS and r != 'order.json':
             pkg.e('%s: file outside files/ rows/ patches/ (not allowed)' % r)
         if r not in inv:
             pkg.e('%s: on disk but not in manifest inventory' % r)
@@ -233,11 +373,22 @@ def check_package(pkg, S, tables, spaces):
         if f.get('produce'):
             if rel in inv:
                 pkg.e('%s: produce=%s but bytes are shipped in %s' % (where, f['produce'], rel))
+            if f['produce'] in ('clean_copy', 'stage_rename'):   # P2.9: a copy of another clean-disc file (S3: a
+                if not f.get('from'):                              # map pack with its stage code renamed)
+                    pkg.e('%s: produce %s needs "from" (the clean-disc file to copy)' % (where, f['produce']))
+                if f['produce'] == 'stage_rename' and not (isinstance(f.get('rename'), list) and len(f['rename']) == 2):
+                    pkg.e('%s: produce stage_rename needs "rename": [old code, new code]' % where)
+                if 'C' not in man.get('layouts', []) or set(man.get('layouts', [])) - {'C'}:
+                    pkg.e('%s: produce clean_copy is layout C only' % where)
+                if f.get('action') != 'add':
+                    pkg.e('%s: produce clean_copy adds a new file (action add)' % where)
         elif rel not in inv:
             pkg.e('%s: %s missing from inventory' % (where, rel))
         else:
             if inv[rel].get('sha256') != f.get('sha256') or inv[rel].get('size') != f.get('size'):
                 pkg.e('%s: sha256/size differ from inventory' % where)
+        if f.get('from') and f.get('produce') not in ('clean_copy', 'stage_rename'):
+            pkg.e('%s: "from" only with produce clean_copy / stage_rename' % where)
         if f.get('target') == 'iso':
             if not str(f.get('path', '')).startswith('PSP_GAME/'):
                 pkg.e('%s: iso path must start with PSP_GAME/' % where)
@@ -307,12 +458,24 @@ def check_package(pkg, S, tables, spaces):
             for fld in ('raw', 'old_raw'):
                 if fld in row and isinstance(rs, int) and len(row[fld]) != 2 * rs:
                     pkg.e('%s: %s is %d bytes, row_size %d' % (w, fld, len(row[fld]) // 2, rs))
+            for fld, dst in (('raw_from', 'raw'), ('old_from', 'old_raw')):     # P2.9: bytes taken from the clean disc
+                f = row.get(fld)
+                if f is None:
+                    continue
+                if dst in row:
+                    pkg.e('%s: both %s and %s' % (w, fld, dst))
+                if isinstance(f, dict) and isinstance(rs, int) and f.get('len') != rs:
+                    pkg.e('%s: %s len %s, row_size %d' % (w, fld, f.get('len'), rs))
+                if isinstance(f, dict) and not str(f.get('ns', '')).startswith('pkg:'):
+                    pkg.e('%s: %s must name a pkg: node of the clean disc' % (w, fld))
+            if row.get('set') is not None and not ('raw' in row or 'raw_from' in row):
+                pkg.e('%s: set needs raw or raw_from' % w)
             if row.get('op') == 'patch':
                 if len(row.get('old', '')) != len(row.get('new', '')) or not row.get('new'):
                     pkg.e('%s: patch old/new must be non-empty and equal length' % w)
                 if isinstance(rs, int) and row.get('offset', 0) + len(row.get('new', '')) // 2 > rs:
                     pkg.e('%s: patch runs past row_size' % w)
-            if row.get('op') == 'replace' and row.get('raw') == row.get('old_raw'):
+            if row.get('op') == 'replace' and 'raw' in row and row.get('raw') == row.get('old_raw'):
                 pkg.w('%s: replace with identical bytes' % w)
         doc['_keys'] = keys
         own = {(f.get('target'), f.get('path', '').lower() if f.get('target') == 'package' else f.get('path'))
@@ -454,6 +617,10 @@ def check_package(pkg, S, tables, spaces):
                 if inns - set(listed):
                     pkg.e('%s: sequence must list every row of ns %s (%d missing)' % (w, sq.get('ns'), len(inns - set(listed))))
 
+    # ---- format 1.1
+    if v11:
+        check_11(pkg, man, tables)
+
 
 # ---------------------------------------------------------------- across packages
 def cross_check(pkgs, spaces, errs, warns):
@@ -534,6 +701,29 @@ def cross_check(pkgs, spaces, errs, warns):
                 tgt = ns_file(ns)
                 if tgt in fseen and fseen[tgt] != p.name:
                     errs.append('%s rows/%s.json edits %s, which %s replaces whole' % (p.name, t, ns, fseen[tgt]))
+    # format 1.1: exclusive (byte-offset) nodes and layout pins
+    excl, editors = {}, {}
+    for p in pkgs:
+        for t, doc in p.rows.items():
+            nss = {k[0] for k in doc.get('_keys', ())}
+            for ns in nss:
+                root = ns[4:].split('!')[0].split('#')[0].lower() if ns.startswith('pkg:') else ns
+                editors.setdefault(root, set()).add(p.name)
+            for r in doc.get('rows', []):
+                if r.get('codec') == 'bytes.v1':
+                    ns = r.get('ns')
+                    if ns in excl and excl[ns] != p.name:
+                        errs.append('bytes.v1 rows on %s from both %s and %s (byte offsets do not compose; no identity '
+                                    'codec yet)' % (ns, excl[ns], p.name))
+                    excl[ns] = p.name
+    for p in pkgs:
+        for t, doc in p.rows.items():
+            for ns, k in doc.get('_keys', ()):
+                if '"layout"' in k and ns.startswith('pkg:'):
+                    root = ns[4:].split('!')[0].split('#')[0].lower()
+                    if len(editors.get(root, ())) > 1:
+                        warns.append('%s: layout pin on %s, also edited by %s -> canonical re-encode (Q-P28-M2)'
+                                     % (p.name, ns, ', '.join(sorted(editors[root] - {p.name}))))
     spans = sorted(s + (p.name,) for p in pkgs for s in getattr(p, 'spans', []))
     for a, b in zip(spans, spans[1:]):
         if a[0] == b[0] and b[1] < a[2] and a[4] != b[4]:

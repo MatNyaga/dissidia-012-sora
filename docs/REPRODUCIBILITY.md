@@ -111,37 +111,72 @@ The implemented voice encoding command is in `spot33_lines.at3`: FFmpeg converts
 
 ## Engine/package and installer branches
 
-`tools/dlc/pspenv.sh` needs `PSPDEV_HOST`, Docker and the local `dissidia-pspdev:1` image built from its Dockerfile. Engine and package commands need your own clean disc, a built PRX and package folders. The engine module's export list `tools/pkg/engine/extra/exports.exp` is missing from this snapshot. Schemas and owner tables are committed; game file contents and reference file lists are not. `run_host_test.py` reads a local disc even though it is a host test. Emulator launchers need copies of a profile and saves; the smoke checks need neither.
+`tools/dlc/pspenv.sh` needs `PSPDEV_HOST`, Docker and the local `dissidia-pspdev:1` image built from its Dockerfile. Engine and package commands need your own clean disc, a built PRX and package folders. The engine module's export lists (`tools/pkg/engine/extra/exports.exp`, `exports_v2.exp`) are committed. Schemas, owner tables and registry sources are committed; game file contents and reference file lists are not. `run_host_test.py` (v1) reads a local disc even though it is a host test. Emulator launchers need copies of a profile and saves; the smoke checks need neither.
 
 The patch app core and CLI need the Rust crates from `Cargo.lock` in your Cargo cache. The app window also needs the Tauri platform libraries and generated icons (`python3 tools/installer/app/src-tauri/icons/make_icons.py`). A real patch run needs a `release.json` and a matching patch, as described in [INSTALLER-TECH.md](INSTALLER-TECH.md); neither is included. The synthetic tests make their own files, so the smoke command needs **no game inputs**.
 
-## Phase 2 tools not in this snapshot
+## Phase 2 tools
 
-The docs and notes added on 22 October 2026 (`docs/modding/`, `docs/learn/`, `notes/`) describe Phase 2 work done
-after the 20 October code refresh. Many of the tools they name live only in the private working project for now and
-are **not published in this repository yet**. When a command below appears in a doc, read it as a description of
-how the check is done, not as something you can run from this clone. Publishing them is a follow-up.
+The Phase 2 tools were added after Phase 2 (the fighter engine) was finished. They are the same tools the project
+uses, with local paths replaced by paths relative to the repository (or an environment variable) and comments that
+quoted the game's own instructions reworded. Built files are never committed: no `.prx`, `.elf`, `.o`, `.layout`,
+`EXTRA.REG`, discs or packages.
 
-| group | tools named in the docs, not in this snapshot |
+**Runs without game files** (from the repository root):
+
+```
+python3 -I tools/dlc/registry.py selftest
+python3 -I tools/pkg/engine/find_status.py --selftest
+python3 -I tools/qa/acceptance/engine_disc.py --selftest
+python3 -I tools/qa/acceptance/stack_rule.py --selftest
+```
+
+**Needs your own clean disc, a test disc built from it, `packages/` (never published) or an emulator:** everything
+else. Read a script's header before you run it.
+
+| group | in this repository |
 |---|---|
-| acceptance kit (P2.10) | `tools/qa/acceptance/` (`run_static.py`, `runtime_plan.py`, `stack_rule.py`, `engine_disc.py`, the profiles), `tools/qa/owner_rows.py`, `tools/qa/owner_names.py`, `tools/qa/objentry_resolve.py`, `tools/qa/static_checks.py`, `tools/qa/runtime/` |
-| engine v2 module source | `tools/pkg/engine/extra/v2.c`, `tools/pkg/engine/extra/beh.c` (the committed `extra.c` is module v1), `tools/pkg/engine/engine.json`, `engine_v2.json`, `tools/pkg/engine/patches/` |
-| engine step builders | `tools/pkg/engine/build_p23.sh`, `build_p24_*.sh`, `build_p25.sh`, `build_p27.sh`, `make_engine_pkg.py`, `p24_stubs.py`, `p24_refscan.py`, `gen_limits.py` |
-| engine host tests | `tools/pkg/engine/test/run_host_test_v2.py`, `host_test_v2.c`, `mips_emu.py`, `run_p23_test.py`, `run_p25_test.py`, `run_p27_test.py` (the committed `run_host_test.py` is the v1 test) |
-| package format 1.1 and layout C (P2.8, in progress) | `tools/pkg/pkg11.py`, `tools/pkg/layoutc.py`, `tools/pkg/rostergen.py`, `tools/pkg/p28_codecs.py`, `tools/pkg/p28_plan.py` |
-| table generators and scans | `tools/pkg/rowgen.py`, `tools/pkg/rowgen_disc.py`, `tools/pkg/owner_scan.py`, `tools/pkg/allocate.py` (not written yet), `tools/pkg/ref/vanilla_ids.json` |
-| registry sources | `tools/dlc/registry/` (`sora.json`, `test34.json`, `tests/cases.json`), `tools/dlc/flag_map.json`, `tools/dlc/id_spaces.json` (the committed `registry.py`, `id_spaces.py` and `flag_writers.py` are the builders) |
-| local helpers | `tools/blender/` render checks, `tools/ghidra.sh`, `tools/ghidra-headless.sh` (wrappers around a local Ghidra install) |
+| acceptance kit (P2.10) | `tools/qa/acceptance/` (`run_static.py`, `runtime_plan.py`, `stack_rule.py`, `engine_disc.py`, `flags_rt.py`, `profiles/`), `tools/qa/owner_rows.py`, `owner_names.py`, `objentry_resolve.py`, `static_checks.py`, `isodiff.py`, emulator helpers in `tools/qa/runtime/` |
+| engine v2 module source | `tools/pkg/engine/extra/` (`v2.c`, `beh.c`, `extra.c`, `stub_abi.h`, Makefiles, export lists) and one frozen source folder per engine version (`pilot/`, `tri2/`, `reflect/`, `shield/`, `items/`, `flags/`, `roster/` = 2.6.0, `pool/` = 2.7.0; `p3/`, `p31/`, `p32/` = the Phase 3 engines 2.8.0-2.8.2, not released; the sources of the later Phase 3 engines are not published yet); `engine.json`, `engine_v2.json` |
+| engine step builders | `tools/pkg/engine/build_p23.sh`, `build_p24_*.sh`, `build_p25.sh`, `build_p27.sh`, `extra/*/build.sh`, `make_engine_pkg.py`, `make_manifest.py`, `install_engine.py`, `p24_refscan.py`, `gen_limits.py`, `xidx.py`, `patches/p23_lookups.py`, `p23_names.py`, `p214_pool.py`, `p25_saves.py`, `p27_grid.py`, `p27_words.py`, `p29_gate.py`, `p33_tables.py`, `gamewords.py`, the module-loader patch `engine-loader.json` / `extra_prx.json` |
+| engine host tests | `tools/pkg/engine/test/` (`run_host_test_v2.py`, `host_test_v2.c`, `host_mock.h`, `mips_emu.py`, `run_p23_test.py`, `run_p25_test.py`, `run_p27_test.py`, `run_p29_test.py`, `run_p29b_test.py`, `run_p214_test.py`, `run_p33_test.py`) |
+| package format 1.1, layout C, fighter packs | `tools/pkg/pkg11.py`, `layoutc.py`, `rostergen.py`, `p28_codecs.py`, `p28_plan.py`, `p215_shared.py`, `p218_strings.py`, `make_testfighter.py`, `make_copyfighter.py`, `make_sora_d.py`, `make_pack_release.py`, `install.py`, `validate.py`, `equiv.py`, `containers.py`, `pkgapply.py`, `pkgformat.py`, the schemas, and a dummy example package `tools/pkg/examples/mini/` (its files are text placeholders) |
+| table generators, scans, allocator | `tools/pkg/rowgen.py`, `rowgen_disc.py`, `owner_scan.py`, `allocate.py`, `code_sites.json`, `ref/flags_runtime_set.json`, `tools/dlc/owner34_scan.py` |
+| registry sources | `tools/dlc/registry.py`, `tools/dlc/registry/` (`sora.json`, the test fighters' rows, `tests/cases.json`), `tools/dlc/owner_tables.json`, `flag_map.json`, `id_spaces.json` |
 
-Committed and usable without game files: `tools/repository/smoke.sh`, `tools/repository/check_source.py` and
-`python3 -I tools/pkg/engine/find_status.py --selftest`. (`tools/dlc/registry.py selftest` needs the registry
-sources above, so it does not run from this clone yet.) Committed but needing your own
-disc: `tools/pkg/equiv.py`, `install.py`, `extract.py`, `validate.py`, `pkgapply.py`, `make_release.py`,
-`tools/pkg/engine/install_engine.py` and `run_host_test.py`.
+**The game's words by hash.** The engine patch tools that must know some of the game's own words (to check a disc
+before they write it, to write the game's words back on a rollback, or to list what an engine changed) keep only
+where those words are, how many, and a sha256 of them. `tools/pkg/engine/patches/gamewords.py` reads the words from
+your own clean disc (`dumps/ULUS10566.iso`) when a tool runs and refuses a disc whose words do not match. This covers
+`p23_lookups.py`, `p23_names.py`, `p214_pool.py` and the module-loader patch files `engine-loader.json` /
+`extra_prx.json` (their readers `install_engine.py`, `install.py`, `make_engine_pkg.py`, `equiv.py`, `p28_plan.py`
+fill the words in). The two P2.3 history tools also read the words of the P2.3 oracle disc
+(`dumps/ULUS10566-P2-oracle-R4.iso`, a disc the Phase 1 scripts make from your own clean disc), the disc they were
+written for; without it they stop with that message.
+
+**Held back for now** (not public yet):
+
+| file | what uses it |
+|---|---|
+| `tools/pkg/engine/p24_stubs.py` | the stub table builder. Its stub interface text (hashed into the module's ABI check) names the game instructions each hook replaces, so it stays private until the next interface version rewords it. Imported by `make_manifest.py`, `run_host_test_v2.py`, `p25_saves.py` and `p27_grid.py` (one mode each), and run by the `build_p2*.sh` scripts and `run_static.py`. The `stub_abi*.h` headers it writes are included (the module builds), without their copy of that text. |
+
+**The Phase 0 disc builders** `tools/dlc/p02_module_disc.py`, `p05_grid_disc.py`, `p06_plaindlc_disc.py` check the
+game's words by sha256 instead of listing them. `make_manifest.py` needs the vanilla loader words themselves: it
+reads them from a local file that you make from a plain-EBOOT copy of your own disc
+(`python3 -I tools/dlc/p02_module_disc.py --make-ref BASE.iso`, written as `tools/dlc/p02_vanilla.local.json`, never
+committed) and refuses with that instruction when the file is missing.
+
+**Not included on purpose:** built module files and their `EXTRA.REG`, `tools/dlc/registry/out/`, the reference
+file lists of test discs (`tools/pkg/ref/R0.files.json`, `R2.files.json`; make your own with
+`tools/pkg/ref/make_files_json.py`), release delta maps and check reports, the Memory Stick DLC test files of Phase 0,
+the release 1.0 QA matrices, and the one-off bisect experiments of the module source.
+
+The local helpers `tools/blender/` render checks, `tools/ghidra.sh` and `tools/ghidra-headless.sh` (wrappers around a
+local Ghidra install) stay local.
 
 ## What "reproducible" will take
 
-1. Export the missing helper scripts (without personal data).
+1. Export the missing helper scripts (without personal data), and `p24_stubs.py` once its interface text is reworded.
 2. List every local map and manifest row and every external glTF file.
 3. Give every selected intermediate file a repeatable recipe.
 4. Pin the toolchain and encoder versions.

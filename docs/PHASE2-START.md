@@ -5,9 +5,12 @@ The plan is [docs/PHASE2-PLAN.md](PHASE2-PLAN.md). The engine design is [docs/EN
 The research notes are in [notes/phase2/](../notes/phase2/). If this guide and a note disagree, the note has the detail,
 and this guide has the decision.
 
-Some tools named here are in the private working project and not published yet: [list](REPRODUCIBILITY.md#phase-2-tools-not-in-this-snapshot).
-Disc names (`dumps/…`) and package folders (`packages/…`) are local files and are never published. Full glossary:
-[learn/GLOSSARY.md](learn/GLOSSARY.md).
+Updated 2026-10-22 evening (P2.13): §2 status at the end of Phase 2 (P2.0-P2.15), §3 engine folders, §9-§10 the
+P2.6 / P2.9-P2.15 tools, §12-§13. Earlier the same day (after P2.8 E1-E3): §3 the layout C build; the first three work
+items (all done) moved to [History: how Phase 2 started](#history-how-phase-2-started) at the end. For readers who are
+not Phase 2 helpers: the one-page status is [ROADMAP.md](ROADMAP.md), the picture is
+[modding/OVERVIEW.md](modding/OVERVIEW.md), and every term is in [learn/GLOSSARY.md](learn/GLOSSARY.md).
+Disc names (`dumps/…`) and package folders (`packages/…`) are local files and are never published.
 
 ## 1. What Phase 2 is
 
@@ -19,7 +22,7 @@ Phase 2, a new fighter is a package plus one registry row, with no new fighter c
 engine behaves exactly like the released Sora, and (2) a throw-away test fighter on owner 34 (a Cloud copy) works.
 Out of scope: more select cells (Phase 3), Memory Stick drop-in DLC (Phase 4), owners 35 and up.
 
-## 2. Where things stand (2026-10-22)
+## 2. Where things stand (last update 2026-10-22)
 
 | task | status | evidence |
 |---|---|---|
@@ -29,14 +32,16 @@ Out of scope: more select cells (Phase 3), Memory Stick drop-in DLC (Phase 4), o
 | P2.3 lookups | **DONE 2026-10-21** (steps 1-7): rowgen, names, **home decision (OXT in the freed EBOOT block)**, pictures, Museum, OQ face, flag gate + BGM fallback; static PASS + PPSSPP A/B PASS + controls + strict on every step disc; **owner-33 compares on the final disc = 0**, the 5 owner immediates left are P2.5's save hooks; engine 2.5.0 (EXTRA.REG flag-range list) | [P2.3-lookups.md](../notes/phase2/P2.3-lookups.md) (25 items: 14 data rows, 11 code); [P2.3-rowgen.md](../notes/phase2/P2.3-rowgen.md); [P2.3-names.md](../notes/phase2/P2.3-names.md); [P2.3-home.md](../notes/phase2/P2.3-home.md); [P2.3-pictures.md](../notes/phase2/P2.3-pictures.md) (disc `dumps/ULUS10566-P23-pictures.iso` 83ff4ca5…f381); [P2.3-museum.md](../notes/phase2/P2.3-museum.md) (`P23-museum` a105af3c…3008); [P2.3-oqface.md](../notes/phase2/P2.3-oqface.md) (`P23-oqface` d810dc20…fd6e); [P2.3-flags.md](../notes/phase2/P2.3-flags.md) (`P23-flags` 39d82a75…8fb3 = everything; §6 hand-offs to P2.5 / P2.7 / P2.8) |
 | P2.4 behaviour in C | RESEARCH DONE; **step 0 (EXRUN pilot) DONE** 2026-10-20 (static + PPSSPP); **step 1 (TRI + EE_HIT, XSTB v2) DONE 2026-10-21 on disc tri2: static PASS + PPSSPP PASS** (the P24-tri JIT freeze = module C called game code with an 8-byte-aligned stack, a game sv.q needs 16; fixed in engine 2.1.1 with aligning thunks; stub 5 was not the cause); **step 2 (Reflect cave C1/C2/C3/C7 + HELM in C, C4 fallback-only, battle overlay back to its clean size) DONE 2026-10-21 on disc P24-reflect: static PASS + PPSSPP A/B PASS**; **step 3 (Save the King SHIELD in C, EE_B back to clean words, params.shield_pct retired) DONE 2026-10-21 on disc P24-shield: static PASS + PPSSPP A/B PASS**; **step 4 (item ownership + menus: ENSURE, NEWGAME, ELIG, ROWMASK, MENU_FIX, PICID, STASH, SCALE, PANEL_LIT in C; rest of EXITEMS + jump-table SCALE back to clean words; start-owned bit, aux SCALE / EXPAGE, crown_drain retired) DONE 2026-10-21 on disc P24-items: static PASS + PPSSPP A/B PASS → P2.4 DONE** (owner-33 compares left: 2, both P2.3) | [P2.4-behaviour.md](../notes/phase2/P2.4-behaviour.md); [P2.4-exrun-pilot.md](../notes/phase2/P2.4-exrun-pilot.md); [P2.4-tri.md](../notes/phase2/P2.4-tri.md) §8 (disc `dumps/ULUS10566-P24-tri2.iso` 52f63297…ae6b; old `P24-tri.iso` 197ebdf7…688f still freezes); [P2.4-reflect.md](../notes/phase2/P2.4-reflect.md) (disc `dumps/ULUS10566-P24-reflect.iso` 48977859…49c5); [P2.4-shield.md](../notes/phase2/P2.4-shield.md) (disc `dumps/ULUS10566-P24-shield.iso` 5267025c…9efb); [P2.4-items.md](../notes/phase2/P2.4-items.md) (disc `dumps/ULUS10566-P24-items.iso` 807e09fc…1a0f; §10 = what P2.3 / P2.5 / P2.7 / P2.9 inherit) |
 | P2.5 save slots | **DONE 2026-10-22**: record slot = 57 − owner via the installer-written SRC1 block (EBOOT 0x089C2340-0x089C2508) + PKG_REC; one migration for all package slots; OQ has-record + caps generic; **owner immediates 5 → 0** (owner-33 compares 0); static + host + PPSSPP A/B + pack-change scratch + controls + strict PASS | [P2.5-saves.md](../notes/phase2/P2.5-saves.md) (disc `dumps/ULUS10566-P25-saves.iso` 8f163258…31c7); research [P2.5-P2.7-saves-capacity.md](../notes/phase2/P2.5-P2.7-saves-capacity.md) §A |
-| P2.6 flags / ids | DONE (static); allocator script not written | `tools/dlc/flag_map.json`, `tools/dlc/id_spaces.json`, notes/dlc-phase2.md §P2.6 |
+| P2.6 flags / ids | **DONE 2026-10-22**: allocator `tools/pkg/allocate.py` (reproduce / check / plan / selftest) + the 100 % save check; unlock pool **3200-3295** (12 fighters, Mat), viewed flags in the fighter's own block | [P2.6-allocator.md](../notes/phase2/P2.6-allocator.md); `tools/dlc/flag_map.json`, `tools/dlc/id_spaces.json`, `tools/pkg/ref/flags_runtime_set.json` |
 | P2.7 capacity | **DONE 2026-10-22**: QB / select-grid rows moved to the EBOOT GRD1 block 0x089C2140 (34-cell page, GRID_CAP 34-entry cap, installer bounds); one generic installer-word writer (`p27_words.py`: rowgen + OXT + SRC1; KEY_POOL home for new keys, uicn buffer, title call generated with 0 new code words); registry owner > 34 = ERROR; static + host + PPSSPP A/B + 34th-cell scratch PASS | [P2.7-capacity.md](../notes/phase2/P2.7-capacity.md) (disc `dumps/ULUS10566-P27-capacity.iso` 387b0a7e…fb40; §3 = the decision per item); research P2.5-P2.7 note §B |
-| P2.8 Sora on the engine | **IN PROGRESS; E1-E3 BUILT 2026-10-22**: `packages/engine` (engine base 832 words + loader 53 + menu_clock 5, old = clean words; EXTRA.PRX 2.5.0), `packages/sora-C` (format 1.1: identity-keyed rows, registry.json, no code patches), installer layout C (`install.py --layout C`); discs `dumps/ULUS10566-P28-engine.iso` (engine only) + `dumps/ULUS10566-P28-soraC.iso` (= P27 content, equiv IDENTICAL 0 code words; vs oracle IDENTICAL 1217 words); PPSSPP PASS. Open: E6 visibility gate, E7 roster_id, E8 two-package dry run, bytes.v1 codecs | [P2.8-sora-package.md](../notes/phase2/P2.8-sora-package.md) (design, §6 steps); [P2.8-build.md](../notes/phase2/P2.8-build.md) (as built, tests, hand-offs) |
-| P2.9 test fighter | RESEARCH DONE; blocked by P2.3 / P2.5 / P2.7 / P2.8 | P2.9 note; `tools/qa/objentry_resolve.py` |
-| P2.10 acceptance + test kit | **static kit DONE 2026-10-21** (`tools/qa/acceptance/`): oracle / P24-items PASS, old P24-tri FAIL (stack rule), broken copy FAIL; list reviewed and folded into PACKAGE-ACCEPTANCE.md (2026-10-22); runtime plan generator done, runtime dry run TODO | [PACKAGE-ACCEPTANCE.md](PACKAGE-ACCEPTANCE.md); [P2.10-kit-built.md](../notes/phase2/P2.10-kit-built.md); [P2.10-testkit.md](../notes/phase2/P2.10-testkit.md) |
-| P2.11 delivery | DECIDED (one installer, fighter-pack checklist) | PHASE2-PLAN P2.11 |
-| P2.12 real hardware | PARTIAL: EXTRA.PRX + live file hook work on Mat's Vita; **2026-10-21 P24-items (all of P2.4: stubs, TRI, Reflect, items, menus) "works just like before" on Mat's Vita** | [TEST-ON-VITA.md](TEST-ON-VITA.md) |
-| P2.13 docs | in progress 2026-10-22: README, ROADMAP, docs/modding/, learn/15, glossary | [modding/OVERVIEW.md](modding/OVERVIEW.md), [learn/15-engine-and-registry.md](learn/15-engine-and-registry.md) |
+| P2.8 Sora on the engine | **DONE 2026-10-22**: `packages/engine` (engine base 832 words + loader 53 + menu_clock 5, old = clean words), `packages/sora-C` (format 1.1: identity-keyed rows, registry.json, no code patches), installer layout C (`install.py --layout C`); discs `dumps/ULUS10566-P28-engine.iso` + `dumps/ULUS10566-P28-soraC.iso` (= P27 content; vs oracle IDENTICAL 1217 words); PPSSPP PASS. E6 / E7 in P2.9, E8 = two-package discs (P29-roster, P215-shared) | [P2.8-sora-package.md](../notes/phase2/P2.8-sora-package.md) (design, §6 steps); [P2.8-build.md](../notes/phase2/P2.8-build.md) (as built, tests, hand-offs) |
+| P2.9 test fighter | **DONE 2026-10-22**: E6 visibility gate (engine 2.5.1), `packages/testfighter` (owner 34 Cloud copy, files / rows taken from the clean disc at install time), E7 roster id (engine 2.6.0, `packages/engine-2.6.0`; the default until 2026-10-23); discs `dumps/ULUS10566-P29-gate.iso`, `P29-test34.iso`, **`P29-roster.iso` 2645ef23…b952**; PASS with the accepted known limits; Cosmos check static only (Mat) | [P2.9-build.md](../notes/phase2/P2.9-build.md); [P2.9b-roster.md](../notes/phase2/P2.9b-roster.md); `tools/pkg/make_testfighter.py`, `patches/p29_gate.py`, `test/run_p29_test.py`, `run_p29b_test.py`; profiles `p29-gate` / `p29-test34` / `p29-roster` |
+| P2.10 acceptance + test kit | **static kit DONE 2026-10-21**; list folded into PACKAGE-ACCEPTANCE.md (2026-10-22); **runtime dry run DONE 2026-10-22** on P29-roster: 31 PASS / 0 PARTIAL / 0 FAIL / 1 N/A (B7 assist re-run with L + ○ / L + □ PASSED 2026-10-22; the first run used the wrong button); muted profiles (`MUTE=1`) | [PACKAGE-ACCEPTANCE.md](PACKAGE-ACCEPTANCE.md); [P2.10-kit-built.md](../notes/phase2/P2.10-kit-built.md); [P2.10-runtime-dryrun.md](../notes/phase2/P2.10-runtime-dryrun.md) |
+| P2.11 delivery | **DONE 2026-10-22, built + proven locally, not released**: release.json format 3 (pack deltas + one set patch per mix), `tools/pkg/make_pack_release.py`, app "Fighters to add" checklist; next release 1.1 (Mat) | [P2.11-delivery.md](../notes/phase2/P2.11-delivery.md); [RELEASE-POLICY.md](RELEASE-POLICY.md) §11; [INSTALLER-TECH.md](INSTALLER-TECH.md) §14 |
+| P2.12 real hardware | **PASS 2026-10-25: the exact release 1.1 disc (engine 2.7.0 + Sora) on Mat's PS Vita (Adrenaline), 7 of 7 steps**; earlier: EXTRA.PRX + live file hook work on Mat's Vita; **2026-10-21 P24-items (all of P2.4: stubs, TRI, Reflect, items, menus) "works just like before" on Mat's Vita** | [TEST-ON-VITA.md](TEST-ON-VITA.md) |
+| P2.13 docs | **DONE 2026-10-22**: README, ROADMAP, docs/modding/ (4 files), learn/15, GLOSSARY; ENGINE.md / PACKAGE-FORMAT.md / this guide as built; owner_tables `phase2_status` marks | [ROADMAP.md](ROADMAP.md); the internal docs audit (§6); [modding/OVERVIEW.md](modding/OVERVIEW.md) |
+| P2.14 picture pool | **DONE 2026-10-22**: engine 2.7.0 (`packages/engine-2.7.0`; the default `packages/engine` since 2026-10-23, Mat), 270 → 526 menu picture objects, disc `dumps/ULUS10566-P214-pool.iso` 6f4dc8a0…7e2f | [P2.14-picture-pool.md](../notes/phase2/P2.14-picture-pool.md); `tools/pkg/engine/test/run_p214_test.py`; profile `p214-pool` |
+| P2.15 shared tables | **DONE 2026-10-22**: codecs `seco.v1` / `assist.v1` / `catalog.v1` (PACKAGE-FORMAT §16.4), assist-picker word, `packages/testfighter-2`, disc `dumps/ULUS10566-P215-shared.iso` 32266e71…bdc2; finding: assist = L + ○ / L + □ | [P2.15-shared-tables.md](../notes/phase2/P2.15-shared-tables.md); `tools/pkg/p215_shared.py`; profile `p215-shared` |
 
 ## 3. The frozen oracle and how to compare
 
@@ -62,9 +67,6 @@ python3 -I tools/pkg/equiv.py dumps/ULUS10566-P2-oracle-R4.iso dumps/ULUS10566-p
 # the package still reproduces the oracle
 python3 -I tools/pkg/pkgapply.py verify dumps/ULUS10566.iso dumps/ULUS10566-P2-oracle-R4.iso packages/sora-R4
 
-# an engine disc (layout C, P2.8) is built from the clean dump instead of the oracle
-python3 -I tools/pkg/install.py dumps/ULUS10566.iso OUT.iso packages/engine packages/sora-C --layout C
-
 # static checks that every package disc must pass
 python3 -I tools/qa/owner_rows.py DISC --owners 33,34
 python3 -I tools/qa/owner_names.py DISC --owners 33,34
@@ -74,6 +76,23 @@ python3 -I tools/pkg/owner_scan.py PKG_DIR --json OUT.json
 ```
 `equiv.py --allow-site ID` (only the listed sites may differ; ID = a code_sites.json id or IMAGE:0xLO-0xHI) exists
 since 2026-10-20 (EXRUN pilot helper).
+
+**Engine discs (layout C, since P2.8 2026-10-22)** are not copies of the oracle: the installer builds them from the clean
+dump (it re-hashes the clean dump and only reads it; OUT must not exist; ~6.5 min for engine + Sora):
+```
+# engine + Sora on today's engine (packages/engine = 2.7.0 since 2026-10-23); leave out packages/sora-C for an engine-only disc
+python3 -I tools/pkg/install.py dumps/ULUS10566.iso OUT.iso packages/engine packages/sora-C --layout C
+#   older discs use the frozen engine folders: P28-* = packages/engine-2.5.0, P29-gate / P29-test34 = packages/engine-2.5.1;
+#   P29-roster / P215-shared = packages/engine-2.6.0; P214-pool = packages/engine (2.7.0 = packages/engine-2.7.0)
+#   --dry = compute everything, write nothing;  --pins refuse = error instead of the canonical re-pack (Q-P28-M2)
+
+# the same contents in memory, compared with a reference disc (REPRODUCES / DIFFERENT; writes nothing)
+python3 -I tools/pkg/layoutc.py verify dumps/ULUS10566.iso dumps/ULUS10566-P27-capacity.iso packages/engine-2.5.0 packages/sora-C
+```
+On a layout B / C disc the fighter's PACKAGE files are listed in EXTRA.IDX, not in PACKAGE_INFO. `owner_rows.py`,
+`registry.py validate --disc` and `static_checks.py` read EXTRA.IDX first since 2026-10-22 (they call
+`comb_patch.enable_extra_idx()`); any other tool that reads a disc's PACKAGE files must do the same, or it sees the
+vanilla files ([modding/TESTING.md](modding/TESTING.md)).
 
 ## 4. Decisions
 
@@ -114,6 +133,17 @@ Mat's PS Vita.
    EX-page pictures, multipliers). `tools/pkg/owner_scan.py` should report both groups. Caveat: a generic
    "owner ≥ 33" bound (for example the one in the new name code, §5.3) also contains the constant 0x21; such bounds go
    on an explicit allow-list with their address (P2.4 note §1, open question 6).
+
+## 5. Rules for every work item
+
+General rules for every item: claim it in `codex/QUESTIONS.md` first; get Claude's base-image confirmation (ISO path
++ sha256) before building or patching; never write the clean dump, the oracle or a disc someone else uses; Python
+with `-I`, `--dry` writes nothing, re-runs are safe. Runtime: one emulator owner, disposable profile
+(`tools/pkg/engine/launch_isolated.sh`, `--env=STRICT=1`), copies of saves, **CPU Minimal + Order's Sanctuary set
+explicitly** in every test battle, a vanilla fighter on the same screen as a control.
+
+The first three work items (5.1 EXRUN pilot, 5.2 installer row generator, 5.3 the two name rewrites) are all done;
+their text is kept in [History: how Phase 2 started](#history-how-phase-2-started) at the end.
 
 ## 6. Address and space map
 
@@ -188,14 +218,16 @@ list, OQ face; start preset −1; no title call) → accepted by Mat (Q-M1: yes,
 - Acceptance list (every package, every release candidate): [docs/PACKAGE-ACCEPTANCE.md](PACKAGE-ACCEPTANCE.md)
   (reviewed 2026-10-22): A0-A17 static, B0-B22 PPSSPP strict, C Vita (5-minute check), D installer, E the strict smoke
   (≈ 25 min), F records. Kit: [notes/phase2/P2.10-kit-built.md](../notes/phase2/P2.10-kit-built.md).
-- The two commands (profiles in `tools/qa/acceptance/profiles/`: oracle-r4, p24-step1, p24-items, p23-flags, p25-saves, p28-sorac):
+- The two commands (profiles in `tools/qa/acceptance/profiles/`: oracle-r4, p24-step1, p24-items, p23-flags, p25-saves,
+  p28-sorac, p29-gate, p29-test34, p29-roster, p214-pool, p215-shared):
   ```
   python3 -I tools/qa/acceptance/run_static.py --disc DISC --profile P [--fast] [--controls] [--with-verify]   # A items, report + exit code
   python3 -I tools/qa/acceptance/runtime_plan.py --disc DISC --profile P --port N [--out PLAN.md]             # prints the B + E steps, runs nothing
   ```
 - Test kit plan: [notes/phase2/P2.10-testkit.md](../notes/phase2/P2.10-testkit.md): one command `tools/qa/runtime/qart.py`,
   one WebSocket client, an address file checked against the oracle before each run (`qart.py selfcheck`), package
-  values from the registry (no default owner). Not written yet.
+  values from the registry (no default owner). The runtime half was followed end to end on P29-roster on 2026-10-22
+  ([P2.10-runtime-dryrun.md](../notes/phase2/P2.10-runtime-dryrun.md)); the assist call is **L + ○ / L + □**.
 - P2.9 checks (15 items incl. the Cosmos scene): P2.9 note §7.
 
 ## 10. Tools that exist
@@ -231,9 +263,11 @@ list, OQ face; start preset −1; no title call) → accepted by Mat (Q-M1: yes,
 | `python3 -I tools/pkg/pkg11.py convert SRC_1.0 OUT --registry SRC.json / selftest` | P2.8 E2: re-key a 1.0 fighter package into a NEW 1.1 folder (identity keys); proves every touched file byte-identical first |
 | `python3 -I tools/pkg/install.py CLEAN OUT packages/engine [FIGHTER ...] --layout C [--pins canonical\|refuse]` | P2.8 E3: install layout C (engine package + 1.1 fighters, installer words from `tools/pkg/rostergen.py`, EXTRA.REG / EXTRA.IDX) |
 | `python3 -I tools/pkg/layoutc.py verify CLEAN REF packages/engine [FIGHTER ...]` | P2.8: layout-C file contents in memory vs a reference disc (REPRODUCES / DIFFERENT) |
-| `python3 -I tools/pkg/rostergen.py selftest` | P2.8: the installer words of a roster in memory (= p27_words' logic) |
-| `tools/pkg/engine/build_p27.sh [OUT.iso] [REGISTRY ...]` / `tools/pkg/engine/patches/p27_words.py` / `python3 -I tools/pkg/engine/test/run_p27_test.py` | P2.7: the capacity disc (build_p25.sh + the generic installer-word writer + the GRD1 grid rows); its host test (installer words + grid cap) |
-| acceptance profile `p28-sorac` | P2.8: the layout-C Sora disc for `run_static.py` / `runtime_plan.py` |
+| `python3 -I tools/pkg/rostergen.py selftest` | P2.8: the installer words of a roster in memory (= p27_words' logic: rowgen incl. GRD1, OXT tables, SRC1 data, panel_tex); a library used by `install.py --layout C`, `make_engine_pkg.py` and `p28_plan.py words`, read-only; `selftest` checks it |
+| `python3 -I tools/pkg/engine/patches/p27_words.py DISC [--registry NAME ...] [--from NAME ...] [--dry] [--rollback]` | P2.7: the one generic writer of the installer-computed words on a test disc (rowgen + OXT + SRC1 roster columns); layout C uses `rostergen.py` instead |
+| `tools/pkg/engine/build_p27.sh [OUT.iso] [REGISTRY ...]` | P2.7 test disc from a copy of the oracle (default `dumps/ULUS10566-P27-capacity.iso`, registry sora); refuses an existing OUT |
+| `python3 -I tools/pkg/engine/test/run_p27_test.py [P25.iso] [--no-planted]` | P2.7 host test: the generic writer + GRID_CAP in mips_emu (reference disc read only) |
+| acceptance profile `tools/qa/acceptance/profiles/p28-sorac.json` | P2.8: `run_static.py --disc dumps/ULUS10566-P28-soraC.iso --profile p28-sorac` (PASS 2026-10-22, P2.8-build §5) |
 | `python3 -I tools/qa/acceptance/run_static.py --disc DISC --profile P [--fast] [--only A5,A6] [--controls] [--with-verify] / --list-profiles / --selftest` | P2.10 static acceptance runner (A items, read only): calls the tools below, judges them against the profile, writes report.md / report.json / logs/; exit 0 PASS, 1 FAIL |
 | `python3 -I tools/qa/acceptance/stack_rule.py DISC.iso\|MODULE.prx [--json OUT] / --selftest` | A13: the 16-byte stack rule on the module's .text (every call into game code through the aligning thunk; tail jumps only from asm wrappers) |
 | `python3 -I tools/qa/acceptance/engine_disc.py DISC.iso [--module PRX] [--reg FILE] [--layout v2i] [--owners 33,34] / --selftest` | A14: module + EXTRA.REG = the recipe's frozen files, EXTRA.REG decodes, XSTB fallbacks + REG block 0 on disc, abi_hash = layout |
@@ -248,6 +282,15 @@ list, OQ face; start preset −1; no title call) → accepted by Mat (Q-M1: yes,
 | `tools/pkg/engine/find_status.py PORT` | decode EXTRA.PRX's status block (layout 2: registry, XSTB, live FN_PTR table, stub_calls, abi hashes) |
 | `tools/pkg/engine/launch_isolated.sh DISC` | disposable PPSSPP profile on port 41336 (`--env=STRICT=1` = bad reads stop the game; `--env=PORT=n` own port; `--env=CPUCORE=2` IR interpreter) |
 | `tools/qa/runtime/snapshot-20261020/` | 29 session tools saved unchanged (SHA256SUMS): bgmwatch, flagw, exlab, frames, clockcheck, oi/ppw … still owner 33 + fixed addresses |
+| `python3 -I tools/pkg/allocate.py reproduce [PKG ...] / check PKG ... / plan [--roster PKG ...] [--owner N] [--strict] / selftest` | P2.6: the numbers of every fighter (flags, objentry ids, record slot, sound banks, FEP id, name / picture rows), never one the game uses; writes only `--json` / `--out` |
+| `python3 -I tools/pkg/make_testfighter.py [--shared] [--out DIR] [--replace] [--dry]` | P2.9 / P2.15: the owner-34 test fighter package (never released); `--shared` = `packages/testfighter-2` with CPU AI, assist, PP Catalog item |
+| `python3 -I tools/pkg/engine/make_engine_pkg.py --module roster\|pool` | P2.9b / P2.14: engine package 2.6.0 (`packages/engine-2.6.0`) / 2.7.0 (`packages/engine-2.7.0`) from the frozen module folders `extra/roster/`, `extra/pool/` |
+| `python3 -I tools/pkg/engine/test/run_p29_test.py`, `run_p29b_test.py`, `run_p214_test.py [ISO]` | host tests: E6 gate, E7 roster id, P2.14 picture pool (real game code in `mips_emu`; `run_p214_test.py` has no `--help`: its only argument is the base disc) |
+| `python3 -I tools/pkg/p215_shared.py prove / selftest` | P2.15: Sora's three shared tables re-expressed = sora-C bytes; codec host test (39 checks) |
+| `python3 -I tools/pkg/make_pack_release.py CLEAN OUT_DIR --engine packages/engine --pack packages/sora-C [--version 1.1] [--sets all] [--dry]` | P2.11: a fighter-pack release (release.json format 3); refuses the test fighter unless `--local-test`; usage text = the file's docstring |
+| `tools/installer/` `sorapatch-cli RELEASE_DIR INPUT_FILE [--packs ID,...]` / `RELEASE_DIR --list` | P2.11: the app's engine on the command line (format 3: the ticked packs) |
+| `python3 -I tools/qa/acceptance/flags_rt.py PORT --registry sora,testfighter [--flag N ...] [--json OUT]` / `--diff A.json B.json` | P2.10: read the unlock flags of any fighter in a running PPSSPP (B2), read only; `--diff` = what changed |
+| `tools/pkg/engine/launch_isolated.sh` `MUTE=1` | 2026-10-22: every PPSSPP volume 0 in the run's own profile (with `PORT=n`, `STRICT=1`, `CPUCORE=n`, `SAVES=`) |
 
 ## 11. Traps and lessons (read before you start)
 
@@ -265,7 +308,7 @@ list, OQ face; start preset −1; no title call) → accepted by Mat (Q-M1: yes,
   (menu_clock), not hook cost.
 - **Inventory from bytes, not from script names.** EX_SND was never built; owner_tables had one table under two names.
 - **Free flags must be free against game code**, not only data (1250-1262 are set by the game; 1372 lists every
-  Jukebox row on 100 % saves; 1271-1284 are icon flags). New packages take flags from the pools (3200-3455 …).
+  Jukebox row on 100 % saves; 1271-1284 are icon flags). New packages take flags from the pools (3200-3295 since 2026-10-22: the game itself sets 3311-3455 on a played save; `tools/pkg/allocate.py plan`).
 - **Event-only vanilla models still pull companion files by (owner, costume)** → Cosmos and owner 34 (fix F6).
 - **Do not "fix" vanilla patterns.** Check the vanilla behaviour first (Sora's "vs Feral Chaos" row on flag 886 is normal).
 - **Every per-owner table needs a row for every package owner.** PPSSPP hides NULL reads; the Vita crashes (grwp).
@@ -333,17 +376,24 @@ Q-20261020-CLAUDE-001.
 - Overlay-resident word 0x089DD4B0 identifies the overlay? (P2.4 Q4)
 - Module missing + Sora EX Burst: Garland's controller or Cloud's variant 0 as fallback? (P2.4 Q2)
 - ~~Card ghost data at +0x10C / +0x10D / +0x883 could look like a record? (P2.5 Q1)~~ answered 2026-10-22: it is the ghost's own record (vanilla owner), marker 0 (P2.5-saves §6). Cloud's preset as test34's start preset? (Q2) Heap headroom for eqpm/objentry moves? (Q3)
-- 100 % save flag-array dump: words 96-112 zero? (P2.6 pool gate)
-- Cosmos story scene on a throw-away copy, variants a and b (P2.9 §3.4).
+- ~~100 % save flag-array dump: words 96-112 zero? (P2.6 pool gate)~~ answered 2026-10-22: the game sets 3311-3455 on a
+  played save → pool 3200-3295 (P2.6-allocator).
+- ~~Cosmos story scene on a throw-away copy, variants a and b (P2.9 §3.4).~~ Mat 2026-10-22: static only (no scene known).
+- B7 assist call in battle: L + ○ / L + □ (R + ○ is the summon); re-run 2026-10-22 PASS, helper `tools/qa/runtime/p24/assist_call.py`.
 
 **Static (S):** P2.3 Q6 (spare words in the setup-banner blocks — **answered 2026-10-21**: delay slots + duplicate `andi`, P2.3-pictures §1), Q8 (home of new key strings — **answered**: EBOOT KEY_POOL 0x089A8D7C, P2.3-home §3), Q9/Q10 (registry and
 table-spec fields) **answered 2026-10-20** (P2.3-rowgen §5 fields, §3 spec); P2.4 Q3 (registry gaps: `voice_bank`, EX-page face/name pictures, item "start-owned" bit,
 `aux` layout; keep item_fx REFLECT_POWER and drop `params.shield_pct` — **done 2026-10-21, P2.4-shield §4**; EX-page pictures = aux EXPAGE, start-owned = item_owner bit 7, aux SCALE, crown_drain retired — **done 2026-10-21, P2.4-items §3**), Q6 (allow-list for generic owner bounds);
 P2.5 Q5 (Records growth offsets); P2.1 review: flag-range list instead of one bitmap range (**done 2026-10-21, P2.3-flags §2: engine 2.5.0; sora + test34 EXTRA.REG 536 → 364 B**; was: Sora + test34 EXTRA.REG is
 536 B now because the bitmap spans 888..3200), `HAS_ASSIST` bit, validator owner > 34 = ERROR, fallback "no PC-relative
-displaced word" check; P2.8 package-format codecs for bytes-leaf tables (blocks P2.9); `allocate.py` (P2.6).
+displaced word" check; P2.8 package-format codecs for bytes-leaf tables (**brai seco / assist / PP Catalog done in
+P2.15**; the string tables, manual and command-list params are still `bytes.v1`); `allocate.py` (**done, P2.6**; CPU AI
+ids and assist presets not handed out yet).
 
 ## 13. Glossary
+
+Short list for Phase 2 helpers. **Full glossary: [docs/learn/GLOSSARY.md](learn/GLOSSARY.md)** (all Phase 2 terms
+incl. engine package, format 1.0 / 1.1, codec, layout pin).
 
 - **owner** — the game's fighter number (1..32 vanilla playable; 33 = Sora, taken from Aerith's assist number; 34 =
   Cosmos's number, free for the test fighter). Most tables are indexed by it.
@@ -352,7 +402,7 @@ displaced word" check; P2.8 package-format codecs for bytes-leaf tables (blocks 
 - **layout R / A / B / C** — how a disc carries the package: **R** = the reference build from `build_sora.sh` (Sora's
   file rows in the game's own index PACKAGE_INFO, owner-33 patches in the code, no module); **A** = the installer's
   first layout, same shape as R; **B** = the release layout: the game's PACKAGE_INFO stays clean, our module serves
-  Sora's files from EXTRA.IDX; **C** = the engine layout, built in P2.8 (B + registry + stubs, no owner-33 patches; P2.8 is in progress).
+  Sora's files from EXTRA.IDX; **C** = the engine layout, built in P2.8 (B + registry + stubs, no owner-33 patches; `install.py --layout C`).
 - **EXTRA.PRX** — our own code module (C), loaded at boot, always in memory.
 - **EXTRA.IDX** — our own file list; the module answers file lookups from it first.
 - **EXTRA.REG** — the registry file: one 64-byte row per package fighter, plus item, flag and string sections.
@@ -366,7 +416,8 @@ displaced word" check; P2.8 package-format codecs for bytes-leaf tables (blocks 
 - **I-row / I-imm** — install-time data: a table row / an instruction constant the installer writes.
 - **cave** — extra code space we appended (the 512-B battle-overlay cave) or dead game code we reuse.
 - **hook / hook site** — the game instruction we changed to jump into our code.
-- **transitional patch** — a `packages/sora*/patches/*.json` file with owner-33 code; Phase 2 retires them.
+- **transitional patch** — a `packages/sora*/patches/*.json` file with owner-33 code; Phase 2 retired them (P2.5 / P2.7;
+  the format 1.1 package `packages/sora-C` has none).
 - **objentry** — the game's model table (68-byte rows: id, owner, costume, file name); looked up by id or by
   (owner, costume).
 - **companion files** — a model's `.cosx` / `.exex` files, found again by (owner, costume).
@@ -374,20 +425,19 @@ displaced word" check; P2.8 package-format codecs for bytes-leaf tables (blocks 
 - **feature bit** — a registry flag that switches a behaviour on for one fighter (EX_RUN, REFLECT_GUARD …).
 - **per-frame path** — code that runs every frame; must stay cheap.
 - **strict mode** — PPSSPP with bad memory reads stopping the game (`--env=STRICT=1`), closer to real hardware.
+- **roster id** — a u32 fingerprint of every package on a disc, in EXTRA.REG +0x40 and EXTRA.IDX +0x20 (engine 2.6.0);
+  a mismatch switches the fighter list off (reg_state −9).
+- **allocator** — `tools/pkg/allocate.py`: hands out each fighter's numbers from fixed per-owner rules.
+- **picture pool** — the menu's ring of picture objects (270 vanilla, 526 with engine 2.7.0).
+- **identity codec** — a package-format rule that stores a row by what it is (owner, id, flag) so several packages can
+  add to one table (`seco.v1`, `assist.v1`, `catalog.v1` since P2.15).
 - **base-image rule** — before any build or patch, Claude confirms the exact base ISO path + sha256 in the project's
   internal question queue.
 
-Full glossary: [learn/GLOSSARY.md](learn/GLOSSARY.md).
+## History: how Phase 2 started
 
-## History: how Phase 2 started (§5, the first three work items — all done)
-
-Kept for the record; the sections above say what is true today.
-
-General rules for every item: claim it in `codex/QUESTIONS.md` first; get Claude's base-image confirmation (ISO path
-+ sha256) before building or patching; never write the clean dump, the oracle or a disc someone else uses; Python
-with `-I`, `--dry` writes nothing, re-runs are safe. Runtime: one emulator owner, disposable profile
-(`tools/pkg/engine/launch_isolated.sh`, `--env=STRICT=1`), copies of saves, **CPU Minimal + Order's Sanctuary set
-explicitly** in every test battle, a vanilla fighter on the same screen as a control.
+Until 2026-10-22 this guide opened with these three work items (§5). All three were done on 2026-10-20 or 2026-10-21;
+the text below is the plan as it was written, with the DONE lines the helpers added. Later steps are in §2.
 
 ### 5.1 EXRUN pilot (P2.4 step 0) — DONE 2026-10-20
 
@@ -489,8 +539,8 @@ Goal: one name function for the whole game, reading the D1 row; no registry, no 
   (scenario_names[o].name), then returns the D1 value for owners 33 and up.
   Owners 0..32 → vanilla table; 33..34 → the scenario_names row; anything else → table[0] = −1 (vanilla).
 - **C2 network_name_hook**, menu FUN_08A1D7F8 (17 words, non-leaf). Replace the owner-33 test with a call to C1 (save the
-  argument, call 0x088D6254 with the owner, restore, use the result) + a 2-word owner-0 guard (vanilla owner 0 reads
-  0 = "WoL", C1 gives −1). ≈ 17 words, fits. Exact words not assembled yet. Keep the guard unless P2.3 Q4 proves
+  argument, call 0x088D6254 with the owner, restore, use the result) + a 2-word owner-0 guard (vanilla owner 0
+  reads 0 = "WoL", C1 gives −1). ≈ 17 words, fits. Exact words not assembled yet. Keep the guard unless P2.3 Q4 proves
   owner 0 never reaches it.
 - Files: the new words are an engine-base patch, not a Sora patch: a patch file + a guarded writer with the same rules
   as `p24_stubs.py` (assert old words = the R4 words or the new words; `--dry`, `--rollback`; refuse the clean dump

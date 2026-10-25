@@ -58,6 +58,8 @@ def load(iso):
 
 def main_bin(iso):
     use_iso(iso)
+    import comb_patch                  # 2026-10-22 P2.9: EXTRA.IDX first on layout B / C discs (as the game reads;
+    comb_patch.enable_extra_idx()      # without it objentry_resolve / owner_names saw the vanilla main.bin there)
     st, _ = pkg_offset('general_archive/main/main.bin')
     out = {}
     with open(iso, 'rb') as f:
@@ -100,7 +102,7 @@ def main():
     while eb.u('<I', term + 4 + free)[0] == 0 and free < 64:
         free += 4
     hit = [r for r in rows if r[0] == own]
-    # 0x089D7E78 is a runtime pointer (DAT_089d7e78 = &DAT_08b85100, all.c ~64480): zero on disc but NOT free
+    # 0x089D7E78 is a runtime pointer (DAT_089d7e78 holds the address of DAT_08b85100 at run time): zero on disc but NOT free
     room = min(free, 0x089D7E78 - (term + 4))
     row('unlock table', 'EBOOT 0x089D7BE0 (FUN_088d5ac8/5ce8)', '5 x i32', '%d rows, -1 at 0x%08X, %d free bytes after '
         '(0x089D7E78 = runtime ptr)' % (len(rows), term, room), hit[0] if hit else 'no row',

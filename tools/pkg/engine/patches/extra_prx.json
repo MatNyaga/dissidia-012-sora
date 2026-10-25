@@ -1,0 +1,279 @@
+{
+  "edits": [
+    {
+      "image": "EBOOT",
+      "new": "0xafb10118",
+      "va": "0x0886eec0"
+    },
+    {
+      "image": "EBOOT",
+      "new": "0xafbf0120",
+      "va": "0x0886eec4"
+    },
+    {
+      "image": "EBOOT",
+      "new": "0x30d100ff",
+      "va": "0x0886eec8"
+    },
+    {
+      "image": "EBOOT",
+      "new": "0xafb1011c",
+      "va": "0x0886eecc"
+    },
+    {
+      "image": "EBOOT",
+      "new": "0x0e218c12",
+      "va": "0x0886eed0"
+    },
+    {
+      "image": "EBOOT",
+      "new": "0x03a02025",
+      "va": "0x0886eed4"
+    },
+    {
+      "image": "EBOOT",
+      "new": "0x34020014",
+      "va": "0x0886eed8"
+    },
+    {
+      "image": "EBOOT",
+      "new": "0xafa20100",
+      "va": "0x0886eedc"
+    },
+    {
+      "image": "EBOOT",
+      "new": "0xafa00104",
+      "va": "0x0886eee0"
+    },
+    {
+      "image": "EBOOT",
+      "new": "0xafa00108",
+      "va": "0x0886eee4"
+    },
+    {
+      "image": "EBOOT",
+      "new": "0xafa0010c",
+      "va": "0x0886eee8"
+    },
+    {
+      "image": "EBOOT",
+      "new": "0x3a240001",
+      "va": "0x0886eeec"
+    },
+    {
+      "image": "EBOOT",
+      "new": "0x2c840001",
+      "va": "0x0886eef0"
+    },
+    {
+      "image": "EBOOT",
+      "new": "0xafa40110",
+      "va": "0x0886eef4"
+    },
+    {
+      "image": "EBOOT",
+      "new": "0x03a02025",
+      "va": "0x0886eef8"
+    },
+    {
+      "image": "EBOOT",
+      "new": "0x00002825",
+      "va": "0x0886eefc"
+    },
+    {
+      "image": "EBOOT",
+      "new": "0x0e2715f6",
+      "va": "0x0886ef00"
+    },
+    {
+      "image": "EBOOT",
+      "new": "0x27a60100",
+      "va": "0x0886ef04"
+    },
+    {
+      "image": "EBOOT",
+      "new": "0x1c400006",
+      "va": "0x0886ef08"
+    },
+    {
+      "image": "EBOOT",
+      "new": "0x00408825",
+      "va": "0x0886ef0c"
+    },
+    {
+      "image": "EBOOT",
+      "new": "0x8fa2011c",
+      "va": "0x0886ef10"
+    },
+    {
+      "image": "EBOOT",
+      "new": "0x1040fff8",
+      "va": "0x0886ef14"
+    },
+    {
+      "image": "EBOOT",
+      "new": "0x00000000",
+      "va": "0x0886ef18"
+    },
+    {
+      "image": "EBOOT",
+      "new": "0x1000000c",
+      "va": "0x0886ef1c"
+    },
+    {
+      "image": "EBOOT",
+      "new": "0x02201025",
+      "va": "0x0886ef20"
+    },
+    {
+      "image": "EBOOT",
+      "new": "0x02202025",
+      "va": "0x0886ef24"
+    },
+    {
+      "image": "EBOOT",
+      "new": "0x00002825",
+      "va": "0x0886ef28"
+    },
+    {
+      "image": "EBOOT",
+      "new": "0x00003025",
+      "va": "0x0886ef2c"
+    },
+    {
+      "image": "EBOOT",
+      "new": "0x00003825",
+      "va": "0x0886ef30"
+    },
+    {
+      "image": "EBOOT",
+      "new": "0x0e2715f2",
+      "va": "0x0886ef34"
+    },
+    {
+      "image": "EBOOT",
+      "new": "0x00004025",
+      "va": "0x0886ef38"
+    },
+    {
+      "image": "EBOOT",
+      "new": "0x04410004",
+      "va": "0x0886ef3c"
+    },
+    {
+      "image": "EBOOT",
+      "new": "0x02201025",
+      "va": "0x0886ef40"
+    },
+    {
+      "image": "EBOOT",
+      "new": "0x0e2715f0",
+      "va": "0x0886ef44"
+    },
+    {
+      "image": "EBOOT",
+      "new": "0x00001025",
+      "va": "0x0886ef4c"
+    },
+    {
+      "image": "EBOOT",
+      "new": "0x8fb10118",
+      "va": "0x0886ef50"
+    },
+    {
+      "image": "EBOOT",
+      "new": "0x8fbf0120",
+      "va": "0x0886ef54"
+    },
+    {
+      "image": "EBOOT",
+      "new": "0x03e00008",
+      "va": "0x0886ef58"
+    },
+    {
+      "image": "EBOOT",
+      "new": "0x27bd0130",
+      "va": "0x0886ef5c"
+    },
+    {
+      "image": "EBOOT",
+      "new": "0x27bdfff0",
+      "va": "0x0886ef60"
+    },
+    {
+      "image": "EBOOT",
+      "new": "0xafbf0000",
+      "va": "0x0886ef64"
+    },
+    {
+      "image": "EBOOT",
+      "new": "0x3c050887",
+      "va": "0x0886ef68"
+    },
+    {
+      "image": "EBOOT",
+      "new": "0x24a5ef84",
+      "va": "0x0886ef6c"
+    },
+    {
+      "image": "EBOOT",
+      "new": "0x0e21bbaf",
+      "va": "0x0886ef70"
+    },
+    {
+      "image": "EBOOT",
+      "new": "0x34060002",
+      "va": "0x0886ef74"
+    },
+    {
+      "image": "EBOOT",
+      "new": "0x8fbf0000",
+      "va": "0x0886ef78"
+    },
+    {
+      "image": "EBOOT",
+      "new": "0x0a218994",
+      "va": "0x0886ef7c"
+    },
+    {
+      "image": "EBOOT",
+      "new": "0x27bd0010",
+      "va": "0x0886ef80"
+    },
+    {
+      "image": "EBOOT",
+      "new": "0x72747865",
+      "va": "0x0886ef84"
+    },
+    {
+      "image": "EBOOT",
+      "new": "0x72702e61",
+      "va": "0x0886ef88"
+    },
+    {
+      "image": "EBOOT",
+      "new": "0x00000078",
+      "va": "0x0886ef8c"
+    },
+    {
+      "image": "EBOOT",
+      "new": "0x00000000",
+      "va": "0x0886ef90"
+    },
+    {
+      "image": "EBOOT",
+      "new": "0x0e21bbd8",
+      "va": "0x0893361c"
+    }
+  ],
+  "format_version": "1.0",
+  "game_words": "the game's own words are not stored here, only their addresses and sha256 values; tools/pkg/engine/patches/gamewords.py reads them from the clean dump and checks them",
+  "layouts": [
+    "A",
+    "B"
+  ],
+  "note": "engine loader: FUN_0886eebc rewrite + stub 0x0886ef60 + boot site 0x0893361c (= engine-loader.json)",
+  "old_sha256": "758dcf5da35d4ad7477478cb496bcba2a9ec98387a4723c81e9b24c8bc3888a0",
+  "set": "engine",
+  "site": "extra_prx"
+}

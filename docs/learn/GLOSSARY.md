@@ -380,8 +380,8 @@ build; release 1.0 uses the same idea in the standard VCDIFF format (see **VCDIF
 
 ## Phase 2 engine and package terms
 
-Added 2026-10-22. The teaching chapter for these terms is
-[16 — The engine and the registry](15-engine-and-registry.md). Where a term is explained: [modding/OVERVIEW.md](../modding/OVERVIEW.md) (O),
+Added 2026-10-22, completed at the end of Phase 2 (P2.13). The teaching chapter for these terms is
+[15 — The engine and the registry](15-engine-and-registry.md). Where a term is explained: [modding/OVERVIEW.md](../modding/OVERVIEW.md) (O),
 [ENGINE.md](../ENGINE.md) (E), [PACKAGE-FORMAT.md](../PACKAGE-FORMAT.md) (P),
 [modding/TESTING.md](../modding/TESTING.md) (T), or a chapter number.
 
@@ -395,8 +395,18 @@ stub list it does not know. (E)
 **acceptance kit / acceptance list** — the checks every package and release candidate must pass:
 `docs/PACKAGE-ACCEPTANCE.md` (the list) and `tools/qa/acceptance/` (the tools). (T)
 
+**allocator** — `tools/pkg/allocate.py` (P2.6): hands every fighter its numbers (save flags, model-table ids, save
+slot, sound banks, effect id, name and picture rows) from fixed rules per owner, so a number never moves when other
+fighters come and go, and never one the game itself uses. `plan`, `check`, `reproduce`, `selftest`. [15] (P §6)
+
 **allow-site** — a code site that `equiv.py --allow-site ID` is told may differ between two discs. Everything else
 must be identical. The count of allowed words is checked exactly (`--expect-words`). (T)
+
+**assist call (L + ○ / L + □)** — in battle an assist attacks with **L + ○** (Bravery) or **L + □** (HP). R + ○ is
+the summon command, not the assist (found 2026-10-22, P2.15; older tests that pressed R + ○ never saw an assist). [15] (T)
+
+**assist picker** — the Customization list where a fighter's assist is chosen. It shows only owners from a fixed
+menu list with room for one more (owner 34); registry `install.assist_picker: "append"` adds the owner. [15] (E)
 
 **base-image rule** — inside the project, the exact base ISO of a build (path + SHA-256) is confirmed in
 the project's internal question queue (`codex/QUESTIONS.md`, private) before any build or patch. [11]
@@ -404,17 +414,27 @@ the project's internal question queue (`codex/QUESTIONS.md`, private) before any
 **CLAIM / DONE** — the lines a helper adds to `codex/QUESTIONS.md` before it starts (what it will touch) and when it
 finishes (the results). [11]
 
+**clean copy (`produce: "clean_copy"`, `raw_from`)** — a package names bytes of the player's own clean disc instead of
+shipping them: a whole file (`clean_copy` + `from`) or a slice of a table (`raw_from` = node, offset, length, sha256).
+The installer copies them at install time and checks the sha256. The test fighters are made this way. [15] (P §16.2)
+
 **code site / `code_sites.json`** — a named place in the game code that our patches change (for example `p27_grid`),
 listed in `tools/pkg/code_sites.json`. Ids are only added, never changed. (T)
 
 **codec (package)** — how a package stores its edits to one kind of shared table, and how the installer merges
-them: `odir.v1`, `acab.v1`, `text.v1`, `grid-id.v1`, `positional.v1`, `append.v1`, `pak-fill.v1`, `bytes.v1`. (P §16)
+them: `odir.v1`, `acab.v1`, `text.v1`, `grid-id.v1`, `positional.v1`, `append.v1`, `pak-fill.v1`, `bytes.v1`, and since
+P2.15 the identity codecs `seco.v1` (CPU AI), `assist.v1` (assists), `catalog.v1` (PP Catalog items). `bytes.v1` =
+"these bytes at this offset": only one package per table. (P §16)
 
 **engine** — the one-time set of changes that lets packages work: the module loader patch, the stub table, the
 per-owner tables, the module `EXTRA.PRX`. (O)
 
 **engine package** — the engine stored as a package of its own (`packages/engine`, kind `engine`): `EXTRA.PRX`,
 the module loader patch, the menu clock fix and about 890 code words whose "old" value is the clean game's. (O)
+
+**engine versions** — 2.5.0 (the engine as a package), 2.5.1 (+ visibility gate), 2.6.0 (+ roster id; the default
+2026-10-22 to 10-23), **2.7.0** (+ 256 menu picture objects; the default `packages/engine` since 2026-10-23). Older
+versions stay as frozen `packages/engine-<version>` folders. (E)
 
 **equiv / equivalent** — `tools/pkg/equiv.py` compares two discs the way the game reads them. **Equivalent** = the
 game reads the same bytes, and code differs only at the declared allow-sites. (T)
@@ -423,7 +443,7 @@ game reads the same bytes, and code differs only at the declared allow-sites. (T
 file lookups from it first, so the game's own list can stay as shipped. [14] (E)
 
 **EXTRA.PRX** — our own code module, written in C, at `PSP_GAME/USRDIR/DATA/MODULE/EXTRA.PRX`. The game's own module
-loader starts it at boot. Engine 2.5.0 today. [7] (O)
+loader starts it at boot. Engine 2.7.0 by default since 2026-10-23. [7] (O)
 
 **EXTRA.REG** — the registry file (`PSP_GAME/USRDIR/DATA/EXTRA.REG`): one 64-byte **registry row** per package
 fighter, plus item, flag and string sections. Built by `tools/dlc/registry.py`. (E)
@@ -433,6 +453,14 @@ does not use that feature. So the game stays vanilla without the module. [7] (E)
 
 **feature bit** — a switch in a registry row that turns a behaviour on for one fighter (EX run, Reflect guard,
 record slot …). (E)
+
+**fighter pack / pack release (release.json format 3)** — how players will get fighters (P2.11, built, not released;
+next release 1.1): the patch app shows "Fighters to add"; `packs/<id>.vcdiff` rebuilds each pack's own data from the
+player's disc, one small `sets/<mix>.vcdiff` per mix of ticked packs makes the finished file, whose sha256 and roster
+id are checked. Made by `tools/pkg/make_pack_release.py`. [15] (O)
+
+**flag pool / unlock block** — the save flags packages #2 and later may use: **3200-3295**, 8 per owner (owners
+34-45; the first flag = the unlock flag, then the Museum / icon "viewed" flags). Sora keeps his release-1.0 flags. (P §6)
 
 **format 1.0 / format 1.1** — package format versions. 1.0 (release 1.0, layouts A/B) stores some edits by byte
 position and carries owner-33 code patches. 1.1 (layout C) stores every edit by identity and carries no code
@@ -456,6 +484,9 @@ package. (O)
 
 **KEY_POOL** — a small home in the OXT block (EBOOT `0x089A8D7C`) for the 6-letter key strings of new fighters. (E)
 
+**layering** — on the three P2.15 tables, one package's old `bytes.v1` rows (Sora's) apply first and the other
+packages' identity rows go on top, so Sora's package keeps working unchanged. (P §16.4)
+
 **layout pin** — a package's exact byte layout of a shared container, valid only while that package is the only
 editor. With two editors the installer re-packs the container in the standard way. (P §16)
 
@@ -478,16 +509,24 @@ checks with no runtime code. [7] (O)
 **owner_tables.json** — `tools/dlc/owner_tables.json`, the list of every per-fighter table and code site in the
 game, with what a new owner needs there. Read it with `tools/dlc/owner_tables.py --owner 34`. [14]
 
-**P2.n** — Phase 2 task number n (P2.0 to P2.13), listed on [ROADMAP.md](../ROADMAP.md).
+**P2.n** — Phase 2 task number n (P2.0 to P2.15), listed on [ROADMAP.md](../ROADMAP.md).
 
 **package** — one folder with everything one fighter (or the engine) adds to the clean game: `manifest.json`,
 `registry.json`, `files/`, `rows/`. It holds data derived from the game, so it is never published raw. (P)
 
 **patch app** — the program players use (Windows, macOS, Linux): it decrypts the player's own EBOOT, applies the
-release patch and checks the result's SHA-256. Source: <https://github.com/MatNyaga/sora-fan-patch>. [10]
+release patch and checks the result's SHA-256. Source: <https://github.com/MatNyaga/sora-fan-patch>. Its command-line
+twin is `sorapatch-cli` (`tools/installer/`). [10]
 
 **per-frame path** — code that runs every frame (EX run speed, the EX Burst bar, many menu draws). It must stay
 cheap: no loops over packages, no file access. (E)
+
+**phase2_status** — a field on every entry of `owner_tables.json`: `done` or `pending` at the end of Phase 2, the
+task that did it and the note that explains it (`phase2_target` is the original plan).
+
+**picture object / picture pool** — the menus need one picture object for every loaded picture and take them from
+one ring of 270 that the game builds at boot. With Sora, Quick Battle uses 268; one more picture than the ring holds
+is a crash. Engine 2.7.0 links 256 more into the ring (526). [15] (E)
 
 **profile (acceptance)** — a JSON file in `tools/qa/acceptance/profiles/` that says what one kind of disc must look
 like (owners, allowed differences, frozen module, reference sha). (T)
@@ -502,6 +541,11 @@ parameters. (E)
 
 **registry source** — the JSON file a registry row is built from (`tools/dlc/registry/<id>.json`; in a 1.1 package:
 `registry.json`). Every value is a pair `[value, "where it comes from"]`. (P)
+
+**roster / roster id** — the roster is every package on one disc (engine + fighters). The roster id is a 4-byte
+fingerprint of exactly those packages and versions, written into both `EXTRA.REG` (+0x40) and `EXTRA.IDX` (+0x20) by
+the installer. Engine 2.6.0 compares them at boot; if they differ, it switches the fighter list off (registry state
+−9) and the game runs as the plain game. The patch app checks it too (`E-ROSTER`). [15] (E)
 
 **rowgen** — `tools/pkg/rowgen.py`, the generator of the per-owner rows and installer words for a roster. With only
 Sora it reproduces the release bytes exactly. (O)
@@ -518,14 +562,18 @@ real hardware. (T)
 **stub** — a fixed 4-instruction jump in the EBOOT (`lui at / lw at,FN_PTR / jr at / nop`). It goes into the module
 if the module filled the pointer, else into the fallback. The module only writes pointers, never instructions. [7] (E)
 
-**test fighter** — a throw-away Cloud copy on owner 34 (key `tst034`, registry `test34.json`), never released; it
-proves that a second fighter needs no new fighter code (task P2.9). (O)
+**test fighter** — a throw-away Cloud copy on owner 34 (key `tst034`, registry `testfighter.json`; the older
+fixture `test34.json`), never released; it proves that a second fighter needs no new fighter code (task P2.9).
+`packages/testfighter-2` adds Cloud's CPU AI, an assist and a PP Catalog item (P2.15). (O)
 
 **transitional patch** — a format-1.0 package file with owner-33 code (`patches/*.json`). Phase 2 retires them; Sora's
 format-1.1 package has none. (P)
 
 **VCDIFF** — the standard delta format (RFC 3284) of release 1.0's `patch.vcdiff`: only our changes against the
 clean disc. [10]
+
+**visibility gate** — engine 2.5.1 and later: the game's "who can be picked" lists show an owner of 33 or more only
+when the registry has a row for exactly that owner, so a half-installed fighter never shows. [15] (E)
 
 **XSTB** — the header of the stub table, at EBOOT `0x089A8B24`. It tells the module where the stubs, pointers and
 fallbacks are. [7] (E)

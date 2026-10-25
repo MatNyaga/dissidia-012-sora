@@ -52,8 +52,8 @@ The engine module `EXTRA.PRX` is loaded at boot and looks up an extra file index
 index. That lets the release disc keep the game's index exactly as shipped while still finding Sora's files. Details:
 [ENGINE.md](ENGINE.md). The package format that describes everything a fighter adds is in
 [PACKAGE-FORMAT.md](PACKAGE-FORMAT.md). The Phase 2 engine (a stub table in the EBOOT, the registry `EXTRA.REG`
-and Sora's behaviour in the module) is described in [modding/OVERVIEW.md](modding/OVERVIEW.md) and ENGINE.md; most
-of its sources are not in this snapshot yet ([list](REPRODUCIBILITY.md#phase-2-tools-not-in-this-snapshot)).
+and Sora's behaviour in the module) is described in [modding/OVERVIEW.md](modding/OVERVIEW.md) and ENGINE.md; its
+sources and tools are in `tools/pkg/`, `tools/dlc/` and `tools/qa/` ([what they need](REPRODUCIBILITY.md#phase-2-tools)).
 Status: [roadmap](ROADMAP.md).
 
 ## Patch app

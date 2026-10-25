@@ -1,58 +1,73 @@
 # The engine: EXTRA.PRX, EXTRA.REG and the stub table
 
-**Start here.** The current engine is **2.5.0** (`EXTRA.PRX` 26,682 B, sha256 `4e546662…`). It is installed with
-**layout C**: the engine package plus the fighter packages, merged into a copy of the player's clean ISO. Layout C is
-part of P2.8, which is **in progress** (first discs built and tested 2026-10-22). Release 1.0 still ships the v1
-module (5,702 B, `e7e25242…`) with layout B. The one-page picture is [modding/OVERVIEW.md](modding/OVERVIEW.md);
-words are in the [glossary](learn/GLOSSARY.md).
+Written for module v1 (2026-10-18) and extended by each Phase 2 step since (the "as built" blocks below). Plan:
+[PHASE2-PLAN.md](PHASE2-PLAN.md). Background: the Phase 0 research steps P0.2 (module loading) and P0.7 (extra file
+index). Code: `tools/pkg/engine/`. What runs without game files: [REPRODUCIBILITY.md](REPRODUCIBILITY.md#phase-2-tools).
 
-Some tools named here are in the private working project and not published yet:
-[list](REPRODUCIBILITY.md#phase-2-tools-not-in-this-snapshot).
+## Start here
+
+- **The engine** is the one-time change to the game that lets fighter packages work. It has three parts: our own code
+  module `EXTRA.PRX` (loaded at boot), a data file `EXTRA.REG` (one row per package fighter, the **registry**) and a
+  fixed **stub table** in the game's EBOOT (one-word jumps that reach module code, or the original game code when the
+  module is missing). Words: [learn/GLOSSARY.md](learn/GLOSSARY.md).
+- **Today (2026-10-23, end of Phase 2):** the engine is a **package** (`packages/engine`), installed with installer
+  **layout C** from the player's clean disc (P2.8; [notes/phase2/P2.8-build.md](../notes/phase2/P2.8-build.md)). Release
+  1.0 still uses module v1 (5,702 B, e7e25242…) with layout B. Engine versions (package version; the module version in
+  brackets when it differs; stub ABI hash 0x2F2EAE84 in all of them):
+
+  | engine package | what it adds | folder | block below |
+  |---|---|---|---|
+  | 2.5.0 | the engine as a package (module 4e546662…6bb4, 26,682 B) | `packages/engine-2.5.0` (frozen) | P2.8 E1-E3 |
+  | 2.5.1 (module 2.5.0) | visibility gate E6: a package fighter is listed only when its registry row exists | `packages/engine-2.5.1` (frozen) | P2.9 E6 |
+  | 2.6.0 | roster id E7: EXTRA.REG and EXTRA.IDX must name the same packages, else the plain game (module f39f8bf1…, 26,914 B) | `packages/engine-2.6.0` (frozen; the default 2026-10-22 to 10-23) | P2.9b E7 |
+  | **2.7.0** | **256 more menu picture objects, 270 → 526** (module 2dc11105…, 27,258 B) | **`packages/engine` = the default since 2026-10-23** (copy of `packages/engine-2.7.0`, frozen) | P2.14 |
+  | 2.8.0 | Phase 3: per-owner tables for 64 owners through EBOOT pointer slots (module f57b1cf3…, 29,486 B) | `packages/engine-2.8.0` (frozen), **not the default** | P3.3 |
+  | 2.8.1 | + the unlock table (slot UNLOCK) and the chrp load buffer (slot CHRP) for owners ≥ 35 (module 363a2dfc…) | `packages/engine-2.8.1` (frozen), not the default | P3.4 |
+  | 2.8.2 | + grid page 2 on every select grid: slots GRID / HOOKS, menu hook table, module page code (L / R + edge wrap, cursor memory, Chaos back) (module ddc2222b…, status 0x1B0) | `packages/engine-2.8.2` (frozen), not the default | P3.5 |
+  | 2.8.3 | + Characters panel page (PANELTEX, hook table 24 words), EX Mode page + assist picker lists (EXPAGE / ASSIST), eqpm buffer (EQPM), installer-sized menu pack buffers + Battle Tips room (module d75d4d9f…) | `packages/engine-2.8.3` (frozen), not the default | P3.6 / P3.7 / P3.9 |
+  | 2.8.4 | + objentry load buffer (OBJENTRY slot, loader rewrite, 1599 rows), OTP1 directory 32 entries (REC_FLAGS64 moved into the old SRC1 arrays), zero-buffer records in EXTRA.REG (module 42166252…) | `packages/engine-2.8.4` (frozen), not the default | P3.9 |
+  | 2.8.5 | + packed save (Mat Q-P38-1 (a)): records / statistics of owners 35..61 in the friend-card area (R2PTR / RESET2), every statistics site through STATS (OTP1 entry 28 SAVEFN; disc value = the game's own arithmetic), totals add the package rows (module 820b8a0c…, status 0x1C0) | `packages/engine-2.8.5` (frozen), not the default; strict save -> load PASS | P3.8 |
+  | 2.8.6 | + Records list for 64 (bigger scene, REC_LIST), Jukebox voice array for 64, Battle Tips text bank (row +1 high nibble) (module 235036b6… = 2.8.5 code, version 2.8.6) | `packages/engine-2.8.6` (frozen), not the default; Records / Jukebox runtime PASS | P3.7 / item 2b |
+  | 2.8.8 | + Records rank number hidden for ranks 33+ (H_BADGE, Mat 2026-10-24); S2 stage package records need no new engine words (module = 2.8.7 code, version 2.8.8) | `packages/engine-2.8.8` (frozen), not the default; runtime PASS | P3.7 / S2 |
+  | 2.8.9 | + S3 own stage codes (code lookup reads OTP1 entry 33 STGCODE: package codes 19..30 = music bits; stage-row guard: no per-stage save rows for package / unknown codes, fixes the fighter-34 overwrite); scene-2 stage preview = base + base cell (H_PREV2); Battle Tips list 80 entries per category (scene move); module OTB_MAX 48 (32 slot records + strings) | `packages/engine-2.8.9` (frozen), not the default; runtime + strict PASS | S3 / S2.1 / Battle Tips |
+  | 2.8.10 | + OTP2 second slot directory (30 entries = slots 34..63, dead EBOOT FUN_0886FAC0; module p43 otp_ent); S3 stage-code ALIAS (stage controller, replay description index and per-stage rewards treat a package code as its base code; dead FUN_0886F5D4) | `packages/engine-2.8.10` (frozen), not the default; runtime + strict PASS | S3 / directory |
+  | 2.9.0 | release CANDIDATE of the Phase 3 engine = the 2.8.10 words (module p44, version word 2.9.0); full regression PASS incl. 2.7.0 <-> 2.9.0 save round trip (a project note, not published yet) | `packages/engine-2.9.0` (frozen), NOT the default (Mat decides after release 1.1) | P3.10 |
+  | 2.8.7 | + S1 stage tables: OTP1 directory 34 (slots 29 QBUNLOCK, 30 QBDESC, 31 MAPENTRY, 32 OQPIC), QB stage readers through them, mapentry loader rewrite (169 static / 255 module rows), preview helpers; module OTB_SLOTS 34 + OTB_SELF (module 6738a95c…) | `packages/engine-2.8.7` (frozen), not the default (no stage rows yet: S2); strict smoke PASS | S1 (stages) |
+
+  P2.15 (shared tables) changed no engine code: its one new word (the assist picker list) is an installer word
+  ("P2.15 — what it means for the engine" below).
+- **The one-page picture** is [modding/OVERVIEW.md](modding/OVERVIEW.md); the learning chapter is
+  [learn/15-engine-and-registry.md](learn/15-engine-and-registry.md). This file is the exact reference.
+- **How to read this file:** the sections are in the order they were written. A later "as built" block wins over an
+  earlier design text. The table below groups them by topic.
 
 ## Contents
 
-This file has three parts: the v1 module as it ships in release 1.0, the v2 design (Phase 2), and the as-built
-record of every Phase 2 step, oldest first. A later block overrides an earlier one where they differ.
+| topic | sections |
+|---|---|
+| 1. What the engine is today | [P2.8 E1-E3 — as built](#p28-e1-e3--as-built-the-engine-package-and-installer-layout-c-claude-p28-build-helper-2026-10-22-notesphase2p28-buildmd) · [Engine package (design and result)](#engine-package--design-p28-2026-10-21-and-how-it-came-out) |
+| 2. Stub table (XSTB) | [§2 Stub table](#2-stub-table-fixed-in-eboot-vanilla-safe) · [P2.4 steps 0 + 1](#p24-steps-0--1--as-built-claude-p24-step-1-helper-2026-10-21-pilot-report-8-folded-in) (frozen header, wrapper rules) · [step 2](#p24-step-2--as-built-claude-p24-step-2-helper-2026-10-21-notesphase2p24-reflectmd) · [step 3](#p24-step-3--as-built-claude-p24-step-3-helper-2026-10-21-notesphase2p24-shieldmd) · [step 4](#p24-step-4--as-built-claude-p24-step-4-helper-2026-10-21-notesphase2p24-itemsmd) (final stub list, abi 0x2F2EAE84) |
+| 3. Registry (EXTRA.REG) | [§4 Registry row](#4-registry-row-v1-64-b-little-endian-file-rows-may-be-longer-readers-use-the-first-64-b) · [§5 Feature ids](#5-feature-ids-extra_featureid-returns-a-bitmask-of-rows-using-it-0--off) · [§6 EXTRA.REG v1](#6-extrareg-v1-psp_gameusrdirdataextrareg-little-endian) · [§7 Status block v2](#7-status-block-v2-append-only-v1-0x000x7f-unchanged-incl-tail-at-0x7c) · [P2.2 notes](#p22-notes-registry-builder-2026-10-19) |
+| 4. Per-owner tables in the EBOOT | OXT: [P2.3 steps 3-7](#p23-steps-3-7--as-built-claude-p23-lookups-helper-2026-10-21-notesphase2p23-homemd--p23-picturesmuseumoqfaceflagsmd) · SRC1: [P2.5](#p25--as-built-claude-p25-save-records-helper-2026-10-22-notesphase2p25-savesmd) · GRD1: [P2.7](#p27--as-built-claude-p27-capacity-helper-2026-10-22-notesphase2p27-capacitymd) |
+| 5. Module v1: file lookup through EXTRA.IDX (release 1.0) | [In plain English](#module-v1-release-10-in-plain-english) · [Files](#files-module-v1) · [Boot](#what-the-module-does-at-boot-module_start) · [Status block v1](#status-block-layout-v1-0x80-bytes-frozen-later-layouts-only-append) · [API](#api-skeleton-phase-2-no-behaviour-in-v1) · [EXTRA.IDX v1](#extraidx-v1-file-psp_gameusrdirdataextraidx-little-endian) · [install_engine.py](#installer-install_enginepy) · [Test disc p14](#test-disc-p14-built-2026-10-18) · [Limits](#limits--open-points-module-v1) |
+| 6. History of the design | [Registry + stubs v2 (P2.1)](#registry--stubs-v2-p21-design-2026-10-19-built-in-p22-p28) · [v2 design changes](#v2-design-changes--decided-2026-10-20-claude-on-mats-go-ahead-codex-review-still-welcome) · [§1 Where the code lives](#1-where-the-code-lives-freed-eboot-ranges-verified) · [§3 Registry lookups](#3-registry-lookups-eboot-helpers-no-module-needed-to-run-them) · [§8 Cost estimate](#8-cost-estimate) · [§9 Open points](#9-open-points-for-review-no-decision-by-mat-needed) |
+| 7. Roster id (E7, engine 2.6.0) | [P2.9b E7 — as built](#p29b-e7--as-built-the-roster-id-engine-260-claude-p29b-helper-2026-10-22-notesphase2p29b-rostermd) (EXTRA.REG 0x48 / EXTRA.IDX 0x24 headers, reg_state −9, status 0x180, the Q3 switch) |
+| 8. Menu picture pool (engine 2.7.0) | [P2.14 — as built](#p214--as-built-the-bigger-menu-picture-pool-engine-270-claude-p214-picture-pool-helper-2026-10-22-notesphase2p214-picture-poolmd) (270 → 526 picture objects, POOL_HEAD / POOL_LAST, status 0x190, 16 EBOOT words in FUN_088CE968) |
+| 10. Engine tables for 64 owners (engine 2.8.0) | [P3.3 — as built](#p33--as-built-engine-tables-for-64-owners-engine-280-claude-phase-3-helper-2026-10-23-notesphase3p33-tables64md) (OTP1 pointer slots, EXTRA.REG 0x50 + OTB1 section, status 0x1A0, FRANGE 64) |
+| 9. Shared tables (no engine change) | [P2.15 — what it means for the engine](#p215--what-it-means-for-the-engine-claude-p215-shared-tables-helper-2026-10-22-notesphase2p215-shared-tablesmd) (assist-picker word, the assist buttons) |
 
-1. **Module v1 (release 1.0):** [In plain English](#in-plain-english) · [Files](#files) ·
-   [What the module does at boot](#what-the-module-does-at-boot-module_start) ·
-   [Status block v1](#status-block-layout-v1-0x80-bytes-frozen-later-layouts-only-append) ·
-   [API skeleton](#api-skeleton-phase-2-no-behaviour-in-v1) ·
-   [EXTRA.IDX v1](#extraidx-v1-file-psp_gameusrdirdataextraidx-little-endian) ·
-   [Installer](#installer-install_enginepy) · [Example test disc p14](#example-test-disc-p14) ·
-   [Limits](#limits--open-points)
-2. **v2 design (P2.1):** [Registry + stubs v2](#registry--stubs-v2-p21-design-2026-10-19-built-in-p23-p28) ·
-   [design changes](#v2-design-changes--decided-2026-10-20-claude-on-mats-go-ahead-codex-review-still-welcome) ·
-   [freed code ranges](#1-where-the-code-lives-freed-eboot-ranges-verified) ·
-   [stub table (XSTB)](#2-stub-table-fixed-in-eboot-vanilla-safe) ·
-   [registry lookups](#3-registry-lookups-eboot-helpers-no-module-needed-to-run-them) ·
-   [registry row](#4-registry-row-v1-64-b-little-endian-file-rows-may-be-longer-readers-use-the-first-64-b) ·
-   [feature ids](#5-feature-ids-extra_featureid-returns-a-bitmask-of-rows-using-it-0--off) ·
-   [EXTRA.REG](#6-extrareg-v1-psp_gameusrdirdataextrareg-little-endian) ·
-   [status block v2](#7-status-block-v2-append-only-v1-0x000x7f-unchanged-incl-tail-at-0x7c)
-3. **As built, step by step:** [P2.2](#p22-notes-registry-builder-2026-10-19) ·
-   [P2.4 steps 0 + 1](#p24-steps-0--1--as-built-claude-p24-step-1-helper-2026-10-21-pilot-report-8-folded-in) ·
-   [P2.4 step 2](#p24-step-2--as-built-claude-p24-step-2-helper-2026-10-21-notesphase2p24-reflectmd) ·
-   [P2.4 step 3](#p24-step-3--as-built-claude-p24-step-3-helper-2026-10-21-notesphase2p24-shieldmd) ·
-   [P2.4 step 4](#p24-step-4--as-built-claude-p24-step-4-helper-2026-10-21-notesphase2p24-itemsmd) ·
-   [P2.3 steps 3-7 (OXT)](#p23-steps-3-7--as-built-claude-p23-lookups-helper-2026-10-21-notesphase2p23-homemd--p23-picturesmuseumoqfaceflagsmd) ·
-   [P2.5 (SRC1)](#p25--as-built-claude-p25-save-records-helper-2026-10-22-notesphase2p25-savesmd) ·
-   [engine package](#engine-package-p28-design-2026-10-21-built-in-step-e1-2026-10-22) ·
-   [P2.7 (GRD1)](#p27--as-built-claude-p27-capacity-helper-2026-10-22-notesphase2p27-capacitymd) ·
-   [P2.8 E1-E3 (in progress)](#p28-e1-e3--as-built-the-engine-package-and-installer-layout-c-p28-in-progress)
+## Module v1 (release 1.0) in plain English
 
-## Module v1 (release 1.0)
+This section and the next ones up to "Limits" describe **module v1**, the module release 1.0 ships. Engine 2.x keeps
+all of it (the file lookup is unchanged) and adds the stub table and the registry (sections further down).
 
-Code: `tools/pkg/engine/`. This module ships on the Sora release disc. Earlier research steps are referred to by
-short labels: **P0.2** proved the game can load our own module, **P0.3** measured free memory, and **P0.7** proved an
-extra file index works. "Layout A" is the older disc layout (Sora's files added to the game's own index); "layout B"
-is the release layout (the game's index untouched, Sora's files in our index). Version 2 (Phase 2) follows the v1
-part.
-
-## In plain English
+Earlier research steps are referred to by short labels: **P0.2** proved the game can load our own module, **P0.3**
+measured free memory, and **P0.7** proved an extra file index works. "Layout A" is the older disc layout (Sora's files
+added to the game's own index); "layout B" is the release layout (the game's index untouched, Sora's files in our
+index).
 
 - **What it is.** A small piece of our own code (5.7 KB) that the game loads at boot, next to its own two modules.
-  Today it does one job: it lets the game find files that are listed in **our own file list** (`EXTRA.IDX`) instead
+  Version 1 does one job: it lets the game find files that are listed in **our own file list** (`EXTRA.IDX`) instead
   of only the game's list (`PACKAGE_INFO.BIN`). That is what lets the release disc layout (layout B) keep the game's list
   exactly as Sony shipped it, while Sora's files are still found.
 - **How it hooks in.** The game has one "find this file name" function. The module changes **one instruction** in
@@ -70,15 +85,14 @@ part.
   `find_status.py` finds it through the emulator's debugger and prints everything in plain lines (loaded rows,
   rejected rows, hits, hook state, error reason).
 - **Ready for Phase 2.** It already exposes an "API" block (`XAPI`) with an empty slot for the Phase-2 registry
-  table and a feature switch that always says "off". Nothing uses it yet; it changes no behaviour.
+  table and a feature switch that always says "off". In v1 nothing uses it; engine 2.x fills it (§7 below).
 - **Installing it** is one command (`install_engine.py`), which adds the module + our list to a disc and patches
   the game's module loader (the patch proven in P0.2). It can be run again safely, and it can undo itself (rollback).
 
-## Files
+## Files (module v1)
 
-The built and generated files in this table (`extra.prx`, `extra.layout`, `engine.json`, `patches/`) are not
-committed in this snapshot; the build commands below make them. The export list `exports.exp`, which the Makefile
-needs, is also missing from this snapshot.
+The built files in this table (`extra.prx`, `extra.layout`) are not in this repository; the build commands below make
+them. The sources, `engine.json`, `patches/` and the export list `exports.exp` are included.
 
 | path | what |
 |---|---|
@@ -232,7 +246,7 @@ python3 -I tools/pkg/engine/install_engine.py ISO [--out OUT] [--rows ROWS.json 
   rollback = the same disc byte-for-byte; install again = the same sha256 as the first install.
 - `--dry` prints the plan and writes nothing.
 
-## Example test disc p14
+## Test disc p14 (built 2026-10-18)
 
 The engine's first test disc, `dumps/ULUS10566-p14-engine.iso`, was a copy of a Sora test build in the older
 layout (`dumps/ULUS10566-test339-installfix.iso`, sha256 25419c9e…04c6) plus the engine:
@@ -242,7 +256,7 @@ python3 -I tools/pkg/engine/install_engine.py dumps/ULUS10566-test339-installfix
 ```
 - 1,812,543,488 B, sha256 **fe54d164e46dbed3dc968c6e21f79bd8c28eb05d55eb793e757be89e95f09a00**.
 - Diff vs the input disc: sectors 16 (PVD size), 27 (DATA dir), 32 (MODULE dir), 775 + 1168 (EBOOT: 52 loader words + site
-  0x0893361C `0E218994` → `0E21BBD8`) + 4 appended sectors: EXTRA.PRX (sector 885027, 5,702 B) and EXTRA.IDX
+  0x0893361C: the boot call now goes to our loader stub, new word `0E21BBD8`) + 4 appended sectors: EXTRA.PRX (sector 885027, 5,702 B) and EXTRA.IDX
   (sector 885030, 144 B, sha256 a7e52ae5…c232b). PACKAGE_INFO unchanged.
 - EXTRA.IDX rows: **2e27ac41** `menu/JP/story_mode/chara2/p_sev120_1p.gim` (Sora's 64×64 VS face) → Lightning's
   `p_gst130_1p.gim` data (sector 242709, 5,408 B), **flagged override** = the one harmless override (as p07b);
@@ -273,20 +287,22 @@ state 0 with step < 8 = crash inside module_start at that step; −7 = hook word
 state 2 but Sora's own face on the VS screen = the lookup for that file does not pass 0x08871420 (check last_hash);
 rejected 0 with warn 1 = PACKAGE_INFO could not be read (collision check skipped).
 
-## Limits / open points
+## Limits / open points (module v1)
 - Hardware: the plain PRX and the runtime code write need custom firmware. On a PS Vita with Adrenaline the module
   loads and serves Sora's files (release-candidate disc, October 2026). A real PSP is untested.
 - `--no-idx` leaves the old EXTRA.IDX data as dead sectors; rollback then cannot cut the tail exactly (it zeroes).
 - Keeping a disc's index whose rows were test collisions (p14) is refused without `--allow-unflagged` (by design).
 - The module reads the disc index, not a "vanilla" list: in layout A, overriding a Sora row needs the flag too.
 
-## Registry + stubs v2 (P2.1 design, 2026-10-19; built in P2.3-P2.8)
+## Registry + stubs v2 (P2.1 design, 2026-10-19; built in P2.2-P2.8)
 
-Written by Claude (P2.1 ABI helper) on 2026-10-19 as the design, from the files only. It has been built step by
-step since; the "as built" blocks further down say what changed. A review by Codex is still welcome. Inputs:
-[notes/dlc-phase2.md](../notes/dlc-phase2.md) (the owner-33 inventory), Sora's release patch files, the clean game
-images, [notes/ex-burst-controller.md](../notes/ex-burst-controller.md) §21 (dead-code proof), P0.3 (free RAM), P0.7
-(JIT guard).
+Written 2026-10-19 by Claude (P2.1 ABI helper) as the design, from the files only. Status (2026-10-22): **built and tested** — registry builder
+(P2.2), stubs + module code (P2.4), per-owner tables (P2.3, P2.5, P2.7), engine package (P2.8). The text below is the
+2026-10-19 design; the "as built" blocks further down win where they differ. A Codex review of the interface is still
+requested (ROADMAP P2.1). Inputs:
+[notes/dlc-phase2.md](../notes/dlc-phase2.md) (the 80-site owner-33 inventory), Sora's release patch files, the clean
+game images, [notes/ex-burst-controller.md](../notes/ex-burst-controller.md) §21 (dead-code proof), P0.3 (free RAM),
+P0.7 (JIT guard).
 
 ### v2 design changes — DECIDED 2026-10-20 (Claude, on Mat's go-ahead; Codex review still welcome)
 Sources: notes/phase2/P2.4-behaviour.md §6/§12, notes/phase2/P2.3-lookups.md §1/Q1, notes/phase2/P2.1-review.md §2.
@@ -638,6 +654,9 @@ Sources: [notes/phase2/P2.4-exrun-pilot.md](../notes/phase2/P2.4-exrun-pilot.md)
   slow path frame 0x80 keeps every caller-saved int / float register R4 kept). Masks: HELM = ITEM_EFFECTS rows owning an
   item_fx EX_DRAIN item (float bits, 0 < v ≤ 4); C2 = REFLECT_GUARD | EE_GUARD rows. Status: +0x154 owners_reflect
   (low 16 REFLECT_GUARD, high 16 C2), +0x158 owners_helm (size still 0x160).
+  **Any fighter can have it (2026-10-25):** the melee / HP / projectile reflect follows the registry row, not owner
+  33 - a package turns it on with feature REFLECT_GUARD + params layout behaviours-v1 + behaviours.ee (registry
+  rules). Checked for a second fighter (owner 34) on a test disc with engine 2.7.0 (JIT + strict); no engine change.
 - **Overlay-resident guard (§9 / P2.4 Q4, confirmed at runtime):** the loader's copy of the resident overlay's ELF header
   at 0x089DD46C: p_vaddr (0x089DD4A8) = 0x089DD4C0 and p_filesz (0x089DD4B0) 0x185AB0 ≤ x ≤ 0x185CB0 = battle overlay
   (menu 0x17BD98, extra 0x5EF8). C1/C2 (EBOOT hooks calling battle code) do nothing when it fails.
@@ -756,29 +775,36 @@ Sources: [notes/phase2/P2.4-exrun-pilot.md](../notes/phase2/P2.4-exrun-pilot.md)
 - **Result:** dumps/ULUS10566-P25-saves.iso 8f163258…31c7 (`build_p25.sh`): owner immediates in the code images **0**,
   owner-33 compares **0**; module unchanged (engine 2.5.0, abi 0x2F2EAE84).
 
-### Engine package (P2.8 design 2026-10-21, built in step E1 2026-10-22)
+### Engine package — design (P2.8, 2026-10-21) and how it came out
 Sources: notes/phase2/P2.8-sora-package.md §1-§2 (design), [notes/phase2/P2.8-build.md](../notes/phase2/P2.8-build.md)
-§0-§1 (as built).
-- **What the engine base is** (`python3 -I tools/pkg/p28_plan.py words`, re-measured before E1 on the P2.7 engine disc
-  P27-capacity 387b0a7e…): of the 1,340 code words that differ from the clean dump, LOADER 53 (P0.2 module loader,
-  `patches/extra_prx.json`) + ENGINE 890 (XSTB, stub hooks, fallbacks, the roster-independent part of the OXT block +
-  helpers, names C1/C2, P2.3 sites, P2.5 SRC1 code, P2.7 grid code, freed ranges back to clean words) + ENGINE_R4 184
-  (generic engine words whose bytes came only from Sora's release patches: menu picture remaps, OQ slot face, Jukebox
-  gates, setup banner, assistdup, menu_clock, the 38 save-hook words P2.5 kept as generic, …) = 1,127 words. The rest
-  is generated for the roster (ROWGEN 199, OXT 8, SRC1 3, PANEL_TEX 3: never stored). **Sora-only words left: 0.**
-- **As built, the engine package stores 890 words** = `engine_base.json` 832 + loader 53 + `menu_clock` 5. The other
-  237 engine-base words lie inside generator regions (equal for the Sora roster and the empty roster); the installer
-  writes them for every roster, so the package leaves them out.
+§0-§1 (result).
+- **Result (built 2026-10-22, P2.8 E1):** the engine package `packages/engine` is **890 words** = `engine_base` 832 +
+  module loader 53 + `menu_clock` 5, made from the P27-capacity disc. Measured on P27 with the new SORA_LEFT rule
+  (`tools/pkg/rostergen.py`): 1,340 code words differ from the clean dump, SORA_LEFT = **0**. Details: the P2.8 E1-E3
+  block at the end of this file. The design numbers below were measured earlier on P23-flags and are kept as history.
+- **What the engine base is** (design; `python3 -I tools/pkg/p28_plan.py words`, measured on P23-flags 39d82a75…): of the 1,149
+  code words that differ from the clean dump, the engine base = **820 words** = LOADER 53 (P0.2 module loader,
+  `patches/extra_prx.json`) + ENGINE 624 (XSTB, stub hooks, fallbacks, the roster-independent part of the OXT block +
+  helpers, names C1/C2, P2.3 sites, freed ranges back to clean words) + ENGINE_R4 143 (generic engine words whose bytes
+  today come **only** from Sora's R4 patches: menu picture remaps, OQ slot face, Jukebox gates, setup banner,
+  assistdup, menu_clock, …). The rest is generated for the roster (ROWGEN 42, OXT 8, PANEL_TEX 3: never stored) or
+  still Sora-only (SORA_LEFT 276 = `save_record_hooks` 121 + `title_call` 155, transitional until P2.5 / P2.7).
 - **The writers need a clean before-state (or the frozen package).** `p24_stubs.py`, `p23_names.py` and
   `p23_lookups.py` guard every site against the **R4** words, so they only run on an oracle copy. From the clean dump
   the ENGINE_R4 words come from nowhere. P2.8 step E1 therefore froze the engine as a package (`packages/engine`,
-  `kind: engine`: EXTRA.PRX v2, produce `eboot_plain`, patch files with **old = clean words**, the `code_cave`
-  allocations; [PACKAGE-FORMAT.md](PACKAGE-FORMAT.md) §16). The in-place `--rollback` of the dev writers stays for
-  oracle-based test discs only.
-- An engine-only disc (no fighter package) gets: rowgen with an empty roster (the ablt floor 0x088B1CF0), the OXT
-  vanilla columns, the 33 vanilla grid rows, no EXTRA.REG (reg_state −1 → every stub vanilla), no EXTRA.IDX. **Built
-  2026-10-22** (`dumps/ULUS10566-P28-engine.iso`); in PPSSPP it boots to the menus and plays a vanilla battle, with
-  EXTRA.IDX −1, registry −1, stubs 1 (table OK, nothing to write), ABI match (P2.8-build §1).
+  `kind: engine`: EXTRA.PRX v2, produce `eboot_plain`, `patches/engine_base.json` with **old = clean words**, the
+  `code_cave` allocations; [PACKAGE-FORMAT.md](PACKAGE-FORMAT.md) §16). The in-place `--rollback` of the dev writers stays for oracle-based
+  test discs only.
+- An engine-only disc (no fighter package) would get: rowgen with an empty roster = 1 word (ablt cap 0x088B1CF0),
+  OXT vanilla columns, no EXTRA.REG (reg_state −1 → every stub vanilla), no EXTRA.IDX. **Built 2026-10-22:**
+  `dumps/ULUS10566-P28-engine.iso` (391323ed…10fe) boots, shows the vanilla grid and runs a Lightning vs Lightning battle;
+  the module reports EXTRA.IDX −1, registry −1, stubs 1 (table OK, nothing to write) (P2.8-build §1).
+- **Since P2.5 (2026-10-22):** on `dumps/ULUS10566-P25-saves.iso` the save-record words are generic engine code
+  (SRC1 block + GET_RECORD / OQ has-record sites, id `p25_saves`), but `p28_plan.py words` still classifies them by the
+  P23-flags rules: on P25 it reports 1,210 words (LOADER 53, ENGINE 737, ENGINE_R4 144, ROWGEN 42, OXT 8, PANEL_TEX 3,
+  SORA_LEFT 223) and "predicted words all match: NO (83)" (the predicted R4 save_record_hooks words are gone, as
+  intended). Done in P2.8 E1: p28_plan's SORA_LEFT rule now uses `tools/pkg/rostergen.py` (P2.8-build §0: P25 and P27
+  both SORA_LEFT 0).
 
 ### P2.7 — as built (Claude, P2.7 capacity helper, 2026-10-22; notes/phase2/P2.7-capacity.md)
 - **GRD1 block, EBOOT 0x089C2140-0x089C2340** (TRI-range tail right below SRC1; `p24_stubs.py` state `v2i+p25+p27`
@@ -803,19 +829,16 @@ Sources: notes/phase2/P2.8-sora-package.md §1-§2 (design), [notes/phase2/P2.8-
   EXTRA.REG unchanged (74eeaa85…). `p28_plan.py words` on P27: ROWGEN 197 (the 155 title-call words now generated),
   SORA_LEFT 68 = only the P2.5 save words of p28's pre-P2.5 rule (see the P2.5 note above).
 
-### P2.8 E1-E3 — as built: the engine package and installer layout C (P2.8 in progress)
-Claude (P2.8 build helper), 2026-10-22; [notes/phase2/P2.8-build.md](../notes/phase2/P2.8-build.md). **Status: in
-progress.** Steps E1-E3 are built and their first discs pass the checks below; the full acceptance runtime list, the
-Vita check (P2.12) and the remaining steps are still open.
+### P2.8 E1-E3 — as built: the engine package and installer layout C (Claude, P2.8 build helper, 2026-10-22; notes/phase2/P2.8-build.md)
 Words used here: a **package** is a folder the installer reads (manifest + files + rows + patches, [PACKAGE-FORMAT.md](PACKAGE-FORMAT.md));
 the **engine package** (`packages/engine`) is the part every fighter needs; a **fighter package** (`packages/sora-C`) adds
 one fighter; the **roster** is the list of fighter packages on one disc; **installer words** are code-image bytes the
 installer computes from the roster's registry files (never stored in a package); **layout C** is the install mode that
 puts all of this together on a copy of the player's clean ISO.
-- **Engine package** (`packages/engine`, engine 2.5.0, 26,682 B) = `tools/pkg/engine/make_engine_pkg.py` (engine disc `dumps/ULUS10566-P27-capacity.iso` minus the
+- **Engine package** = `tools/pkg/engine/make_engine_pkg.py` (engine disc `dumps/ULUS10566-P27-capacity.iso` minus the
   clean dump). Contents: `files/iso/PSP_GAME/USRDIR/DATA/MODULE/EXTRA.PRX` (engine 2.5.0 = the frozen
   `extra/flags/extra_v2_flags.prx`, abi_hash 0x2F2EAE84), `produce: eboot_plain` (the decrypted EBOOT, no bytes shipped),
-  three patch files with **old = clean words** (890 words in all): `extra_prx.json` (module loader, 53 words), `menu_clock.json` (menus at
+  three patch files with **old = clean words**: `extra_prx.json` (module loader, 53 words), `menu_clock.json` (menus at
   333 MHz, 5 words; Mat Q-P28-M1 = yes, in for every roster; `make_engine_pkg.py --no-menu-clock` leaves it out) and
   `engine_base.json` (832 words: XSTB stub table + hooks + fallbacks, OXT helper code, names C1/C2, P2.3 sites, P2.5
   SRC1 code + GET_RECORD / OQ has-record, P2.7 grid getter + GRID_CAP, the 38 R4 save-hook words P2.5 kept as generic),
@@ -838,5 +861,164 @@ puts all of this together on a copy of the player's clean ISO.
   words); vs the oracle IDENTICAL with the 13 P2.7 allow ids, 1217 words. At boot the module reports EXTRA.IDX state 2
   (249 rows) + registry state 2 + stub state 2 at the same time (first disc where all three are live). Engine-only:
   idx −1, registry −1, stubs 1 (table OK, nothing to write), vanilla roster, battles run.
-- **Still open:** E6 visibility gate (unlock walker lists owner ≥ 33 only with a REG_ROW), E7 roster_id in EXTRA.REG
-  +0x40 / EXTRA.IDX +0x20 (module check, reg_state −9 on a mismatch): not built (P2.8-build §6).
+- **Then still open, built the same day:** E6 visibility gate (unlock walker lists owner ≥ 33 only with a REG_ROW) =
+  engine 2.5.1, and E7 roster_id in EXTRA.REG +0x40 / EXTRA.IDX +0x20 (module check, reg_state −9 on a mismatch) =
+  engine 2.6.0: blocks below.
+
+### P2.9 E6 — as built: the visibility gate, engine package 2.5.1 (Claude, P2.9 helper, 2026-10-22; notes/phase2/P2.9-build.md)
+Words used here: the **unlock table** (EBOOT 0x089D7BE0) has one 20-byte row per pickable fighter; the **unlock
+walkers** are the two game functions that read it: FUN_088D5AC8 builds a fighter list (Quick Battle / story grids,
+Customization, assist pickers …), FUN_088D5CE8 builds a 32-bit "unlocked" mask (bit (owner − 1) & 31). **REG_ROW**
+(EBOOT 0x089A8B60, asm, part of the XSTB block): owner → its EXTRA.REG row or 0 (0 for every owner when the module or
+the registry is missing, because REG_COUNT stays 0).
+- **What it does:** a row of owner ≥ 33 is listed only when REG_ROW(owner) ≠ 0 **and** that row's byte 0 (its owner)
+  equals the owner. Locked rows and vanilla owners behave exactly as before. Without EXTRA.PRX or EXTRA.REG the lists
+  are vanilla, so a package fighter is never half-shown (the P2.1-review §2.1 High fix).
+- **Where:** hooks `jal GATE_A / nop` at 0x088D5C14 and `jal GATE_B / nop` at 0x088D5DD8 (each replaces the clean
+  branch that skips a locked row; GATE_A / GATE_B keep that branch); GATE_A + GATE_B = 32 words at the start of the dead jump table
+  0x089D1FB4 (the last 20 of its 52 words stay clean = the room left there). Writer
+  `tools/pkg/engine/patches/p29_gate.py` (old = clean words); code_sites / owner_tables id `visibility_gate`.
+- **Contract:** registers changed = at, v0 and one dead temporary (t0 in GATE_A, t3 in GATE_B); GATE_B restores the
+  loop constant a0 = 1. No stack (leaf asm calling REG_ROW), so the 16-byte stack rule does not apply. The constant
+  −33 (REG_ROW subtracts 33 from the owner and tests the sign) is REG_ROW's own "first package owner" constant, not an owner-33 immediate
+  (owner_scan counts 0x21 only). List builders only, not per frame. Not gated: the link-play branch of both walkers
+  (lists from FUN_08900C90).
+- **Engine package 2.5.1** (was `packages/engine`; frozen as `packages/engine-2.5.1` since 2026-10-22; `make_engine_pkg.py`, gate default ON, `--no-gate` = 2.5.0): engine
+  base / loader / menu_clock / EXTRA.PRX byte-identical to 2.5.0 + `patches/visibility_gate.json`. The module is
+  unchanged (engine 2.5.0, abi 0x2F2EAE84): the package version and the module version are now different numbers.
+  The P2.8 package stays as `packages/engine-2.5.0` (frozen; the P2.8 discs' recipe).
+- **Proof:** host test `tools/pkg/engine/test/run_p29_test.py` (mips_emu on the real walker code; 100 cases + 5
+  planted bugs), disc `dumps/ULUS10566-P29-gate.iso` (engine 2.5.1 + Sora), results in the P2.9-build note §1.
+- `p24_stubs.py` (dev writer for oracle-based discs) recognises the gate block as state `p29 (kept)`.
+
+### P2.9b E7 — as built: the roster id, engine 2.6.0 (Claude, P2.9b helper, 2026-10-22; notes/phase2/P2.9b-roster.md)
+Words used here: the **roster** is every package on one disc (engine + fighters); the **roster id** is a u32 that names
+it = the first 4 bytes (little-endian) of sha256 over the sorted lines `"<package id> <package_sha256>\n"`
+(`tools/dlc/registry.py roster_id()`).
+- **What it does:** EXTRA.REG and EXTRA.IDX of one install carry the same roster id. Module **2.6.0** compares them at
+  boot, before it builds anything from the registry. Both carry an id and they differ → `reg_state −9` (REG_ROSTER):
+  nothing published (REG_PTR / REG_COUNT 0, so REG_ROW answers 0 and the E6 gate hides every owner ≥ 33; every stub
+  stays on its disc fallback); EXTRA.IDX itself stays live. A registry with an id but no usable EXTRA.IDX (missing or
+  bad header) → −9 too. A file **without** an id (old header) = "no id": accepted while `ROSTER_ACCEPT_OLD` is 1.
+- **Formats (additive):** EXTRA.REG header 0x40 → **0x48**: `+0x40 u32 roster_id`, `+0x44 u32 stub_abi_hash` (the disc's
+  XSTB abi word; recorded in the status block, not enforced). EXTRA.IDX header 0x20 → **0x24**: `+0x20 u32 roster_id`.
+  Section offsets and the EXTRA.REG sum already start from the header size, so engine 2.5.x and older tools read the
+  longer headers unchanged (no min_engine bump). `registry.build(pkgs, roster=(id, abi))` / `xidx.build(rows, roster_id)`;
+  without the argument the old bytes (byte-identical). Layout C writes both ids when the engine package version is
+  ≥ 2.6.0 (`registry.ROSTER_MIN_ENGINE`); older engine packages keep the old headers.
+- **Q3 switch (Mat decided 2026-10-22: accept old files for one release):** `#define ROSTER_ACCEPT_OLD 1` in
+  `tools/pkg/engine/extra/roster/v2_roster.c`; 0 = an old file is refused like a mismatch. `roster_info` bit 0x100 tells
+  which setting a module has.
+- **Status block 0x180** (layout 2, append-only): `+0x170 roster_reg`, `+0x174 roster_idx`, `+0x178 roster_info` (1 IDX
+  header read, 2 IDX id, 4 REG id, 0x100 old files accepted), `+0x17C reg_abi`. `find_status.py` prints a "roster id
+  (E7)" line; reg_state −9 = "ROSTER MISMATCH".
+- **Module:** frozen folder `tools/pkg/engine/extra/roster/` (copy of `extra/flags/` + the change; build with its
+  `build.sh`), `extra_v2_roster.prx` sha256 f39f8bf1…076f, 26,914 B, stub ABI unchanged 0x2F2EAE84; stack rule PASS,
+  frame sizes = 2.5.0's. `install_engine.py --engine v2-roster`; `make_manifest.py --roster`.
+- **Engine package 2.6.0:** `make_engine_pkg.py --module roster` → `packages/engine-2.6.0` (13fc3414…f592): code words
+  = 2.5.1, only EXTRA.PRX differs. **Accepted by Mat 2026-10-22:** `packages/engine` = a copy of `packages/engine-2.6.0`
+  since 15:28Z (the 2.5.1 folder copied, not re-made, to `packages/engine-2.5.1`; P29-gate / P29-test34 / P29-roster
+  rebuild to their recorded shas).
+- **Proof:** `tools/pkg/engine/test/run_p29b_test.py` 33/33 (20 cases incl. a transition-OFF build, 6 planted bugs);
+  v2 suite on the frozen sources 87/87; disc `dumps/ULUS10566-P29-roster.iso` (2645ef23…b952) = P29-test34 except
+  EXTRA.PRX and the two headers (equiv); swapped-file control (a Sora-only disc's EXTRA.REG) → −9, vanilla grid, no
+  hang; PPSSPP incl. strict PASS (note §5-§6).
+
+### P2.14 — as built: the bigger menu picture pool, engine 2.7.0 (Claude, P2.14 picture-pool helper, 2026-10-22; notes/phase2/P2.14-picture-pool.md)
+Words used here: a **picture object** (20 B) is what the menu needs for every loaded picture; the game keeps 270 of them
+in a **ring** of `{u32 object, u32 next}` nodes in its static menu manager (0x08B87E7C; free head +0x1095C, tail
++0x10960). Quick Battle with Sora uses 268 (P2.9).
+- **What it does:** module **2.7.0** (`pool_start`, after the registry and stubs, independent of their result) allocates
+  **256** more objects + nodes (one 7,168-B partition-2 block "xtra_pool", objects zeroed), chains them and publishes
+  **POOL_HEAD** (XSTB + 0x28 = 0x089A8B4C) and **POOL_LAST** (XSTB + 0x2C = 0x089A8B50), two REG-block words that are 0 on
+  every engine disc (HEAD written last). The menu-manager set-up **FUN_088CE968** runs once at boot (0x08933934), after
+  the module started (0x0893361C); its ring stores (0x088CEC3C-0x088CEC83, 18 words, 16 change, old = clean) now also
+  do: POOL_HEAD != 0 → node 270's next = POOL_HEAD and the chain's last next = node 1. → **526 objects**; the first 270
+  pictures still use the game's own objects in the same order. No allocator or free site changes (they only follow
+  head / tail / next), no stack, no call, no cave; only a0-a3 and s4 (restored by the epilogue) change.
+- **Safety:** POOL_HEAD 0 (no module, module ≤ 2.6.0, or a module refusal) = the vanilla 270 ring (host test: the
+  manager's memory after the set-up is byte-identical to the clean code). The module publishes only when the disc
+  carries the 2.7.0 words (2 words at 0x088CEC58 checked) and both POOL words are 0. Not undone at module_stop once the
+  game linked it (the game keeps the pointers; the module never unloads while the game runs).
+- **Status block 0x180 → 0x190** (append-only): `+0x180 pool_state` (2 live, −1 no XSTB, −2 no 2.7.0 words, −3 POOL words
+  not 0, −4 no memory), `+0x184 pool_extra`, `+0x188 pool_nodes`, `+0x18C pool_bytes`; `find_status.py` prints a
+  "picture pool (P2.14)" line. Runtime counter: `tools/qa/runtime/p214/poolfree.py PORT [LABEL]` (read only).
+- **Module:** frozen folder `tools/pkg/engine/extra/pool/` (copy of `extra/roster/` + the change; build with its
+  `build.sh`; `build.sh roster` / `flags` rebuild 2.6.0 f39f8bf1… / 2.5.0 4e546662… byte for byte), `extra_v2_pool.prx`
+  **sha256 2dc111052e710dcfd10742e8f7e0b28d03f91e19fc922b849f869a691373e6e2**, 27,258 B, version 0x00020700, stub ABI
+  unchanged 0x2F2EAE84; stack rule PASS (22 game calls, 21 thunked + the known allowed tail jump), frame sizes =
+  2.6.0. `install_engine.py --engine v2-pool`; `make_manifest.py --pool`.
+- **Engine package 2.7.0:** `make_engine_pkg.py --module pool` → `packages/engine-2.7.0` (**250c1d92…460f**; second make
+  = same): the 2.6.0 patch files byte-identical + `patches/picture_pool_splice.json` (`tools/pkg/engine/patches/
+  p214_pool.py`; owner_tables code-site id `picture_pool_splice`, capacity entry `menu_picture_pool`). `packages/engine`
+  (2.6.0 at build time) and `packages/engine-2.6.0` unchanged; `engine-2.6.0` added to the tool's frozen list.
+- **Proof:** `tools/pkg/engine/test/run_p214_test.py` 32/32 (module cases + the REAL menu-manager code in mips_emu:
+  set-up, loads, releases, group unloads, failed loads vs a ring model; the vanilla 271st load writes through NULL =
+  the P2.9 crash; 9 planted bugs caught); disc `dumps/ULUS10566-P214-pool.iso` (6f4dc8a0…7e2f) = P29-roster except
+  EXTRA.PRX, the two roster-id words and the 16 words (equiv); a test fighter with its own 5 Quick Battle pictures:
+  engine 2.6.0 → "Invalid Memory Access 0000000a, PC 088de140" on opening Quick Battle, engine 2.7.0 → opens, 273
+  objects used; PPSSPP strict 0 bad accesses; Quick Battle open cost +0.9 % vs P29-roster.
+- **Not changed (next limit):** each scene loads its picture FILES into one fixed buffer (Quick Battle 0xE1000: one more
+  Sora-sized set fits free_battle gim_3); placement + buffer sizing = Phase 3 P3.9 (note §3-§4).
+- **Mat's answers (2026-10-23, note §9):** Q1 keep the fixed 256 extra objects: yes; Q2 make 2.7.0 the default: yes.
+  Since 2026-10-23 `packages/engine` = a copy of `packages/engine-2.7.0` (2.6.0 stays frozen as `packages/engine-2.6.0`;
+  rebuild check: default engine + sora-C + testfighter = 6f4dc8a0… = P214-pool).
+
+### P2.15 — what it means for the engine (Claude, P2.15 shared-tables helper, 2026-10-22; notes/phase2/P2.15-shared-tables.md)
+- **No engine code, no stub, no ABI change.** The CPU AI table (brai seco), the assist table (assist.bin) and the PP
+  Catalog items are game data; three package codecs (`seco.v1`, `assist.v1`, `catalog.v1`, [PACKAGE-FORMAT.md](PACKAGE-FORMAT.md) §16.4) let
+  several packages add rows, and the installer merges them.
+- **One new installer word:** the player's assist picker lists only the owners of a fixed menu-overlay list
+  (OVL_MENU_APP 0x08AE45FA, s16 owners, 0-terminated). It has room for exactly one more owner (34). Registry
+  `install.assist_picker: "append"` → rowgen D16 writes the owner at 0x08AE463C (owner_tables `assist_picker_order`).
+  Owner 35+ needs the list moved (Phase 3).
+- **In battle** an assist is called with **L + ○** (Bravery attack) / **L + □** (HP attack); R + ○ is the summon.
+
+### P3.3 — as built: engine tables for 64 owners, engine 2.8.0 (Claude, Phase 3 helper, 2026-10-23; notes/phase3/P3.3-tables64.md)
+Words used here: a **pointer slot** is one EBOOT word that holds the address of a per-owner table; the game code that
+used to build the table's address from two instruction halves now loads it from the slot. The **disc default** of a
+slot is the table's old address.
+- **Directory "OTP1"** (EBOOT 0x089C2028, TRI tail): u32 "OTP1", u16 count 19, u16 version 1, 19 u32 slots (scenario
+  names, start preset, voice / menu A / B / C / battle name keys, Opponent Info names, Labyrinth face, OQ full name /
+  banner / party row / face handles, OXT PIC_IDX / PARTY_FRAME / SETUP_OFF / VIEWER_OWNER / REC_ICON, the OQ list).
+  Engine package words (`patches/p3_tables.json`, `tools/pkg/engine/patches/p33_tables.py`, 210 words, old = clean;
+  code_sites id `p3_tables`): 18 vanilla places that built a table address from two halves now load it from its slot; the OXT readers through `H_PIC` (helper, t1 / t2 /
+  ra) or slot loads; FUN_088D6254 → `NAMEH` (OXT spare; bound 64, the vanilla bound 35 while the T7 slot is default);
+  OQ_BUILD walks the OQ list (slot, 0-terminated) and stores through the face slot; PKG_REC / OQ has-record read
+  REC_MARK64 / REC_FLAGS64 (EBOOT 0x089C20A0 / 0x089C20E0, installer data, id `p3_roster_data`) with the bound 64.
+  PANEL_SPRITE stays (P3.6). Slots at their disc default = engine 2.7.0 behaviour for every owner (host test).
+- **EXTRA.REG 0x50** (`registry.build(pkgs, roster, otab)`, layout C for engine ≥ 2.8.0): + u32 otab_off (+0x48),
+  u32 otab_size (+0x4C) → section "OTB1": u32 magic, u16 count, u16 version 1, count × {u16 slot, u16 stride, u16 rows,
+  u16 flags (bit 0 KEYREF), u32 offset, u32 length}, data; a strings record (slot 0xFFFF) for keys without a resident
+  string. Rows 0..n−1 = the installed rows; rows above = package rows or the free value (`rostergen.generate(...,
+  p3=True)` → `.otab`). min_engine 2.8.0 only for rosters with an owner ≥ 35. Gate-flag ranges up to 64 in a 0x50 file.
+- **Module 2.8.0** (`tools/pkg/engine/extra/p3/`, copy of extra/pool/ + otab_prepare / otab_publish, FRANGE_MAX 64):
+  the section is checked whole inside reg_load (bad → REG_BAD_SECTION, first_bad 0xD0000 | code: the registry is
+  refused, E6 hides the package fighters), copied into one block "xtra_otab", published after the registry is live
+  (each slot must still hold an address inside the game images), restored at module_stop. Status 0x190 → **0x1A0**:
+  +0x190 otab_state (2 live, 0 no section, −1 no directory / a slot not default, −2 bad section, −3 no memory, −4
+  taken), +0x194 otab_slots, +0x198 otab_bytes, +0x19C otab_addr (`find_status.py`: "owner tables (P3.3)").
+  sha256 f57b1cf3…f464, 29,486 B, stub ABI unchanged 0x2F2EAE84, stack rule PASS.
+- **Engine package 2.8.0:** `make_engine_pkg.py --module p3` → `packages/engine-2.8.0` (48adea5c…2d5a): 2.7.0 + EXTRA.PRX
+  2.8.0 + p3_tables.json (the 127 engine_base words at those addresses are left out of engine_base). registry.py
+  `ENGINE_PHASE3['tables64'] = '2.8.0'`.
+- **Proof:** `tools/pkg/engine/test/run_p33_test.py` 29/29 (module cases, every site 2.7.0 vs 2.8.0 for owners 0..63
+  with default slots and with copies, saves, 11 planted bugs); discs and equivalence: notes/phase3/P3.3-tables64.md §6.
+
+### P3.4 / P3.5 — as built: unlock table, chrp buffer, grid page 2 (engines 2.8.1 / 2.8.2; Claude, Phase 3 helper, 2026-10-23)
+- **2.8.1** (notes/phase3/P3.4-unlock-list.md): OTP1 slot 19 UNLOCK (the 12 unlock-table references read it; the walker
+  FUN_088D5AC8 is unchanged: it walks at most N = 35 rows), slot 20 CHRP (the chrp loader FUN_088B70EC copies into the
+  slot's buffer; at the default static buffer it clamps to 34 rows); directory 24 entries; module OTB_IMG_HI
+  0x09C00000 (a default may be game RAM). Host run_p33_test --layout 2.8.1 33/33.
+- **2.8.2** (notes/phase3/P3.5-grid-page2.md): slot 21 GRID (the grid getter FUN_08A85ECC; copy = 34 page-1 rows + page
+  2), slot 22 HOOKS (a u32 table "HKT1": grid init / frame A / frame B / random / mark targets, the builder's row range
+  PG_START / PG_END, BUILD / CURSOR_OWNER / CURSOR_HOME; disc default = the vanilla table in the menu block 0x08A864D0,
+  the dead old row table). Menu trampolines `lui t9 / lw t9,HOOKS / lw t9,4k(t9) / jr t9` replace the jal targets, so
+  no stub and no stub-ABI change; row indexes are global (page 2 = rows 34..). Module: grid_publish after
+  otab_publish; p35_init (list = the scene's 35 + the unlocked rows its walk never reached; start page = the initial
+  owner's), p35_frame_a / _b (L / R and edge wrap on fresh presses: menu pad object FUN_088729A0(0), L 0x10000, R
+  0x20000, Right 0x80, Left 0x40), p35_random (every page), p35_mark (marks follow list bit 1 so a rebuild keeps
+  them); status +0x1A0 grid_state, +0x1A4 grid_inits, +0x1A8 grid_flips, +0x1AC grid_info (size 0x1B0). Installer:
+  page-2 rows (owners ≥ 35 + vanilla rows a package took, Chaos), Chaos's unlock row back, PG_END and the row bounds.
+  Host run_p33_test --layout 2.8.2 39/39; PPSSPP JIT + strict on dumps/ULUS10566-P35-grid.iso (c8c2faba…).
+

@@ -49,7 +49,34 @@ def load_package(d):
     return {'dir': d, 'man': man, 'rows': rows, 'patches': patches}
 
 
-def produce(name, clean, path):
+def produce(name, clean, path, entry=None):
+    """named install-time transforms of the CLEAN disc (nothing of the result is shipped):
+    eboot_plain  the decrypted EBOOT (engine package)
+    clean_copy   (format 1.1, P2.9) the bytes of another file of the clean disc, named by entry["from"] (a PACKAGE path
+                 for target package, a PSP_GAME/... path for target iso); the caller checks sha256 / size"""
+    if name == 'clean_copy':
+        src = (entry or {}).get('from')
+        if not src:
+            raise ValueError('produce clean_copy for %s needs "from"' % path)
+        if (entry or {}).get('target') == 'iso':
+            if src not in clean.files:
+                raise ValueError('clean_copy: %s is not on the clean disc' % src)
+            return clean.file_bytes(src)
+        h = pkg_hash(src)
+        if h not in clean.prows:
+            raise ValueError('clean_copy: PACKAGE file %s is not on the clean disc' % src)
+        _, sec, size, _ = clean.prows[h]
+        return clean.pkg_read(sec, size)
+    if name == 'stage_rename':                          # S3 (notes/stages/S3-design.md): an own-code stage's map pack
+        old_c, new_c = (entry or {}).get('rename') or (None, None)
+        src = (entry or {}).get('from')
+        if not (old_c and new_c and src):
+            raise ValueError('produce stage_rename for %s needs "from" and "rename"' % path)
+        h = pkg_hash(src)
+        if h not in clean.prows:
+            raise ValueError('stage_rename: PACKAGE file %s is not on the clean disc' % src)
+        _, sec, size, _ = clean.prows[h]
+        return stage_rename(clean.pkg_read(sec, size), old_c, new_c)
     if name == 'eboot_plain':
         import eboot_plain as E
         enc = clean.file_bytes(path)
@@ -58,6 +85,30 @@ def produce(name, clean, path):
         elf, _ = E.decrypt(enc)
         return elf
     raise ValueError('unknown produce transform %s' % name)
+
+
+def stage_rename(data, old_c, new_c):
+    """a clean map pack (MPK) with every member name that contains the stage code old_c renamed to new_c (nested MPKs
+    too: <code>-effe.mpk, map_se_<code>-msnd.mpk), and the code row of a map_sound_param.bin (16-B names) renamed"""
+    import containers as K
+    if data[:4] != b'MPK ':
+        raise ValueError('stage_rename: not an MPK')
+    units = []
+    for n, b in K.mpk_split(data):
+        if b[:4] == b'MPK ':
+            b = stage_rename(b, old_c, new_c)
+        elif n == 'map_sound_param.bin' and b[:4] == b'MAPS':
+            b = bytearray(b)
+            nmat, ncode = struct.unpack_from('<II', b, 8)
+            for i in range(ncode):
+                o = 16 + 0x90 * nmat + 0x28 * i
+                if b[o:o + 16].split(b'\0')[0] == old_c.encode('ascii'):
+                    if len(new_c) > 15:
+                        raise ValueError('stage_rename: code %s too long for map_sound_param' % new_c)
+                    b[o:o + 16] = new_c.encode('ascii').ljust(16, b'\0')
+            b = bytes(b)
+        units.append((n.replace(old_c, new_c), b))
+    return K.mpk_join(data, units)
 
 
 def apply_image(img, base, data, edits, rows):
@@ -108,6 +159,8 @@ def contents(clean, pkgs):
     for p in pkgs:
         for f in p['man']['files']:
             if f.get('produce'):
+                if f['produce'] != 'eboot_plain':
+                    raise ValueError('%s: produce %s is layout C only (tools/pkg/layoutc.py)' % (p['man']['id'], f['produce']))
                 data = produce(f['produce'], clean, f['path'])
                 if hashlib.sha256(data).hexdigest() != f['sha256'] or len(data) != f['size']:
                     raise ValueError('%s: produced %s has the wrong sha256' % (p['man']['id'], f['path']))

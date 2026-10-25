@@ -291,6 +291,7 @@ Other corrections found while tracing:
   collides with a vanilla writer.**
 
 ### Proposed allocation (for P2.6 allocator / registry)
+**Superseded 2026-10-22 (Mat, after the 100 % save check, notes/phase2/P2.6-allocator.md):** unlock pool = **3200-3295**; the icon-viewed and Museum-viewed pools are **closed** (vanilla-set flags inside on a played save) — those flags go into the package's own unlock block. The table below is the 2026-10-19 proposal.
 | pool | flags | why | per package |
 |---|---|---|---|
 | purchase / unlock (package's own items) | **3200-3455** (words 100-107) | middle of the 502-flag gap 3099-3600, 100 away from comflag 3041-3098 and init 3601+; word-aligned so `is_package_flag` is a word-range test | 8 (Sora keeps 1263-1270 as package #1, grandfathered) |
@@ -541,7 +542,7 @@ module; every P2.3/P2.4 disc gets the per-screen tick count (PACKAGE-ACCEPTANCE 
   (count 25, Sora unmarked); the Friend Card menu commit (FUN_088f7988) re-initialises cards 0..cap−1, so a removed
   pack's record is cleared by the next commit (P2.5-saves §3 D6).
 
-- 2026-10-21 (P2.8 helper, design only; pointer added 2026-10-22): **P2.8 Sora as a package — DESIGN DONE (static); the build is in progress (notes/phase2/P2.8-build.md)**:
+- 2026-10-21 (P2.8 helper, design only; pointer added 2026-10-22): **P2.8 Sora as a package — DESIGN DONE (static)**:
   notes/phase2/P2.8-sora-package.md. Engine base = 820 clean-based words (LOADER 53 + ENGINE 624 + ENGINE_R4 143,
   `tools/pkg/p28_plan.py words` on P23-flags), roster-generated rows / OXT / panel_tex never stored, Sora format 1.1
   (registry.json in the package, identity-keyed rows, transitional `save_record_hooks` / `title_call`), installer

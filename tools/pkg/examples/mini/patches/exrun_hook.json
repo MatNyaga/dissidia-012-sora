@@ -1,0 +1,26 @@
+{
+  "edits": [
+    {
+      "image": "EBOOT",
+      "new_bytes": "0100000002000000",
+      "note": "dummy cave body",
+      "old_bytes": "0000000000000000",
+      "va": "0x089a8f00"
+    },
+    {
+      "image": "OVL_BATTLE_APP",
+      "new": "0x00000001",
+      "note": "dummy hook word",
+      "old": "0x00000000",
+      "va": "0x08b2d380"
+    }
+  ],
+  "format_version": "1.0",
+  "layouts": [
+    "A",
+    "B"
+  ],
+  "note": "DUMMY words: old/new values are invented, NOT the real EXRUN patch",
+  "set": "owner34",
+  "site": "exrun_hook"
+}

@@ -1,0 +1,915 @@
+{
+ "format": "registry validator cases v1 (P2.2): each case edits the source JSONs ([pkg, dotted path, new value]) and must produce an error containing 'expect'",
+ "cases": [
+  {
+   "name": "duplicate owner",
+   "packages": [
+    "sora",
+    "test34"
+   ],
+   "set": [
+    [
+     "test34",
+     "row.owner",
+     33
+    ]
+   ],
+   "expect": "duplicate owners"
+  },
+  {
+   "name": "owner out of range",
+   "packages": [
+    "sora",
+    "test34"
+   ],
+   "set": [
+    [
+     "test34",
+     "row.owner",
+     64
+    ]
+   ],
+   "expect": "outside 33..63"
+  },
+  {
+   "name": "owner 34 objentry >= 1338",
+   "packages": [
+    "sora",
+    "test34"
+   ],
+   "set": [
+    [
+     "test34",
+     "install.objentry_ids",
+     [
+      1300,
+      1338
+     ]
+    ]
+   ],
+   "expect": "must be < 1338"
+  },
+  {
+   "name": "flag written by game code",
+   "packages": [
+    "sora",
+    "test34"
+   ],
+   "set": [
+    [
+     "test34",
+     "flags.0.flag",
+     1250
+    ]
+   ],
+   "expect": "game CODE writes it"
+  },
+  {
+   "name": "flag shared by 2 packages",
+   "packages": [
+    "sora",
+    "test34"
+   ],
+   "set": [
+    [
+     "test34",
+     "flags.0.flag",
+     1263
+    ]
+   ],
+   "expect": "used by sora and test34"
+  },
+  {
+   "name": "flag not free, no reuse",
+   "packages": [
+    "sora",
+    "test34"
+   ],
+   "set": [
+    [
+     "test34",
+     "flags.2.flag",
+     2263
+    ]
+   ],
+   "expect": "is not free"
+  },
+  {
+   "name": "record slot gap",
+   "packages": [
+    "sora",
+    "test34"
+   ],
+   "set": [
+    [
+     "test34",
+     "row.record_slot",
+     22
+    ]
+   ],
+   "expect": "57 - owner for 33 / 34"
+  },
+  {
+   "name": "duplicate pic_slot",
+   "packages": [
+    "sora",
+    "test34"
+   ],
+   "set": [
+    [
+     "test34",
+     "row.pic_slot",
+     245
+    ]
+   ],
+   "expect": "duplicate pic_slot"
+  },
+  {
+   "name": "OQ banner inconsistent",
+   "packages": [
+    "sora",
+    "test34"
+   ],
+   "set": [
+    [
+     "test34",
+     "row.oq_banner",
+     25814
+    ]
+   ],
+   "expect": "oq_banner"
+  },
+  {
+   "name": "OQ face pair outside OQ_PAIR (owners 33, 34)",
+   "packages": [
+    "sora",
+    "test34"
+   ],
+   "set": [
+    [
+     "test34",
+     "row.owner",
+     35
+    ],
+    [
+     "test34",
+     "row.record_slot",
+     0
+    ],
+    [
+     "test34",
+     "install.record_mark",
+     null
+    ],
+    [
+     "test34",
+     "row.features",
+     [
+      "PKG_FLAGS",
+      "OQ_FACE"
+     ]
+    ]
+   ],
+   "expect": "has pairs for owners 33, 34 only"
+  },
+  {
+   "name": "item past the ceiling",
+   "packages": [
+    "sora",
+    "test34"
+   ],
+   "set": [
+    [
+     "test34",
+     "items.owned",
+     [
+      683
+     ]
+    ],
+    [
+     "test34",
+     "row.features",
+     [
+      "PKG_FLAGS",
+      "RECORD_SLOT",
+      "ITEM_OWNER"
+     ]
+    ]
+   ],
+   "expect": "item ceiling"
+  },
+  {
+   "name": "EX_RUN without multiplier",
+   "packages": [
+    "sora"
+   ],
+   "set": [
+    [
+     "sora",
+     "row.ex_run_mult",
+     0.0
+    ]
+   ],
+   "expect": "EX_RUN feature"
+  },
+  {
+   "name": "bad burst controller",
+   "packages": [
+    "sora",
+    "test34"
+   ],
+   "set": [
+    [
+     "test34",
+     "row.burst_ctl",
+     1
+    ]
+   ],
+   "expect": "burst_ctl"
+  },
+  {
+   "name": "bad key",
+   "packages": [
+    "sora",
+    "test34"
+   ],
+   "set": [
+    [
+     "test34",
+     "row.key",
+     "Cloud!"
+    ]
+   ],
+   "expect": "is not 6 x"
+  },
+  {
+   "name": "name index in vanilla range",
+   "packages": [
+    "sora",
+    "test34"
+   ],
+   "set": [
+    [
+     "test34",
+     "row.name_index",
+     12
+    ]
+   ],
+   "expect": "vanilla range"
+  },
+  {
+   "name": "behaviour without params",
+   "packages": [
+    "sora",
+    "test34"
+   ],
+   "set": [
+    [
+     "test34",
+     "row.features",
+     [
+      "PKG_FLAGS",
+      "RECORD_SLOT",
+      "REFLECT_GUARD"
+     ]
+    ]
+   ],
+   "expect": "need params layout"
+  },
+  {
+   "name": "objentry id used by vanilla",
+   "packages": [
+    "sora",
+    "test34"
+   ],
+   "set": [
+    [
+     "test34",
+     "install.objentry_ids",
+     [
+      1300,
+      1336,
+      1337
+     ]
+    ]
+   ],
+   "expect": "used by a vanilla row"
+  },
+  {
+   "name": "flag outside package pools",
+   "packages": [
+    "sora",
+    "test34"
+   ],
+   "set": [
+    [
+     "test34",
+     "flags.0.flag",
+     1285
+    ]
+   ],
+   "expect": "outside the package flag pools"
+  },
+  {
+   "name": "TRI voice_bank not a bank base",
+   "packages": [
+    "sora"
+   ],
+   "set": [
+    [
+     "sora",
+     "behaviours.tri.voice_bank",
+     21910042
+    ]
+   ],
+   "expect": "voice_bank 21910042 must be a sound bank base"
+  },
+  {
+   "name": "BURST_MODULE without behaviours.tri",
+   "packages": [
+    "sora"
+   ],
+   "set": [
+    [
+     "sora",
+     "row.features",
+     [
+      "EX_RUN",
+      "REFLECT_GUARD",
+      "ITEM_OWNER",
+      "ITEM_EFFECTS",
+      "ITEM_SCALING",
+      "PKG_FLAGS",
+      "RECORD_SLOT",
+      "OQ_FACE"
+     ]
+    ]
+   ],
+   "expect": "behaviours.tri disagree"
+  },
+  {
+   "name": "TRI voice bank without voice slot",
+   "packages": [
+    "sora"
+   ],
+   "set": [
+    [
+     "sora",
+     "row.params.voice_bar",
+     0
+    ]
+   ],
+   "expect": "voice_bank set but params.voice_bar is 0"
+  },
+  {
+   "name": "EE combo gap 0",
+   "packages": [
+    "sora"
+   ],
+   "set": [
+    [
+     "sora",
+     "behaviours.ee.combo_gap",
+     0
+    ]
+   ],
+   "expect": "behaviours.ee out of range"
+  },
+  {
+   "name": "retired params.shield_pct",
+   "packages": [
+    "sora"
+   ],
+   "set": [
+    [
+     "sora",
+     "row.params.shield_pct",
+     192
+    ]
+   ],
+   "expect": "params.shield_pct is retired"
+  },
+  {
+   "name": "REFLECT_POWER above 3",
+   "packages": [
+    "sora"
+   ],
+   "set": [
+    [
+     "sora",
+     "items.fx.2.value",
+     3.5
+    ]
+   ],
+   "expect": "REFLECT_POWER value"
+  },
+  {
+   "name": "REFLECT_POWER not in 128ths",
+   "packages": [
+    "sora"
+   ],
+   "set": [
+    [
+     "sora",
+     "items.fx.2.value",
+     1.501
+    ]
+   ],
+   "expect": "REFLECT_POWER value"
+  },
+  {
+   "name": "retired params.crown_drain",
+   "packages": [
+    "sora"
+   ],
+   "set": [
+    [
+     "sora",
+     "row.params.crown_drain",
+     0.769
+    ]
+   ],
+   "expect": "params.crown_drain is retired"
+  },
+  {
+   "name": "start-owned item not owned",
+   "packages": [
+    "sora"
+   ],
+   "set": [
+    [
+     "sora",
+     "items.start_owned",
+     [
+      678,
+      682
+     ]
+    ]
+   ],
+   "expect": "start-owned items [678, 682] must be owned items"
+  },
+  {
+   "name": "start-owned without ITEM_OWNER",
+   "packages": [
+    "sora"
+   ],
+   "set": [
+    [
+     "sora",
+     "row.features",
+     [
+      "EX_RUN",
+      "REFLECT_GUARD",
+      "ITEM_EFFECTS",
+      "ITEM_SCALING",
+      "BURST_MODULE",
+      "PKG_FLAGS",
+      "RECORD_SLOT",
+      "OQ_FACE"
+     ]
+    ]
+   ],
+   "expect": "need the ITEM_OWNER feature"
+  },
+  {
+   "name": "scale slot 4",
+   "packages": [
+    "sora"
+   ],
+   "set": [
+    [
+     "sora",
+     "items.scale.1.slot",
+     4
+    ]
+   ],
+   "expect": "needs slot 0..3 and 5 u16 points"
+  },
+  {
+   "name": "scale 4 points",
+   "packages": [
+    "sora"
+   ],
+   "set": [
+    [
+     "sora",
+     "items.scale.0.points",
+     [
+      4,
+      40,
+      58,
+      63
+     ]
+    ]
+   ],
+   "expect": "needs slot 0..3 and 5 u16 points"
+  },
+  {
+   "name": "ITEM_SCALING without items.scale",
+   "packages": [
+    "sora"
+   ],
+   "set": [
+    [
+     "sora",
+     "items.scale",
+     []
+    ]
+   ],
+   "expect": "ITEM_SCALING feature and items.scale disagree"
+  },
+  {
+   "name": "ex_page picture 0",
+   "packages": [
+    "sora"
+   ],
+   "set": [
+    [
+     "sora",
+     "behaviours.ex_page.face_pic",
+     0
+    ]
+   ],
+   "expect": "behaviours.ex_page needs face_pic and name_pic"
+  },
+  {
+   "name": "record slot without record_mark",
+   "packages": [
+    "sora"
+   ],
+   "set": [
+    [
+     "sora",
+     "install.record_mark",
+     null
+    ]
+   ],
+   "expect": "install.record_mark"
+  },
+  {
+   "name": "record_mark 0",
+   "packages": [
+    "sora"
+   ],
+   "set": [
+    [
+     "sora",
+     "install.record_mark",
+     0
+    ]
+   ],
+   "expect": "install.record_mark 0 is not u8 1..255"
+  },
+  {
+   "name": "record_legacy on a new package",
+   "packages": [
+    "sora",
+    "test34"
+   ],
+   "set": [
+    [
+     "test34",
+     "install.record_legacy",
+     true
+    ]
+   ],
+   "expect": "record_legacy is only for grandfathered"
+  },
+  {
+   "name": "record owner 35",
+   "packages": [
+    "sora"
+   ],
+   "set": [
+    [
+     "sora",
+     "row.owner",
+     35
+    ],
+    [
+     "sora",
+     "row.record_slot",
+     22
+    ]
+   ],
+   "expect": "cannot have a save record"
+  },
+  {
+   "name": "owner 35 (P2.7: error above 34; P3.2: Phase 3 blockers on 2.7.0)",
+   "packages": [
+    "sora",
+    "test34"
+   ],
+   "set": [
+    [
+     "test34",
+     "row.owner",
+     35
+    ],
+    [
+     "test34",
+     "row.record_slot",
+     0
+    ],
+    [
+     "test34",
+     "row.features",
+     [
+      "PKG_FLAGS"
+     ]
+    ],
+    [
+     "test34",
+     "install.record_mark",
+     null
+    ]
+   ],
+   "expect": "[Phase 3 P3.3] test34: owner 35 needs tables64"
+  },
+  {
+   "name": "two grid appends (34 cells)",
+   "packages": [
+    "sora",
+    "test34"
+   ],
+   "set": [
+    [
+     "sora",
+     "install.qb_row",
+     "append"
+    ]
+   ],
+   "expect": "qb_row \"append\" in 2 packages"
+  },
+  {
+   "name": "grid row 32 = random cell",
+   "packages": [
+    "test34"
+   ],
+   "set": [
+    [
+     "test34",
+     "install.qb_row",
+     32
+    ]
+   ],
+   "expect": "random cell"
+  },
+  {
+   "name": "title-call day taken twice",
+   "packages": [
+    "sora",
+    "test34"
+   ],
+   "set": [
+    [
+     "test34",
+     "install.title_call",
+     {
+      "sqe": "title_cl_SQE",
+      "ddd": "title_cl_DDD",
+      "days": [
+       29
+      ]
+     }
+    ]
+   ],
+   "expect": "title-call day 29 used by"
+  },
+  {
+   "name": "title-call file stem",
+   "packages": [
+    "sora",
+    "test34"
+   ],
+   "set": [
+    [
+     "test34",
+     "install.title_call",
+     {
+      "sqe": "cloud_SQE",
+      "ddd": null,
+      "days": [
+       31
+      ]
+     }
+    ]
+   ],
+   "expect": "file stems"
+  },
+  {
+   "name": "P3: owner 46 > OWNER_MAX",
+   "packages": [
+    "sora",
+    "test34",
+    "test35"
+   ],
+   "caps": "all",
+   "set": [
+    [
+     "test35",
+     "row.owner",
+     46
+    ]
+   ],
+   "expect": "OWNER_MAX 45"
+  },
+  {
+   "name": "P3: own items for owner 35 (M8)",
+   "packages": [
+    "sora",
+    "test34",
+    "test35"
+   ],
+   "caps": "all",
+   "set": [
+    [
+     "test35",
+     "items.owned",
+     [
+      682
+     ]
+    ]
+   ],
+   "expect": "Mat M8"
+  },
+  {
+   "name": "P3: owner 35 page-1 grid row",
+   "packages": [
+    "sora",
+    "test34",
+    "test35"
+   ],
+   "caps": "all",
+   "set": [
+    [
+     "test35",
+     "install.qb_row",
+     5
+    ]
+   ],
+   "expect": "go on grid page 2"
+  },
+  {
+   "name": "P3: owner 35 page-1 panel entry",
+   "packages": [
+    "sora",
+    "test34",
+    "test35"
+   ],
+   "caps": "all",
+   "set": [
+    [
+     "test35",
+     "install.select_panel_pos",
+     7
+    ]
+   ],
+   "expect": "Characters panel page 2"
+  },
+  {
+   "name": "P3: owner 35 record without P3.8",
+   "packages": [
+    "sora",
+    "test34",
+    "test35"
+   ],
+   "caps": [
+    "tables64",
+    "full_list",
+    "grid_page"
+   ],
+   "set": [],
+   "expect": "cannot have a save record"
+  },
+  {
+   "name": "P3: owner 35 OQ_FACE without P3.3",
+   "packages": [
+    "sora",
+    "test34",
+    "test35"
+   ],
+   "caps": [
+    "save_v2",
+    "full_list",
+    "grid_page"
+   ],
+   "set": [
+    [
+     "test35",
+     "row.features",
+     [
+      "PKG_FLAGS",
+      "RECORD_SLOT",
+      "OQ_FACE"
+     ]
+    ]
+   ],
+   "expect": "OQ face-handle list"
+  },
+  {
+   "name": "P3: museum_record 36 without P3.3",
+   "packages": [
+    "sora",
+    "test34",
+    "test35"
+   ],
+   "caps": [
+    "save_v2",
+    "full_list",
+    "grid_page"
+   ],
+   "set": [],
+   "expect": "museum_record 36 >= 36"
+  },
+  {
+   "name": "P3: owner 35 objentry >= 1338",
+   "packages": [
+    "sora",
+    "test34",
+    "test35"
+   ],
+   "caps": "all",
+   "set": [
+    [
+     "test35",
+     "install.objentry_ids",
+     [
+      1162,
+      1338
+     ]
+    ]
+   ],
+   "expect": "must be < 1338"
+  },
+  {
+   "name": "P3: owner 35 on 2.7.0 needs the grid page",
+   "packages": [
+    "sora",
+    "test34",
+    "test35"
+   ],
+   "set": [],
+   "expect": "[Phase 3 P3.5]"
+  },
+  {
+   "name": "P3: owner 35 on 2.7.0 needs the 64 tables",
+   "packages": [
+    "sora",
+    "test34",
+    "test35"
+   ],
+   "set": [],
+   "expect": "[Phase 3 P3.3]"
+  },
+  {
+   "name": "P3: owner 36 on 2.7.0 needs the full list",
+   "packages": [
+    "sora",
+    "test34",
+    "test35",
+    "test36"
+   ],
+   "set": [],
+   "expect": "test36: owner 36 needs full_list"
+  },
+  {
+   "name": "P3: two page-1 appends (owners 33 + 34)",
+   "packages": [
+    "sora",
+    "test34"
+   ],
+   "set": [
+    [
+     "sora",
+     "install.qb_row",
+     "append"
+    ]
+   ],
+   "expect": "grid page 1 has room"
+  },
+  {
+   "name": "P3: duplicate pic_slot 35 / 36",
+   "packages": [
+    "sora",
+    "test34",
+    "test35",
+    "test36"
+   ],
+   "caps": "all",
+   "set": [
+    [
+     "test36",
+     "row.pic_slot",
+     14
+    ],
+    [
+     "test36",
+     "install.picture_owner",
+     15
+    ]
+   ],
+   "expect": "duplicate pic_slot"
+  }
+ ]
+}

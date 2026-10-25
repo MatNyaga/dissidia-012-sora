@@ -38,9 +38,12 @@ The phases and their status are on one page: [docs/ROADMAP.md](docs/ROADMAP.md).
 |---|---|
 | **Release 1.0** | **Out** since 20 October 2026: a patch app for Windows, macOS and Linux makes a new ISO from your own. Tested on PPSSPP (PC) and on a PS Vita (PSP mode, Adrenaline; turn off game plugins first). A real PSP is **not tested yet**. |
 | Release 1.0.1 | A candidate exists (adds Sora's name on Quick Battle's "Opponent Info" screen). Not released. |
-| Phase 2 engine | **Done:** file lookups and menus through per-fighter tables (P2.3), Sora's behaviour moved into the C module (P2.4), save records for any package fighter (P2.5), shared capacity such as the character grid rows (P2.7), the acceptance test kit (P2.10, static part). Each step was compared with a frozen reference disc (release 1.0 plus the 1.0.1 fix), in PPSSPP and, for the behaviour module, also on the Vita. |
-| Sora as a package | **In progress (P2.8):** the engine is now a package of its own, Sora is package #1 on it, and the installer has a new "layout C" for it. First discs built 2026-10-22; testing is under way. |
-| A second fighter | **Planned (P2.9):** a throw-away test fighter (a copy of Cloud) on owner 34, to prove that a second fighter needs no new fighter code. Then real fighters. |
+| Phase 2 engine | **Nearly finished (22 October 2026).** Built and tested in PPSSPP (the behaviour module also on a PS Vita): per-fighter tables for menus and lookups (P2.3), Sora's behaviour in the C module (P2.4), save records for any package fighter (P2.5), a number allocator (P2.6), room for a 34th grid cell (P2.7), the engine as its own package (P2.8), and the test kit (P2.10). Each step was compared with a frozen reference disc (release 1.0 plus the 1.0.1 fix). The engine disc of release 1.1 (25 October 2026) passed on a PS Vita. Still open: an outside review of the engine
+interface. |
+| Sora as a package | **Done (P2.8):** Sora is package #1 on the engine; the engine + Sora disc gives the game the same bytes as the tested reference. |
+| A second fighter | **Proven (P2.9, P2.15):** a throw-away test fighter (a copy of Cloud, never released) on owner 34 installs next to Sora, can be picked, fights (also as a CPU opponent and as an assist), saves and reloads, with no new fighter code. Real fighters come next. |
+| Delivery with fighter packs | **Built, not released (P2.11):** a patch app with a "Fighters to add" checklist, all from your own clean disc. The next release will be **1.1**. |
+| Phase 2 tools | **In this repository:** the acceptance kit (`tools/qa/`), the engine v2 module source, its build scripts and host tests (`tools/pkg/engine/`), the package, allocator and installer tools (`tools/pkg/`, `tools/dlc/`) and the registry sources (`tools/dlc/registry/`, `owner_tables.json`). What runs without game files: [docs/REPRODUCIBILITY.md](docs/REPRODUCIBILITY.md#phase-2-tools). |
 | More than 34 grid cells, Memory Stick DLC | **Planned later** (Phases 3 and 4). |
 
 Details per task: [docs/ROADMAP.md](docs/ROADMAP.md).
@@ -65,7 +68,7 @@ As far as we know, nobody had published new movesets or new roster slots for Dis
 |---|---|
 | **play it** | Get the patch app from the [releases page](https://github.com/MatNyaga/sora-fan-patch/releases) (project page: <https://matnyaga.github.io/sora-fan-patch/>, source: <https://github.com/MatNyaga/sora-fan-patch>). You need your own US copy of the game as an `.iso`; the app checks it and makes a **new** copy with Sora, your original file is never changed. **Back up your save first.** Sora uses the space of friend card 25, so you can keep 24 friend cards. Going back to the original game with a Sora save is not supported; restore your backup. More: [docs/RELEASE-POLICY.md](docs/RELEASE-POLICY.md). |
 | **understand how it works** | [docs/modding/OVERVIEW.md](docs/modding/OVERVIEW.md) (one page), then the learning path [docs/learn/00-START-HERE.md](docs/learn/00-START-HERE.md) (chapters 00-15, plus the glossary). The short tour: [docs/GUIDE.md](docs/GUIDE.md). |
-| **make a fighter** | [docs/modding/MAKE-A-FIGHTER.md](docs/modding/MAKE-A-FIGHTER.md): what a package needs today, step by step, and the known limits for fighter #2. The tooling is still being finished (P2.8, P2.9). |
+| **make a fighter** | [docs/modding/MAKE-A-FIGHTER.md](docs/modding/MAKE-A-FIGHTER.md): what a package needs today, step by step, and the known limits for fighter #2. |
 | **check a change** | [docs/modding/TESTING.md](docs/modding/TESTING.md): the checks, from the ones that need no game files to the PS Vita. |
 | **rebuild from source** | [docs/SETUP.md](docs/SETUP.md), [docs/ASSETS.md](docs/ASSETS.md) and [docs/REPRODUCIBILITY.md](docs/REPRODUCIBILITY.md) (every outside input, and what is still missing). |
 | **help** | [docs/modding/CONTRIBUTING.md](docs/modding/CONTRIBUTING.md): sharing rules, naming, how to report a finding. Bug reports: [CONTRIBUTING.md](CONTRIBUTING.md). |
@@ -75,7 +78,9 @@ As far as we know, nobody had published new movesets or new roster slots for Dis
 
 This is a **source-only snapshot** of the research project: code first exported on 18 October 2026 and refreshed on
 20 October 2026 to match release 1.0; the docs for modders, the learning path and a reviewed subset of the research
-notes (including the Phase 2 engine findings) were added on 22 October 2026. It's useful if you want to learn how the
+notes (including the Phase 2 engine findings) were added on 22 October 2026; the Phase 2 tools (acceptance kit,
+engine v2 source, build scripts, host tests, package and registry tools) and the remaining Phase 2 notes were added
+after Phase 2. It's useful if you want to learn how the
 mod works or build on it. It is **not** a ready-to-run build kit.
 
 | folder | what is in it |
@@ -85,7 +90,8 @@ mod works or build on it. It is **not** a ready-to-run build kit.
 | `tools/scripts/` | the build scripts and the per-feature patchers for roster spot 33 (Sora) |
 | `tools/poses/` | hand-made animation recipes (intro, win and loss poses) |
 | `tools/kh2bake/` | small C# programs that turn KH2 animations into frame data |
-| `tools/pkg/`, `tools/dlc/` | the fighter package format, the engine module (v1), the installer, the release maker and research probes |
+| `tools/pkg/`, `tools/dlc/` | the fighter package format, the engine module (v1 and the v2 source in `tools/pkg/engine/extra/`), its build scripts and host tests, the installer, the allocator, the release makers, the registry sources and research probes |
+| `tools/qa/` | the acceptance kit (`tools/qa/acceptance/`: static checks, runtime plan, profiles) and the runtime helpers |
 | `tools/installer/` | an early copy of the patch app (GPL-3.0-or-later; the maintained app lives in its own repository) |
 | `tools/codex/` | helper scripts from Codex deliveries that the build reads (one folder per delivery) |
 | `tools/repository/` | checks that run without any game files |
@@ -93,9 +99,9 @@ mod works or build on it. It is **not** a ready-to-run build kit.
 
 Never in this repository: game discs, files from them, decompiled game code, packages (they hold data derived from
 the game), test discs, saves. To rebuild the mod you also need your own game files, your own KH2 files and several
-outside tools; a few helper scripts and most Phase 2 tools are not in this snapshot yet.
-[Reproducibility](docs/REPRODUCIBILITY.md) lists everything, including the
-[Phase 2 tools not published yet](docs/REPRODUCIBILITY.md#phase-2-tools-not-in-this-snapshot).
+outside tools; a few helper scripts are not in this snapshot yet.
+[Reproducibility](docs/REPRODUCIBILITY.md) lists everything, including
+[what the Phase 2 tools need](docs/REPRODUCIBILITY.md#phase-2-tools).
 
 Quick check that needs no game files:
 

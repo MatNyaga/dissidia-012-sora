@@ -9,8 +9,8 @@ EBOOT (plain ELF at ISO sector 560), two in-place changes, no free code room use
     sceKernelStartModule, unload + return 0 if start fails, else return the uid) plus one new mode:
     a2 = 2 -> ONE load attempt; a failed load returns the error (<= 0) instead of retrying forever (the vanilla
     loop would hang the boot on a missing/bad file). The 13 freed words hold STUB (9) + "extra.prx" (3) + 1 spare.
- 2) Boot init FUN_0893354c: 0x0893361C  jal FUN_08862650 (NP-DRM module + licensee key, no arguments)
-    -> jal STUB 0x0886EF60:  loader(_, "extra.prx", 2)  then tail-jump to FUN_08862650 (original call order kept:
+ 2) Boot init FUN_0893354c: 0x0893361C, the call of FUN_08862650 (NP-DRM module + licensee key, no arguments)
+    -> a call of STUB 0x0886EF60:  loader(_, "extra.prx", 2)  then tail-jump to FUN_08862650 (original call order kept:
     libfont, libsuppreacc, EXTRA.PRX, NP-DRM key). Missing EXTRA.PRX / load error / start error -> boot goes on.
 ISO9660: EXTRA.PRX (tools/dlc/probe/extra.prx) appended at the ISO end, record inserted (sorted) into
   /PSP_GAME/USRDIR/DATA/MODULE (1 sector, 218 B used), PVD volume size updated. The loader opens
@@ -22,11 +22,15 @@ ISO9660: EXTRA.PRX (tools/dlc/probe/extra.prx) appended at the ISO end, record i
      --no-file: negative control, EBOOT patch only (OUT default dumps/ULUS10566-p02-nofile.iso) -> the boot must
      reach the title exactly like test338 (proves a missing/failed EXTRA.PRX is harmless).
 Guards: refuses OUT == SRC, OUT == dumps/ULUS10566.iso or an OUT not named ULUS10566-p02*; SRC must hold the vanilla
-loader + site words (asserted word by word); an existing OUT must be a p02 disc (vanilla or patched words) or it is
+loader + site words (checked by sha256; the game's words are not in this file); an existing OUT must be a p02 disc (vanilla or patched words) or it is
 not touched; copies SRC -> OUT (cp --reflink=auto) only when OUT is missing; --dry writes nothing. Re-runnable: a
 second run changes nothing; a rebuilt extra.prx replaces the file data (in place when it fits, else re-appended).
+  python3 -I tools/dlc/p02_module_disc.py --make-ref BASE.iso   writes the LOCAL reference file p02_vanilla.local.json
+     (the vanilla words, read from a plain-EBOOT copy of your clean disc, e.g. from bootstrap_base.sh, hash-checked) that tools/pkg/engine/make_manifest.py needs.
+     It is never committed (.gitignore *.local.json).
 """
 import hashlib
+import json
 import os
 import struct
 import subprocess
@@ -46,24 +50,22 @@ PRX = os.path.join(HERE, 'probe/extra.prx')
 
 LOADER, LOADER_END = 0x0886EEBC, 0x0886EF94          # FUN_0886eebc, 54 words
 STUB = 0x0886EF60                                    # = LOADER + 41 words
-SITE, SITE_OLD = 0x0893361C, 0x0E218994              # jal 0x08862650 (in FUN_0893354c)
-SITE_CTX = {0x08933614: 0x0E21BC8F,                  # jal 0x0886f23c  (libsuppreacc + save sfo)
-            0x08933618: 0x8C845FB4,                  # lw a0,0x5fb4(a0)
-            0x08933620: 0x00000000,                  # nop (delay slot of the site)
-            0x08933628: 0x0E216FFF}                  # jal 0x0885bffc
-CALLERS = {0x0886F27C: 0x34060000, 0x0886F284: 0x0E21BBAF,   # li a2,0 / jal loader (libsuppreacc)
-           0x08881A8C: 0x34060000, 0x08881A94: 0x0E21BBAF}   # li a2,0 / jal loader (libfont)
+SITE = 0x0893361C                                    # the boot call of FUN_08862650 (in FUN_0893354c)
+NWORDS = (LOADER_END - LOADER) // 4                  # 54
+SITE_CTX_VAS = (0x08933614, 0x08933618, 0x08933620, 0x08933628)   # unchanged neighbours of the site
+CALLERS_VAS = (0x0886F27C, 0x0886F284, 0x08881A8C, 0x08881A94)    # the two vanilla callers (a2 = 0, call)
+CONTEXT_VAS = tuple(sorted(SITE_CTX_VAS + CALLERS_VAS))
+# The game's own words at LOADER..LOADER_END + SITE and at CONTEXT_VAS are not published: they are checked by sha256
+# (sha_words below). Tools that need the words themselves read the local reference file (--make-ref).
+VANILLA_SHA256 = 'c85354ce655f5187ef6c1a57b66d2b125a6c154871357ede8baffb665b7590b0'   # loader 54 words + site word
+CONTEXT_SHA256 = '7c5b3b12a5528845ee0441505d38e88631c06a94bd58fd3fd8d14a40c71d8e36'   # CONTEXT_VAS words (same on vanilla and patched discs)
+REF = os.path.join(HERE, 'p02_vanilla.local.json')
+NEED_REF = ('the vanilla loader words are not in this repository: make the local reference file from your own clean '
+            'disc first: a copy with the plain EBOOT (tools/scripts/bootstrap_base.sh makes one), then  '
+            'python3 -I tools/dlc/p02_module_disc.py --make-ref BASE.iso')
+LOADER_OLD = SITE_OLD = SITE_CTX = CALLERS = None   # filled from REF when it exists (hash-checked)
 PATH_FN, LOADMOD, STARTMOD, UNLOADMOD, DRMKEY = 0x08863048, 0x089C57D8, 0x089C57C8, 0x089C57C0, 0x08862650
 
-# vanilla FUN_0886eebc (clean dump == test338), 54 words
-LOADER_OLD = [
-    0x27BDFED0, 0xAFB00114, 0x30D000FF, 0x00A02025, 0xAFB10118, 0xAFB2011C, 0xAFBF0120, 0x00802825,
-    0x02008825, 0x0E218C12, 0x03A02025, 0x27B00100, 0x34120014, 0x02002025, 0x00002825, 0x0E24D60A,
-    0x34060014, 0xAFB20100, 0x3A240001, 0xAFA00104, 0x2C840001, 0xA3A40110, 0x03A02025, 0x00002825,
-    0x0E2715F6, 0x02003025, 0x00408825, 0x1A200005, 0x00000000, 0x1E200005, 0x00000000, 0x10000010,
-    0x02201025, 0x1000FFF4, 0x00000000, 0x02202025, 0x00002825, 0x00003025, 0x00003825, 0x0E2715F2,
-    0x00004025, 0x04400003, 0x00000000, 0x10000004, 0x02201025, 0x0E2715F0, 0x02202025, 0x00001025,
-    0x8FB00114, 0x8FB10118, 0x8FB2011C, 0x8FBF0120, 0x03E00008, 0x27BD0130]
 
 SRC_ASM = """
 LOADER:                         # int loader(heap_unused, const char *name, char mode)
@@ -111,7 +113,7 @@ OUT:
     lw ra,288(sp)
     jr ra
     addiu sp,sp,304
-STUB:                           # boot init 0x0893361C jal here instead of FUN_08862650 (no arguments)
+STUB:                           # boot init 0x0893361C calls here instead of FUN_08862650 (no arguments)
     addiu sp,sp,-16
     sw ra,0(sp)
     lui a1,0x%(NAME_HI)04x
@@ -139,7 +141,7 @@ def build_loader():
     src = SRC_ASM % dict(PATH_FN=PATH_FN, LOADMOD=LOADMOD, STARTMOD=STARTMOD, UNLOADMOD=UNLOADMOD,
                          DRMKEY=DRMKEY, NAME_HI=hi, NAME_LO=lo)
     words = asm(src.splitlines(), LOADER)
-    assert len(words) == len(LOADER_OLD) == (LOADER_END - LOADER) // 4, len(words)
+    assert len(words) == NWORDS, len(words)
     assert LOADER + 41 * 4 == STUB and words[41] == 0x27BDFFF0      # STUB label where the site jumps
     assert struct.pack('<3I', *words[50:53]) == b'extra.prx\0\0\0'
     return words
@@ -147,6 +149,11 @@ def build_loader():
 
 def jal(t):
     return 3 << 26 | (t >> 2) & 0x3FFFFFF
+
+
+def sha_words(ws):
+    """sha256 of u32 words (little-endian, in the given order): how the game's own words are checked here."""
+    return hashlib.sha256(struct.pack('<%dI' % len(ws), *ws)).hexdigest()
 
 
 def read_at(f, off, n):
@@ -226,12 +233,11 @@ def sha256_file(path):
 
 def disc_state(f, new_loader):
     """'vanilla' | 'patched' | None (anything else)."""
-    lw = words_at(f, LOADER, len(LOADER_OLD))
+    lw = words_at(f, LOADER, NWORDS)
     site = words_at(f, SITE, 1)[0]
-    ctx_ok = all(words_at(f, va, 1)[0] == w for va, w in {**SITE_CTX, **CALLERS}.items())
-    if not ctx_ok:
+    if sha_words([words_at(f, va, 1)[0] for va in CONTEXT_VAS]) != CONTEXT_SHA256:
         return None
-    if lw == LOADER_OLD and site == SITE_OLD:
+    if sha_words(lw + [site]) == VANILLA_SHA256:
         return 'vanilla'
     if lw == new_loader and site == jal(STUB):
         return 'patched'
@@ -272,7 +278,54 @@ def plan_file(f, prx):
                 used=sum(map(len, newrecs)))
 
 
+def load_ref():
+    """LOADER_OLD / SITE_OLD / SITE_CTX / CALLERS from the local reference file, hash-checked; False if absent."""
+    global LOADER_OLD, SITE_OLD, SITE_CTX, CALLERS
+    if not os.path.exists(REF):
+        return False
+    d = json.load(open(REF, encoding='utf-8'))
+    lo, so = [int(x, 16) for x in d['loader']], int(d['site'], 16)
+    sc = {int(k, 16): int(v, 16) for k, v in d['site_ctx'].items()}
+    ca = {int(k, 16): int(v, 16) for k, v in d['callers'].items()}
+    allc = {**sc, **ca}
+    if (sha_words(lo + [so]) != VANILLA_SHA256 or tuple(sorted(allc)) != CONTEXT_VAS or
+            sha_words([allc[v] for v in CONTEXT_VAS]) != CONTEXT_SHA256):
+        sys.exit('%s does not match the expected hashes (not made from the clean US disc?)' % REF)
+    LOADER_OLD, SITE_OLD, SITE_CTX, CALLERS = lo, so, sc, ca
+    return True
+
+
+def need_ref():
+    if LOADER_OLD is None and not load_ref():
+        sys.exit(NEED_REF)
+
+
+def make_ref(iso):
+    with open(iso, 'rb') as f:
+        lo, so = words_at(f, LOADER, NWORDS), words_at(f, SITE, 1)[0]
+        sc = {va: words_at(f, va, 1)[0] for va in SITE_CTX_VAS}
+        ca = {va: words_at(f, va, 1)[0] for va in CALLERS_VAS}
+    allc = {**sc, **ca}
+    if sha_words(lo + [so]) != VANILLA_SHA256 or sha_words([allc[v] for v in CONTEXT_VAS]) != CONTEXT_SHA256:
+        sys.exit('%s: the loader / site words are not the vanilla US ones in a plain EBOOT (hash check); nothing written' % iso)
+    d = {'about': 'local only, never commit: vanilla words read from %s by p02_module_disc.py --make-ref' % os.path.basename(iso),
+         'loader': ['0x%08X' % w for w in lo], 'site': '0x%08X' % so,
+         'site_ctx': {'0x%08X' % k: '0x%08X' % v for k, v in sc.items()},
+         'callers': {'0x%08X' % k: '0x%08X' % v for k, v in ca.items()}}
+    if os.path.exists(REF):
+        sys.exit('%s exists; remove it first if you really want to rewrite it' % REF)
+    with open(REF, 'w', encoding='utf-8') as f:
+        json.dump(d, f, indent=1)
+    print('wrote %s (hash-checked)' % REF)
+
+
 def main():
+    if '--make-ref' in sys.argv:
+        i = sys.argv.index('--make-ref')
+        if i + 1 >= len(sys.argv):
+            sys.exit('usage: p02_module_disc.py --make-ref BASE.iso (plain EBOOT)')
+        make_ref(sys.argv[i + 1])
+        return
     dry = '--dry' in sys.argv
     nosha = '--no-sha' in sys.argv
     nofile = '--no-file' in sys.argv                        # negative control: EBOOT patch only, no EXTRA.PRX
@@ -311,7 +364,7 @@ def main():
         if fp['action'] == 'same' or fp['action'] == 'replace':
             sys.exit('--no-file but %s already has EXTRA.PRX' % target)
         fp = dict(action='skip')
-    print('EBOOT: loader 0x%08X-0x%08X %s; site 0x%08X jal 0x%08X -> jal STUB 0x%08X' % (
+    print('EBOOT: loader 0x%08X-0x%08X %s; site 0x%08X call of 0x%08X -> call of STUB 0x%08X' % (
         LOADER, LOADER_END - 1, 'already patched' if st == 'patched' else 'vanilla -> rewrite (54 words)',
         SITE, DRMKEY, STUB))
     if fp['action'] == 'skip':

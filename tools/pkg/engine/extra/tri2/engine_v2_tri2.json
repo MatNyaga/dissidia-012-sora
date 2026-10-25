@@ -1,0 +1,143 @@
+{
+  "build": "extra/extra_v2.prx = extra.c + v2.c + beh.c with -DENGINE_V2 (Makefile.v2); P2.4 step 1 (XSTB v2: TRI S0-S4, EE_HIT S5, EXRUN S7, temporary EE_GUARD/EE_PROJ/TRI_HPROW 29-31); 2.1.1 = game calls through 16-byte stack-aligning thunks (P2.4-tri.md section 8, JIT freeze fix)",
+  "disc_path": "PSP_GAME/USRDIR/DATA/MODULE/EXTRA.PRX",
+  "loader_patch": "patches/engine-loader.json",
+  "module_name": "ExtraEngine",
+  "name": "EXTRA.PRX",
+  "registry": "PSP_GAME/USRDIR/DATA/EXTRA.REG (tools/dlc/registry.py build)",
+  "sections": {
+    ".bss": {
+      "offset": "0x3210",
+      "size": 2016
+    },
+    ".data": {
+      "offset": "0x31D8",
+      "size": 48
+    },
+    ".lib.ent": {
+      "offset": "0x2DE8",
+      "size": 32
+    },
+    ".lib.ent.btm": {
+      "offset": "0x2E08",
+      "size": 4
+    },
+    ".lib.ent.top": {
+      "offset": "0x2DE4",
+      "size": 4
+    },
+    ".lib.stub": {
+      "offset": "0x2E10",
+      "size": 60
+    },
+    ".lib.stub.btm": {
+      "offset": "0x2E4C",
+      "size": 4
+    },
+    ".lib.stub.top": {
+      "offset": "0x2E0C",
+      "size": 4
+    },
+    ".rodata": {
+      "offset": "0x2F28",
+      "size": 404
+    },
+    ".rodata.sceModuleInfo": {
+      "offset": "0x2E50",
+      "size": 52
+    },
+    ".rodata.sceNid": {
+      "offset": "0x2EF8",
+      "size": 48
+    },
+    ".rodata.sceResident": {
+      "offset": "0x2E84",
+      "size": 116
+    },
+    ".sceStub.text": {
+      "offset": "0x2D84",
+      "size": 96
+    },
+    ".text": {
+      "offset": "0x0",
+      "size": 11652
+    }
+  },
+  "sha256": "b13b3ae1e5ea3acc26db26ce02933505433027311d24f0ad5d762389108ff5d9",
+  "size": 17346,
+  "status_block": {
+    "layout": 2,
+    "offset": "0x3870",
+    "signature": "u32 \"XTRA\" at a 16-aligned address A with u32 at A+8 == A; A+0x7C ~\"XTRA\", A+0xBC \"XTR2\"",
+    "size": "0x160",
+    "symbol": "g_extra"
+  },
+  "stub_table": {
+    "abi_hash": "0x39415849",
+    "count": 32,
+    "fallbacks": "0x089C1F20-0x089C1FA0",
+    "fnptr_base": "0x089C1CA0",
+    "header": "0x089A8B24",
+    "stub_base": "0x089C1D20",
+    "stubs": {
+      "0": "TRI_DISPATCH (BURST_MODULE; B:0x08A39E04)",
+      "1": "TRI_BAR_VOICE (BURST_MODULE; B:0x08A39ECC)",
+      "2": "TRI_PROMPT (BURST_MODULE; B:0x08A3A048)",
+      "29": "TMP_EE_GUARD (ITEM_EFFECTS|REFLECT_GUARD; B:0x08B6301C(cave C2))",
+      "3": "TRI_EXIT (BURST_MODULE; B:0x08A3FCA4)",
+      "30": "TMP_EE_PROJ (ITEM_EFFECTS|REFLECT_GUARD; B:0x08B630E8(cave C7))",
+      "31": "TMP_TRI_HPROW (REFLECT_GUARD; B:0x08B63044(cave C2))",
+      "4": "TRI_VT5C (BURST_MODULE; B:0x08A3B1BC(data))",
+      "5": "EE_HIT (ITEM_EFFECTS; B:0x08AE6ED4)",
+      "7": "EXRUN (EX_RUN; B:0x08B2D380)"
+    },
+    "version": 2,
+    "writer": "tools/pkg/engine/p24_stubs.py --layout v2"
+  },
+  "symbols_from_module_base": {
+    "beh_ee_guard": "0x2A08",
+    "beh_ee_hit": "0x280C",
+    "beh_ee_proj": "0x2BBC",
+    "beh_exrun": "0x2BD4",
+    "beh_hprow": "0x2954",
+    "beh_tri_bar": "0x2620",
+    "beh_tri_dispatch": "0x2298",
+    "beh_tri_exit": "0x2744",
+    "beh_tri_prompt": "0x26B4",
+    "beh_tri_vt5c": "0x26FC",
+    "extra_feature": "0xC68",
+    "extra_find_row": "0xB1C",
+    "extra_get_api": "0x2208",
+    "g_api": "0x31D8",
+    "g_ee": "0x3354",
+    "g_ee_state": "0x3314",
+    "g_eeguard_owners": "0x3348",
+    "g_eehit_owners": "0x334C",
+    "g_exrun_owners": "0x3830",
+    "g_extra": "0x3870",
+    "g_feat_owners": "0x3834",
+    "g_fx": "0x3214",
+    "g_reflect_owners": "0x3344",
+    "g_reg_dense": "0x3864",
+    "g_reg_slots": "0x3860",
+    "g_tri": "0x35C0",
+    "g_tri_owners": "0x3350",
+    "g_vanilla": "0x37B0",
+    "module_info": "0x2E50",
+    "module_start": "0xDA0",
+    "module_stop": "0x2C94",
+    "wrap_ee_guard": "0x834",
+    "wrap_ee_hit": "0x778",
+    "wrap_ee_proj": "0x8E8",
+    "wrap_exrun": "0xA50",
+    "wrap_hprow": "0x99C",
+    "wrap_tri_bar": "0x450",
+    "wrap_tri_dispatch": "0x388",
+    "wrap_tri_exit": "0x5DC",
+    "wrap_tri_prompt": "0x51C",
+    "wrap_tri_vt5c": "0x6B0",
+    "xidx_find": "0x2214",
+    "xidx_tramp": "0x0"
+  },
+  "version": "2.1.1"
+}

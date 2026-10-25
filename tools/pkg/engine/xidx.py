@@ -9,12 +9,16 @@
     0x1C u32 names offset (tools only, 0 = none; the module never reads it): N NUL-terminated paths in row order
     header: rows[N] = u32 hash, u32 sector (PACKAGE.BIN-relative, < 2^20), u32 size (1..2^28-1, top 4 bits 0 =
          install flag 0 -> never served from a Data Install), strictly ascending by hash
+    0x20 u32 roster id (2026-10-22, P2.9b / E7, only when the header size is >= 0x24): the same id as EXTRA.REG +0x40
+         (tools/dlc/registry.py roster_id); EXTRA.PRX 2.6.0 refuses the registry when both files carry an id and the
+         ids differ (reg_state -9). build(rows) without roster_id writes the 32-byte header exactly as before.
 """
 import struct
 
 MAGIC = b'XIDX'
 VERSION = 1
 HDR = 32
+HDR_ROSTER = 0x24                     # P2.9b (E7): 32-byte header + u32 roster id
 PKG_ISO_SECTOR = 186624
 MAX_ROWS = 16384
 F_OVERRIDES = 1
@@ -31,8 +35,10 @@ def pkg_hash(name):
     return crc ^ 0xFFFFFFFF
 
 
-def build(rows):
-    """rows: iterable of dicts {hash, sector, size, override (bool), path (optional)}. Returns bytes."""
+def build(rows, roster_id=None):
+    """rows: iterable of dicts {hash, sector, size, override (bool), path (optional)}. Returns bytes.
+    roster_id (P2.9b, E7): None = the 32-byte header (as before), else a 0x24-byte header with the id at +0x20."""
+    hsz = HDR if roster_id is None else HDR_ROSTER
     rows = sorted(rows, key=lambda r: r['hash'])
     n = len(rows)
     if n > MAX_ROWS:
@@ -50,15 +56,17 @@ def build(rows):
         for i, r in enumerate(rows):
             if r.get('override'):
                 words[i >> 5] |= 1 << (i & 31)
-        flags, ovr_off = F_OVERRIDES, HDR + len(body)
+        flags, ovr_off = F_OVERRIDES, hsz + len(body)
         bm = struct.pack('<%dI' % len(words), *words)
         s += sum(words)
     names = b''
     names_off = 0
     if rows and all(r.get('path') for r in rows):
-        names_off = HDR + len(body) + len(bm)
+        names_off = hsz + len(body) + len(bm)
         names = b''.join(r['path'].encode() + b'\0' for r in rows)
-    head = MAGIC + struct.pack('<HHIIIIII', VERSION, HDR, n, flags, PKG_ISO_SECTOR, s & 0xFFFFFFFF, ovr_off, names_off)
+    head = MAGIC + struct.pack('<HHIIIIII', VERSION, hsz, n, flags, PKG_ISO_SECTOR, s & 0xFFFFFFFF, ovr_off, names_off)
+    if roster_id is not None:
+        head += struct.pack('<I', roster_id & 0xFFFFFFFF)
     return head + body + bm + names
 
 
@@ -100,4 +108,7 @@ def parse(data):
         parts = data[names_off:].split(b'\0')
         if len(parts) > n:
             names = [p.decode('latin-1') for p in parts[:n]]
-    return dict(rows=rows, overrides=ovr, names=names, flags=flags)
+    out = dict(rows=rows, overrides=ovr, names=names, flags=flags)
+    if hdr >= HDR_ROSTER:                 # P2.9b (E7): only files that carry the id get the key
+        out['roster_id'] = struct.unpack_from('<I', data, HDR)[0]
+    return out

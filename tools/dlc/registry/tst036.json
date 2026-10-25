@@ -1,0 +1,227 @@
+{
+  "_f7a": "make_copyfighter.py: source Zidane (owner 17, key nin100); pictures borrowed",
+  "flags": [
+    {
+      "flag": 3216,
+      "gate": true,
+      "src": "allocate.py plan owner 36 unlock block [3216, 3223]; no PP Catalog item: set on a SAVE COPY for tests",
+      "use": "unlock purchase"
+    },
+    {
+      "flag": 3636,
+      "src": "spot33_newtag pattern",
+      "use": "select-grid SEEN flag (3600 + owner)"
+    }
+  ],
+  "format": "registry-source v1 (P2.2)",
+  "install": {
+    "_rowgen": "fields below added 2026-10-20 by the P2.3 rowgen helper (P2.3 Q9); PLACEHOLDER values (owner-33 pattern + 1); rowgen refuses the tables with no free row for owner 34",
+    "ablt_rows": [
+      19,
+      "rows ADDED (Zidane's 19 rows as 0x24xx; rowgen ablt cap = rows + adds)"
+    ],
+    "char_number": [
+      36,
+      "= owner (blurb text id)"
+    ],
+    "costume_flags": [
+      [
+        1,
+        1
+      ],
+      "notes/phase2/P2.9-testfighter.md: (34, 3200, 1, 1, 3634)"
+    ],
+    "ex_page_row": [
+      "append",
+      "no free EX Mode page row: P2.7"
+    ],
+    "ex_page_texts": [
+      [
+        86,
+        -1,
+        23,
+        68,
+        87,
+        88,
+        89,
+        86,
+        -1,
+        23,
+        68,
+        87,
+        88,
+        89
+      ],
+      "placeholder: next texts after Sora's 82..85"
+    ],
+    "grwp_copy_owner": [
+      17,
+      "Zidane's grwp row (max CP growth)"
+    ],
+    "jukebox_group": [
+      false,
+      "no Jukebox entry (character list full at 34: P2.5-P2.7 B#6a)"
+    ],
+    "labyrinth_icon": [
+      4124,
+      "Zidane's vanilla Labyrinth icon (menu 0x08B4173C[17] = 4124): reused, no new picture"
+    ],
+    "manikin_name": [
+      66,
+      "= name_index (default)"
+    ],
+    "objentry_ids": [
+      [
+        1162,
+        1163,
+        1164
+      ],
+      "fighter rows [1162, 1163, 1164] (allocate.py: free ids < 1338, Cosmos rule)"
+    ],
+    "picture_owner": [
+      17,
+      "reuse Zidane's menu pictures everywhere (P2.9 way; own pictures need engine >= 2.7.0: make_copyfighter.py --pictures own)"
+    ],
+    "qb_logo": [
+      8,
+      "Zidane's vanilla series logo (clean grid row 16, logo number 8): no new logo picture"
+    ],
+    "qb_row": [
+      "append",
+      "no free grid row: P0.5 relocation (P2.7)"
+    ],
+    "records_append": [
+      false,
+      "placeholder: owner 34 is not in the Records list (known limit, Mat Q-M1; Records growth = P2.7)"
+    ],
+    "records_icon": [
+      16481,
+      "placeholder: next menu_pk_collection_gim_0 entry after Sora's 16480 (table has no row 34: P2.7)"
+    ],
+    "seen_flag": [
+      3636,
+      "flags list (3600 + owner)"
+    ],
+    "select_panel_pos": [
+      "append",
+      "no free list entry: P2.7 / Phase 3"
+    ],
+    "start_preset": [
+      76,
+      "Chaos's unreferenced preset 76, rewritten by the package with Zidane's start preset 8 and owner 36 (P2.7-capacity §3 #2)"
+    ],
+    "uicn": [
+      [],
+      "none"
+    ],
+    "unlock_flag": [
+      3216,
+      "flags list (P2.6 pool)"
+    ],
+    "unlock_row": [
+      "append",
+      "last free row (new -1 at 0x089D7E74), notes/phase2/P2.9-testfighter.md"
+    ]
+  },
+  "items": {
+    "fx": [],
+    "owned": [
+      [],
+      "none"
+    ]
+  },
+  "note": "F7a fighter copy (notes/phase2/P2.19-fighter-copy.md; made by tools/pkg/make_copyfighter.py): a copy of Zidane (owner 17, key nin100) at owner 36, key tst036, display name \"Test Zidane\". NEVER released (its files are Zidane's, copied from the player's own clean disc at install time). Pictures: Zidane's vanilla pictures (install.picture_owner 17). No CPU AI row, assist or PP Catalog item. Template: tools/dlc/registry/testfighter.json (read only), source values from the clean disc.",
+  "package": "copy-zidane36",
+  "placeholder": false,
+  "row": {
+    "burst_ctl": [
+      255,
+      "0xFF = chrp choice (a vanilla controller, no module code)"
+    ],
+    "ex_run_mult": [
+      0.0,
+      "off"
+    ],
+    "features": [
+      [
+        "PKG_FLAGS"
+      ],
+      "no RECORD_SLOT before the package card (Phase 3 P3.8)"
+    ],
+    "key": [
+      "tst036",
+      "F7a copy key (files P_TST036_*)"
+    ],
+    "museum_record": [
+      37,
+      "tools/pkg/allocate.py plan --roster packages/sora-C --owner 36"
+    ],
+    "name_index": [
+      66,
+      "tools/pkg/allocate.py plan --roster packages/sora-C --owner 36"
+    ],
+    "oq_banner": [
+      25799,
+      "OQ face_r base 0x64B7 + 16 (Zidane's)"
+    ],
+    "oq_face_layout": [
+      26126,
+      "owner-icon layout 0x660E"
+    ],
+    "oq_face_pic": [
+      25668,
+      "OQ icon base 0x6434 + 16 (Zidane's)"
+    ],
+    "oq_name": [
+      125,
+      "tools/pkg/allocate.py plan --roster packages/sora-C --owner 36"
+    ],
+    "oq_row": [
+      [
+        25799,
+        25834,
+        25700
+      ],
+      "OQ face_r / face / name bases + 16 (Zidane's)"
+    ],
+    "owner": [
+      36,
+      "F7a copy owner (make_copyfighter.py OWNERS_READY)"
+    ],
+    "panel_sprite": [
+      0,
+      "TBD in P2.7"
+    ],
+    "panel_tex": [
+      [
+        0,
+        0,
+        0
+      ],
+      "TBD in P2.7 (Characters panel has no free cell after Sora)"
+    ],
+    "params": {
+      "layout": "none"
+    },
+    "party_frame": [
+      14,
+      "012 newcomers' frame (same as Sora and the test fighter)"
+    ],
+    "pic_slot": [
+      16,
+      "Zidane's own vanilla pictures (install.picture_owner 17): no picture is added to any menu pack (PIC_IDX vanilla = owner - 1)"
+    ],
+    "pic_slot_party": [
+      17,
+      "pic_slot + 1 (party slots read PIC_IDX + 1)"
+    ],
+    "record_slot": [
+      0,
+      "no save record before the package card (Phase 3 P3.8; slot 21 reserved)"
+    ],
+    "setup_frame": [
+      16,
+      "Zidane's setup frame row (owner - 1)"
+    ]
+  }
+}

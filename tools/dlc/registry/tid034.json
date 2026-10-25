@@ -1,0 +1,244 @@
+{
+  "_f7a": "make_copyfighter.py: source Tidus (owner 19, key ten100); pictures own; shared tables",
+  "flags": [
+    {
+      "flag": 3200,
+      "gate": true,
+      "src": "allocate.py plan owner 34 unlock block [3200, 3207]; bought in the PP Catalog (catalog.v1 item after item 925)",
+      "use": "unlock purchase"
+    },
+    {
+      "flag": 2094,
+      "src": "tools/pkg/allocate.py plan owner 34 catalog_new (pool 2094-2130)",
+      "use": "catalog NEW tag of the Test Tidus item"
+    },
+    {
+      "flag": 3634,
+      "src": "spot33_newtag pattern",
+      "use": "select-grid SEEN flag (3600 + owner)"
+    }
+  ],
+  "format": "registry-source v1 (P2.2)",
+  "install": {
+    "_rowgen": "fields below added 2026-10-20 by the P2.3 rowgen helper (P2.3 Q9); PLACEHOLDER values (owner-33 pattern + 1); rowgen refuses the tables with no free row for owner 34",
+    "ablt_rows": [
+      22,
+      "rows ADDED (Tidus's 23 rows as 0x22xx; a source row n = 0 replaces the clean owner-34 placeholder row 0x2200; rowgen ablt cap = rows + adds)"
+    ],
+    "assist_picker": [
+      "append",
+      "P2.15: the menu assist picker lists only owners of the table at OVL_MENU_APP 0x08AE45FA (owner_tables assist_picker_order); owner 34 takes its last free row"
+    ],
+    "char_number": [
+      34,
+      "= owner (blurb text id)"
+    ],
+    "costume_flags": [
+      [
+        1,
+        1
+      ],
+      "notes/phase2/P2.9-testfighter.md: (34, 3200, 1, 1, 3634)"
+    ],
+    "ex_page_row": [
+      "append",
+      "no free EX Mode page row: P2.7"
+    ],
+    "ex_page_texts": [
+      [
+        86,
+        -1,
+        23,
+        68,
+        87,
+        88,
+        89,
+        86,
+        -1,
+        23,
+        68,
+        87,
+        88,
+        89
+      ],
+      "placeholder: next texts after Sora's 82..85"
+    ],
+    "grwp_copy_owner": [
+      19,
+      "Tidus's grwp row (max CP growth)"
+    ],
+    "jukebox_group": [
+      false,
+      "no Jukebox entry (character list full at 34: P2.5-P2.7 B#6a)"
+    ],
+    "labyrinth_icon": [
+      4126,
+      "Tidus's vanilla Labyrinth icon (menu 0x08B4173C[19] = 4126): reused, no new picture"
+    ],
+    "manikin_name": [
+      64,
+      "= name_index (default)"
+    ],
+    "objentry_ids": [
+      [
+        1256,
+        1257,
+        1258,
+        1335,
+        1336,
+        1337
+      ],
+      "fighter rows [1335, 1336, 1337] (allocate.py: free ids < 1338, Cosmos rule); assist (kind 8) rows [1256, 1257, 1258] (P2.15)"
+    ],
+    "qb_logo": [
+      9,
+      "Tidus's vanilla series logo (clean grid row 18, logo number 9): no new logo picture"
+    ],
+    "qb_row": [
+      "append",
+      "no free grid row: P0.5 relocation (P2.7)"
+    ],
+    "record_legacy": [
+      false,
+      "new package: a record must carry its marker to count as valid during the friend-card migration"
+    ],
+    "record_mark": [
+      1,
+      "first catch-up version of the test fighter's record (any 1..255; bump when its chrl table changes)"
+    ],
+    "records_append": [
+      false,
+      "placeholder: owner 34 is not in the Records list (known limit, Mat Q-M1; Records growth = P2.7)"
+    ],
+    "records_icon": [
+      16481,
+      "placeholder: next menu_pk_collection_gim_0 entry after Sora's 16480 (table has no row 34: P2.7)"
+    ],
+    "seen_flag": [
+      3634,
+      "flags list (3600 + owner)"
+    ],
+    "select_panel_pos": [
+      "append",
+      "no free list entry: P2.7 / Phase 3"
+    ],
+    "start_preset": [
+      78,
+      "Chaos's unreferenced preset 78, rewritten by the package with Tidus's start preset 9 and owner 34 (P2.7-capacity §3 #2)"
+    ],
+    "uicn": [
+      [],
+      "none"
+    ],
+    "unlock_flag": [
+      3200,
+      "flags list (P2.6 pool)"
+    ],
+    "unlock_row": [
+      "append",
+      "last free row (new -1 at 0x089D7E74), notes/phase2/P2.9-testfighter.md"
+    ]
+  },
+  "items": {
+    "fx": [],
+    "owned": [
+      [],
+      "none"
+    ]
+  },
+  "note": "F7a fighter copy (notes/phase2/P2.19-fighter-copy.md; made by tools/pkg/make_copyfighter.py): a copy of Tidus (owner 19, key ten100) at owner 34, key tid034, display name \"Test Tidus\". NEVER released (its files are Tidus's, copied from the player's own clean disc at install time). Pictures: own copies at picture slot 246 (engine >= 2.7.0). + CPU AI row, assist, PP Catalog item (P2.15 codecs). Template: tools/dlc/registry/testfighter-2.json (read only), source values from the clean disc.",
+  "package": "copy-tidus",
+  "placeholder": false,
+  "row": {
+    "burst_ctl": [
+      255,
+      "0xFF = chrp choice (a vanilla controller, no module code)"
+    ],
+    "ex_run_mult": [
+      0.0,
+      "off"
+    ],
+    "features": [
+      [
+        "PKG_FLAGS",
+        "RECORD_SLOT"
+      ],
+      "no behaviour modules; OQ_FACE left out: the OQ face-handle list has room for one extra pair only (P2.1 finding -> P2.7)"
+    ],
+    "key": [
+      "tid034",
+      "F7a copy key (files P_TID034_*)"
+    ],
+    "museum_record": [
+      35,
+      "tools/pkg/allocate.py plan --roster packages/sora-C --owner 34"
+    ],
+    "name_index": [
+      64,
+      "tools/pkg/allocate.py plan --roster packages/sora-C --owner 34"
+    ],
+    "oq_banner": [
+      26029,
+      "OQ face_r base 0x64B7 + 246 (own copies)"
+    ],
+    "oq_face_layout": [
+      26126,
+      "owner-icon layout 0x660E"
+    ],
+    "oq_face_pic": [
+      25898,
+      "OQ icon base 0x6434 + 246 (own copies)"
+    ],
+    "oq_name": [
+      123,
+      "tools/pkg/allocate.py plan --roster packages/sora-C --owner 34"
+    ],
+    "oq_row": [
+      [
+        26029,
+        26064,
+        25930
+      ],
+      "OQ face_r / face / name bases + 246 (own copies)"
+    ],
+    "owner": [
+      34,
+      "F7a copy owner (make_copyfighter.py OWNERS_READY)"
+    ],
+    "panel_sprite": [
+      0,
+      "TBD in P2.7"
+    ],
+    "panel_tex": [
+      [
+        0,
+        0,
+        0
+      ],
+      "TBD in P2.7 (Characters panel has no free cell after Sora)"
+    ],
+    "params": {
+      "layout": "none"
+    },
+    "party_frame": [
+      14,
+      "012 newcomers' frame (same as Sora and the test fighter)"
+    ],
+    "pic_slot": [
+      246,
+      "own picture copies at this slot (allocate.py pic_slot = owner + 212; engine >= 2.7.0)"
+    ],
+    "pic_slot_party": [
+      247,
+      "pic_slot + 1 (party slots read PIC_IDX + 1)"
+    ],
+    "record_slot": [
+      23,
+      "tools/pkg/allocate.py plan --roster packages/sora-C --owner 34"
+    ],
+    "setup_frame": [
+      18,
+      "Tidus's setup frame row (owner - 1)"
+    ]
+  }
+}

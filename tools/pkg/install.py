@@ -1,6 +1,6 @@
 """P1.3 / P1.5 installer: clean ULUS10566 ISO + fighter packages -> a new playable ISO (layout A or B).
 
-  python3 -I tools/pkg/install.py CLEAN.iso OUT.iso PACKAGE [PACKAGE ...] [--layout A] [--dry]
+  python3 -I tools/pkg/install.py CLEAN.iso OUT.iso PACKAGE [PACKAGE ...] [--layout A|B|C] [--dry] [--pins canonical|refuse]
 
 Guards: CLEAN must be the known clean dump (sha256 below; it is only read); OUT must not exist (any existing file =
 refuse) and must not be CLEAN. The output is
@@ -24,6 +24,16 @@ DATA/EXTRA.IDX instead (tools/pkg/engine/xidx.py; override bit = the hash is in 
 0); the engine (tools/pkg/engine: EXTRA.PRX sha-checked against engine.json, loader edits patches/extra_prx.json)
 is installed: DATA/MODULE/EXTRA.PRX appended, loader words applied to the EBOOT after the packages' patches.
 EBOOT / overlays / BGM stay direct ISO writes (the game reads them from disc0, not through PACKAGE).
+Layout C (P2.8, format 1.1; notes/phase2/P2.8-build.md): the ENGINE IS A PACKAGE (packages/engine: produce
+eboot_plain, EXTRA.PRX, patches engine_base / extra_prx / menu_clock, old = clean words) and every fighter is a 1.1
+package with registry.json. File contents from tools/pkg/layoutc.contents(): patches -> roster-generated code-image
+words (tools/pkg/rostergen.py: rowgen incl. GRD1, OXT tables, SRC1 data, panel_tex) -> container rows (identity
+codecs + the roster's generated rows) -> whole files -> DATA/EXTRA.REG (registry.py build of the roster; none without
+a fighter). Placement = layout B (vanilla PACKAGE_INFO, EXTRA.IDX; no EXTRA.IDX when no PACKAGE file changes).
+P2.9b (E7): with an engine package >= 2.6.0 EXTRA.REG (0x48 header) and EXTRA.IDX (0x24 header, +0x20) carry the same
+roster id (registry.roster_id of every package's id + package_sha256); older engine packages: old headers, as before.
+--pins (Mat Q-P28-M2): a layout pin on a container with two editors -> canonical re-encode (default) or refuse.
+Layouts A and B are unchanged (release 1.0 path; B still binds the v1 engine from tools/pkg/engine).
 Self-check before the rename: every produced file is read back from the new ISO (through PACKAGE_INFO /
 ISO9660) and compared with the bytes it should have.
 """
@@ -58,7 +68,7 @@ IDX_PATH = 'PSP_GAME/USRDIR/DATA/EXTRA.IDX'
 ROW_RAM_BUDGET = 240 * 1024                      # docs/ENGINE.md: ~240 KB free after the game's heaps
 
 
-def load_engine():
+def load_engine(clean=None):
     """P1.4 engine (not yet a package folder): EXTRA.PRX bytes (sha-checked) + its EBOOT loader edits"""
     with open(os.path.join(ENGINE_DIR, 'engine.json'), encoding='utf-8') as f:
         eng = json.load(f)
@@ -68,6 +78,11 @@ def load_engine():
         raise ValueError('engine EXTRA.PRX does not match engine.json')
     with open(os.path.join(ENGINE_DIR, 'patches', 'extra_prx.json'), encoding='utf-8') as f:
         pat = json.load(f)
+    if 'old_sha256' in pat:               # F9: the old words come from the clean dump (checked by sha256)
+        if os.path.join(ENGINE_DIR, 'patches') not in sys.path:
+            sys.path.append(os.path.join(ENGINE_DIR, 'patches'))
+        import gamewords as GW
+        pat = GW.fill_extra_prx(pat, clean)
     if pat.get('set') != 'engine' or any(e['image'] != 'EBOOT' for e in pat['edits']):
         raise ValueError('unexpected engine patch set')
     return {'prx': prx, 'path': eng['disc_path'], 'edits': pat['edits'], 'version': eng['version'], 'sha256': eng['sha256']}
@@ -106,12 +121,18 @@ def dir_records(f, path):
     return dsec, dsize, isolib.read_dir(f, dsec, dsize)
 
 
-def plan(clean_path, pkgs, layout='A', engine=None):
+def plan(clean_path, pkgs, layout='A', engine=None, pins='canonical'):
     """-> (contents, writes, summary). writes = list of (offset, bytes); everything deterministic.
     layout B: PACKAGE_INFO.BIN untouched, PACKAGE files listed in EXTRA.IDX (override bit on rows that shadow a disc
-    row), engine EXTRA.PRX added and its loader words applied to the EBOOT after the packages' patches."""
+    row), engine EXTRA.PRX added and its loader words applied to the EBOOT after the packages' patches.
+    layout C: contents from layoutc.contents (engine package + 1.1 fighters), placement as layout B."""
     C = equiv.Disc(clean_path)
-    contents, srcs = pkgapply.contents(C, pkgs)
+    crep = None
+    if layout == 'C':
+        import layoutc
+        contents, srcs, crep = layoutc.contents(C, clean_path, pkgs, pins)
+    else:
+        contents, srcs = pkgapply.contents(C, pkgs)
     if layout == 'B':
         base = pkgapply.IMAGES['EBOOT'][1]
         eb = contents.get(('iso', EBOOT))
@@ -196,7 +217,7 @@ def plan(clean_path, pkgs, layout='A', engine=None):
     for low, data in sorted((p, d) for (t, p), d in contents.items() if t == 'package'):
         h = pkg_hash(low)
         rel = append(data) - pkg_sec
-        if layout == 'B':
+        if layout in ('B', 'C'):
             if rel >> 20 or not 0 < len(data) < 1 << 28:
                 raise ValueError('%s: sector/size outside EXTRA.IDX limits' % low)
             xrows.append({'hash': h, 'sector': rel, 'size': len(data), 'override': h in rows, 'path': low})
@@ -227,8 +248,14 @@ def plan(clean_path, pkgs, layout='A', engine=None):
         writes.append((INFO_SECTOR * SECTOR, bytes(new_info) + b'\0' * max(0, info_size - len(new_info))))
         set_record(DATA, b'PACKAGE_INFO.BIN', INFO_SECTOR, len(new_info))
         summary['package_info_rows'] = len(rows)
+    elif layout == 'C' and not xrows:
+        if crep and crep.get('roster_id'):
+            raise ValueError('a roster id (EXTRA.REG) but no PACKAGE file for EXTRA.IDX: engine 2.6.0 would refuse it')
+        summary['package_info_rows'] = '%d (vanilla, untouched)' % n
+        summary['extra_idx'] = None                   # engine-only disc: no EXTRA.IDX (module idx state -1)
     else:
-        idx = xidx.build(xrows)
+        rid = crep.get('roster_id') if crep else None  # P2.9b (E7): engine >= 2.6.0 -> the EXTRA.REG roster id
+        idx = xidx.build(xrows, None if rid is None else int(rid, 16))
         x = xidx.parse(idx)                           # the module's own checks
         flagged = {x['rows'][i][0] for i in x['overrides']}
         shadow = {r[0] for r in x['rows'] if r[0] in rows}
@@ -244,7 +271,8 @@ def plan(clean_path, pkgs, layout='A', engine=None):
         if 12 * len(x['rows']) + 3680 > ROW_RAM_BUDGET:
             raise ValueError('EXTRA.IDX rows need more RAM than the engine budget')
     pkg_end = end
-    set_record(DATA, b'PACKAGE.BIN', pkg_sec, max(pkg_size, pkg_end - pkg_sec * SECTOR))
+    if layout != 'C' or xrows:                       # layout C without PACKAGE files: PACKAGE.BIN record untouched
+        set_record(DATA, b'PACKAGE.BIN', pkg_sec, max(pkg_size, pkg_end - pkg_sec * SECTOR))
     # ---- loose ISO files that are new or did not fit: appended after the PACKAGE data, path order
     for path, data in late:
         sec = append(data)
@@ -258,7 +286,9 @@ def plan(clean_path, pkgs, layout='A', engine=None):
     isolib.set_both32(pv, 0, end // SECTOR)
     writes.append((isolib.PVD_AT + 80, bytes(pv)))
     summary['iso_size'] = end
-    summary['package_bin_size'] = max(pkg_size, pkg_end - pkg_sec * SECTOR)
+    summary['package_bin_size'] = max(pkg_size, pkg_end - pkg_sec * SECTOR) if (layout != 'C' or xrows) else pkg_size
+    if crep is not None:
+        summary['layout_c'] = crep
     C.f.close()
     return contents, writes, summary
 
@@ -266,7 +296,14 @@ def plan(clean_path, pkgs, layout='A', engine=None):
 def self_check(out_path, contents, layout='A', clean_path=None):
     D = equiv.Disc(out_path)
     bad = []
-    if layout == 'B':
+    if layout == 'C' and IDX_PATH not in D.files:
+        if any(t == 'package' for t, _ in contents):
+            bad.append('layout C: PACKAGE files but no EXTRA.IDX')
+        with open(clean_path, 'rb') as f:
+            f.seek(INFO_SECTOR * SECTOR)
+            if f.read(len(D.pinfo_bytes)) != D.pinfo_bytes:
+                bad.append('PACKAGE_INFO.BIN is not the clean bytes')
+    elif layout in ('B', 'C'):
         if not D.xactive:
             bad.append('EXTRA.IDX not active (%s)' % '; '.join(D.notes))
         with open(clean_path, 'rb') as f:
@@ -292,8 +329,10 @@ def main():
     ap.add_argument('clean')
     ap.add_argument('out')
     ap.add_argument('packages', nargs='+')
-    ap.add_argument('--layout', default='A', choices=('A', 'B'))
+    ap.add_argument('--layout', default='A', choices=('A', 'B', 'C'))
     ap.add_argument('--dry', action='store_true')
+    ap.add_argument('--pins', default='canonical', choices=('canonical', 'refuse'),
+                    help='layout C, Mat Q-P28-M2: a layout pin with two editors -> canonical re-encode or refuse')
     a = ap.parse_args()
     clean, out = os.path.realpath(a.clean), os.path.realpath(a.out)
     part = out + '.part'
@@ -314,10 +353,11 @@ def main():
             sys.exit('package %s was made for another base disc' % p['man']['id'])
     print('packages (apply order): %s' % ', '.join('%s %s %s' % (p['man']['id'], p['man']['version'],
                                                                  p['man']['package_sha256'][:12]) for p in pkgs))
-    engine = load_engine() if a.layout == 'B' else None
+    engine = load_engine(clean) if a.layout == 'B' else None
     if engine:
         print('engine: EXTRA.PRX %s (%s), %d loader edits' % (engine['version'], engine['sha256'][:12], len(engine['edits'])))
-    contents, writes, summary = plan(clean, pkgs, a.layout, engine)
+    contents, writes, summary = plan(clean, pkgs, a.layout, engine, a.pins) if a.layout == 'C' else \
+        plan(clean, pkgs, a.layout, engine)
     print(json.dumps(summary, indent=1))
     if a.dry:
         print('--dry: nothing written (%d writes planned, output would be %d B)' % (len(writes), summary['iso_size']))

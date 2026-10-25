@@ -1,0 +1,21 @@
+{
+ "name": "oracle-r4",
+ "what": "the frozen Phase-2 oracle R4 (layout R: owner-33 patches in the code, no module); run it against itself to calibrate the kit",
+ "ref": "dumps/ULUS10566-P2-oracle-R4.iso",
+ "disc_sha256": "9d311d17a7739fee2c6768f0dce3e1703db587b7c0eefd5d5180e983eb92205f",
+ "owners": [33],
+ "registry": ["sora"],
+ "objentry_owners": [34],
+ "sora_checks": true,
+ "rowgen": true,
+ "equiv": {"expect_engine": false, "allow_site": [], "allow_shrink": [], "allowed_words": 0, "controls": []},
+ "owner_scan": {"xori_max": 16, "hits_max": 44,
+                "why": "R4 = release 1.0 + the Opponent Info fix: 16 owner-33 compares and 44 other owner/package immediates are the transitional owner-33 patches Phase 2 removes (notes/dlc-phase2.md P2.0)"},
+ "owner_names": {"no_by_code": false},
+ "freed": null,
+ "freed_na": "R4 frees nothing (EXITEMS / TRI / cave are live R4 code)",
+ "engine": null,
+ "package": {"dirs": ["packages/sora-R4"], "clean": "dumps/ULUS10566.iso", "reference": "dumps/ULUS10566-P2-oracle-R4.iso"},
+ "tree_checks": ["host_v1", "host_v2", "host_p23", "selftests"],
+ "known": {}
+}

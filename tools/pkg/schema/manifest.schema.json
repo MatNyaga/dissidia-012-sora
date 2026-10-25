@@ -11,9 +11,23 @@
     "format_version": {"type": "string", "pattern": "^1\\.[0-9]+$"},
     "id": {"$ref": "#/$defs/slug"},
     "version": {"$ref": "#/$defs/semver"},
-    "kind": {"enum": ["fighter", "engine", "content"]},
+    "kind": {"enum": ["fighter", "engine", "content", "stage"]},
     "owner": {"type": ["integer", "null"], "minimum": 1, "maximum": 255},
     "key": {"type": ["string", "null"], "pattern": "^[a-z]{3}[0-9]{3}$"},
+    "stage": {
+      "description": "S2 (notes/stages/S2-design.md): a copy-style stage package (kind stage): its map id (215..254), the vanilla Quick Battle map it copies (cell name frame, preview, OQ picture), the unlock flag (-1 = always)",
+      "type": "object",
+      "required": ["map_id", "base_map"],
+      "additionalProperties": false,
+      "properties": {
+        "map_id": {"type": "integer", "minimum": 215, "maximum": 254},
+        "base_map": {"type": "integer", "minimum": 0, "maximum": 214},
+        "unlock_flag": {"type": "integer", "minimum": -1, "maximum": 32767},
+        "code": {"type": "string", "pattern": "^[a-z][a-z0-9]{2,4}$"},
+        "base_code": {"type": "string", "pattern": "^[a-z][a-z0-9_]{0,8}$"},
+        "name_text": {"type": "integer", "minimum": 75, "maximum": 114}
+      }
+    },
     "display_names": {
       "type": "object",
       "required": ["EN"],
@@ -44,7 +58,8 @@
     },
     "conflicts": {"type": "array", "items": {"$ref": "#/$defs/slug"}, "uniqueItems": true},
     "install_after": {"type": "array", "items": {"$ref": "#/$defs/slug"}, "uniqueItems": true},
-    "layouts": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"enum": ["A", "B"]}},
+    "layouts": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"enum": ["A", "B", "C"]}},
+    "registry": {"type": "string", "pattern": "^registry\\.json$"},
     "allocations": {
       "type": "object",
       "propertyNames": {"pattern": "^[a-z][a-z0-9_]*$"},
@@ -79,7 +94,7 @@
     "notes": {"type": "string"},
     "inventory": {
       "type": "object",
-      "propertyNames": {"pattern": "^(files|rows|patches)/[^\\\\]+$|^order\\.json$"},
+      "propertyNames": {"pattern": "^(files|rows|patches)/[^\\\\]+$|^order\\.json$|^registry\\.json$"},
       "additionalProperties": {
         "type": "object",
         "required": ["sha256", "size"],
@@ -124,8 +139,10 @@
         "table": {"$ref": "#/$defs/table_id"},
         "origin": {"enum": ["derived", "own"]},
         "tier": {"type": "integer", "minimum": 0, "maximum": 3},
-        "produce": {"enum": ["eboot_plain"]},
-        "layouts": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"enum": ["A", "B"]}},
+        "produce": {"enum": ["eboot_plain", "clean_copy", "stage_rename"]},
+        "rename": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "string", "pattern": "^[a-z0-9_]{1,15}$"}},
+        "from": {"type": "string", "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.\\-]*(/[A-Za-z0-9_][A-Za-z0-9_.\\-]*)*$", "maxLength": 200},
+        "layouts": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"enum": ["A", "B", "C"]}},
         "sha256": {"$ref": "#/$defs/sha256"},
         "size": {"type": "integer", "minimum": 0},
         "note": {"type": "string"}

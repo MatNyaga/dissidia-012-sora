@@ -1,0 +1,68 @@
+{
+ "name": "p214-pool",
+ "what": "P2.14 (bigger menu picture pool) = engine package 2.7.0 (packages/engine-2.7.0: module 2.7.0 from tools/pkg/engine/extra/pool/, code words = 2.6.0 + patches/picture_pool_splice.json, 16 EBOOT words in FUN_088CE968) + Sora + the owner-34 test fighter, layout C from the CLEAN dump: install.py CLEAN OUT packages/engine-2.7.0 packages/sora-C packages/testfighter --layout C (notes/phase2/P2.14-picture-pool.md). Content = P29-roster except EXTRA.PRX, the EXTRA.REG / EXTRA.IDX roster ids and the 16 words; equiv vs P29-roster is run separately, so A5 / A16 are skipped with --skip A5,A16.",
+ "ref": "dumps/ULUS10566-P29-roster.iso",
+ "disc_sha256": "6f4dc8a0ffd9e1605265c428cb73128881ed6988a89a0b461f867621b8bb7e2f",
+ "owners": [
+  33,
+  34
+ ],
+ "registry": [
+  "sora",
+  "testfighter"
+ ],
+ "objentry_owners": [
+  34
+ ],
+ "sora_checks": true,
+ "rowgen": true,
+ "equiv": {
+  "expect_engine": false,
+  "allow_site": [],
+  "allow_shrink": [],
+  "allowed_words": null,
+  "controls": []
+ },
+ "owner_scan": {
+  "xori_max": 0,
+  "xori_expected": [],
+  "hits_max": 0,
+  "why": "P2.7/P2.8: xori 0, other owner / package immediates 0, allowed 3 (= P27-capacity)"
+ },
+ "owner_names": {
+  "no_by_code": true
+ },
+ "freed": null,
+ "freed_na": "the freed EBOOT block holds the P2.3 OXT tables now (not free code)",
+ "engine": {
+  "module": "tools/pkg/engine/extra/pool/extra_v2_pool.prx",
+  "reg": "dumps/screens/p214/ref/EXTRA.REG.p214-pool",
+  "layout": "v2i",
+  "names": true,
+  "p23_upto": "flags"
+ },
+ "package": {
+  "dirs": [
+   "packages/engine-2.7.0",
+   "packages/sora-C",
+   "packages/testfighter"
+  ],
+  "clean": "dumps/ULUS10566.iso",
+  "reference": "dumps/ULUS10566-P27-capacity.iso",
+  "note": "format 1.1 (+ P2.9 clean_copy / raw_from); pkgapply verify reads 1.0 only"
+ },
+ "tree_checks": [
+  "host_v1",
+  "host_v2",
+  "host_p23",
+  "host_p25",
+  "host_p27",
+  "selftests",
+  "host_p29",
+  "host_p29b"
+ ],
+ "known": {
+  "A1": "owner 34 has no row in system.bin acas (assist-only table, owners 1..31 + 33; the test fighter has no assist and is not listed in the assist pickers) and the detector false positives miss / reli (sequential ids, not owners); runtime strict battle 0 bad accesses (P2.9-build \u00a74)",
+  "A2": "validate --strict turns the 5 cross-package warnings \"layout pin ... canonical re-encode\" into errors; two fighters editing one pinned text pack = canonical re-pack by design (Mat Q-P28-M2 = yes); without --strict VALID"
+ }
+}

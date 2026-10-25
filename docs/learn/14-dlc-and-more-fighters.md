@@ -92,8 +92,13 @@ Goal: no "owner == 33" left in the game code; a new fighter = a package + one re
 - **Save records** for any package fighter: slot = 57 − owner (P2.5).
 - **Capacity:** the grid rows moved to a new home with room for a 34th cell; one generic writer computes every
   installer number; the title call is generated (P2.7).
-- **In progress:** Sora rebuilt as package #1 on the engine, installer layout C (P2.8). **Next:** a throw-away test
-  fighter on owner 34 (P2.9).
+- **Sora as package #1** on the engine, installer layout C (P2.8), and a throw-away **test fighter** on owner 34 next
+  to him, with its own CPU AI, assist and PP Catalog item and no fighter code (P2.9, P2.15); two safety checks
+  (visibility gate, roster id); a **number allocator** (P2.6); a bigger menu picture pool (engine 2.7.0, P2.14); a
+  patch app with a fighter-pack checklist, built but not released (P2.11).
+- **Done 2026-10-25:** the engine disc of release 1.1 passed on the Vita (Mat). **Open:** an outside review of the
+  engine interface. Phase 3 (more
+  than 34 grid cells) is planned.
 
 How the engine works, step by step: [Chapter 15 — The engine and the registry](15-engine-and-registry.md).
 The architecture on one page: [modding/OVERVIEW.md](../modding/OVERVIEW.md). Making a fighter today, with the known

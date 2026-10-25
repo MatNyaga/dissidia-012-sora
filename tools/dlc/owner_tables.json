@@ -42,7 +42,10 @@
    "module code",
    "none (already generic)"
   ],
-  "owner_max_data_only": "highest owner number this table/site serves with data only (null = not owner-bounded)"
+  "owner_max_data_only": "highest owner number this table/site serves with data only (null = not owner-bounded)",
+  "rowgen": "machine-readable table spec for tools/pkg/rowgen.py (P2.3 step 1). parts[].kind: owner_row = table[owner - index_base] at base_va + stride * index, struct fmt over fields (registry paths row.X / install.X, X.N = list item, X.* = whole list, ints = constants), max_owner = last owner with a row, empty = clean bytes of a free slot (hex); key_ptr = owner_row holding a pointer to the key string (resolved in the same image); list_row = a row placed at the registry slot (int = reuse that row, \"append\" = at the terminator, needs terminator + end_va); fixed_slots = n slots for the packages with when_feature; grid_append = a package row added to a container grid (@index = final row index, the rest copied from the clean row of tail_from_owner); imm = 16-bit immediates of code words (value = named rule in rowgen.py). full = why a new owner does not fit",
+  "phase2_status": "P2.13 (2026-10-22): where each entry stands at the end of Phase 2. state \"done\" = generic for package owners up to 34 (registry / installer / module / package codec; owner 35+ is Phase 3 unless named); \"pending\" = not done in Phase 2 (accepted limit, open hand-off or a later phase). by = the task, note = where it is written up, detail = one line. phase2_target (the plan) is unchanged.",
+  "phase3": "P3.2 (2026-10-23, Phase 3 helper; proposal P3-research §8.3 + the rest): what Phase 3 (owners up to 45, tables for 64) does with each entry. state: fits-63 (nothing to do) / bound (installer-written bound only) / move (pointer with a vanilla default + installer rows) / grow (our own table: more entries) / list (full-list consumer) / save (package card) / page (page logic) / heap (heap loader) / installer (an installer value) / engine (engine-level) / limit (accepted or open limit) / unknown (to check); task = the PHASE3-PLAN task that does it (null = none)."
  },
  "tables": [
   {
@@ -82,7 +85,45 @@
    "refs": [
     "notes/dlc-phase0.md P0.4",
     "notes/unlocks.md"
-   ]
+   ],
+   "rowgen": {
+    "step": "D8",
+    "parts": [
+     {
+      "part": "row",
+      "kind": "list_row",
+      "image": "EBOOT",
+      "base_va": "0x089D7BE0",
+      "stride": 20,
+      "fmt": "<iiiii",
+      "fields": [
+       "row.owner",
+       "install.unlock_flag",
+       "install.costume_flags.0",
+       "install.costume_flags.1",
+       "install.seen_flag"
+      ],
+      "slot": "install.unlock_row",
+      "terminator": "ffffffff",
+      "end_va": "0x089D7E78",
+      "full": "0x089D7E78 is a runtime pointer: relocate the table (12 EBOOT refs) for owner 35+ (P2.7)"
+     }
+    ],
+    "written": "2026-10-20 P2.3 rowgen helper (tools/pkg/rowgen.py; P2.3 Q10)"
+   },
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.3 + P2.7",
+    "note": "notes/phase2/P2.7-capacity.md",
+    "detail": "rowgen D8 through the generic installer-word writer; owner 34 = the last free row. Owner 35+ = Phase 3 P3.4 (move the table)."
+   },
+   "phase3": {
+    "state": "done",
+    "task": "P3.4",
+    "engine": "2.8.1",
+    "detail": "pointer slot UNLOCK (OTP1 slot 19, default 0x089D7BE0); the 12 refs in FUN_088D5AC8..FUN_088D617C read it (lui/lw); installer OTB1 record = page-1 rows + rows of owners >= 35 in owner order + -1 end; walker unchanged (walks at most N = 35 rows, cannot overflow); runtime P34-owners: lists of 35 incl. 34-36",
+    "notes": "notes/phase3/P3.4-unlock-list.md"
+   }
   },
   {
    "id": "owner_bit_masks",
@@ -114,8 +155,75 @@
     ]
    },
    "phase2_target": "module code",
-   "notes": "owner 34 aliases Garland (bit 1), 35 Firion ... every new owner aliases a vanilla fighter. Generic fix = item->owner table in the module instead of the mask.",
-   "refs": []
+   "notes": "owner 34 aliases Garland (bit 1), 35 Firion ... every new owner aliases a vanilla fighter. Generic fix = item->owner table in the module instead of the mask. DECIDED 2026-10-20 (P2.1 review fix): the item-eligibility stubs are installed for EVERY package owner (owner 34 = Garland bit 1), not only for rows with own items. [2026-10-20 start guide, from notes/phase2/P2.1-review.md §2.2]",
+   "refs": [],
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.4 step 4",
+    "note": "notes/phase2/P2.4-items.md",
+    "detail": "item-eligibility stubs (S15 ELIG etc.) for every package owner; no owner mask constant left."
+   },
+   "phase3": {
+    "state": "fits-63",
+    "task": "P3.4",
+    "detail": "32-bit masks alias per owner; P2.4 stubs per package owner; re-test for 35+"
+   }
+  },
+  {
+   "id": "key_pool",
+   "name": "Name-key string pool (new 6-letter keys)",
+   "category": "table",
+   "kind": "data",
+   "where": "EBOOT 0x089A8D7C (OXT block KEY_POOL, 2 x 8 B; P2.3 Q8)",
+   "row_size": "8 B (\"key\" + NUL padding)",
+   "index_base": "pool slot (owner order of the packages that need one)",
+   "capacity": {
+    "max_rows": 2,
+    "used_rows": 0,
+    "free_rows": 2
+   },
+   "covers": "keys with no resident string",
+   "owner_max_data_only": null,
+   "owner34": "slot 0 (\"tst034\")",
+   "sora_today": {
+    "scripts": [],
+    "what": "none: \"sev120\" is resident (Aerith's key strings)"
+   },
+   "new_fighter": {
+    "needs": "nothing: written from row.key",
+    "type": [
+     "registry field"
+    ]
+   },
+   "phase2_target": "installer-computed",
+   "notes": "The 5 key tables (name_key_ptrs_eboot, battle_name_keys, menu_name_keys A/B/C) point a new key at its pool slot (EBOOT is mapped under every overlay). Same bytes as p23_lookups KEY_POOL. [2026-10-22 P2.7 capacity helper (notes/phase2/P2.7-capacity.md)]",
+   "refs": [],
+   "rowgen": {
+    "step": "D5b",
+    "parts": [
+     {
+      "part": "pool",
+      "kind": "key_pool",
+      "image": "EBOOT",
+      "base_va": "0x089A8D7C",
+      "size": 8,
+      "slots": 2,
+      "full": "more new keys need a bigger pool (OXT block spare words)"
+     }
+    ],
+    "written": "2026-10-22 P2.7 capacity helper (notes/phase2/P2.7-capacity.md)"
+   },
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.7",
+    "note": "notes/phase2/P2.7-capacity.md",
+    "detail": "KEY_POOL slots written by the installer from row.key."
+   },
+   "phase3": {
+    "state": "grow",
+    "task": "P3.3",
+    "detail": "KEY_POOL slots for new keys"
+   }
   },
   {
    "id": "name_key_ptrs_eboot",
@@ -132,7 +240,7 @@
    },
    "covers": "0..34",
    "owner_max_data_only": 34,
-   "owner34": "OK: key string + pointer",
+   "owner34": "slot free (0x089D6D30 = 0, unreferenced); the KEY STRING needs a resident home (no free 8-B string slot in EBOOT 0x089CAD40.., menu or battle string areas)",
    "sora_today": {
     "scripts": [],
     "what": "already 'sev120' (Aerith's key) for 33 - no script"
@@ -145,8 +253,39 @@
     ]
    },
    "phase2_target": "registry lookup",
-   "notes": "35+ need the loop bound and table room.",
-   "refs": []
+   "notes": "35+ need the loop bound and table room. FUN_088a3a94 (< 35) skips a missing voice_load_p_<key>.bin member, so a key without that file does not crash. [2026-10-20 start guide, from P2.3-lookups.md D5, P2.5-P2.7 B#11]",
+   "refs": [],
+   "rowgen": {
+    "step": "D5",
+    "parts": [
+     {
+      "part": "eboot",
+      "kind": "key_ptr",
+      "image": "EBOOT",
+      "base_va": "0x089D6CA8",
+      "stride": 4,
+      "index_base": 0,
+      "fmt": "<I",
+      "fields": [
+       "row.key"
+      ],
+      "max_owner": 34,
+      "empty": "00000000"
+     }
+    ],
+    "written": "2026-10-20 P2.3 rowgen helper (tools/pkg/rowgen.py; P2.3 Q10)"
+   },
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.3 + P2.7",
+    "note": "notes/phase2/P2.3-rowgen.md",
+    "detail": "rowgen D5; the key string goes to KEY_POOL (P2.7). Owner 35+ = Phase 3."
+   },
+   "phase3": {
+    "state": "move",
+    "task": "P3.3",
+    "detail": "T9 voice-file keys: move (1 ref) + the \"< 35\" loop bound"
+   }
   },
   {
    "id": "name_index_eboot",
@@ -179,7 +318,18 @@
    },
    "phase2_target": "registry lookup",
    "notes": "Users: Records (collection), menu FUN_089ef21c / FUN_089f46e8 / FUN_089f4a4c, an EBOOT caller. 34 reads string bytes after the table.",
-   "refs": []
+   "refs": [],
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.3 step 2",
+    "note": "notes/phase2/P2.3-names.md",
+    "detail": "C1: FUN_088D6254 reads the scenario_names row for owners 33..34; no Sora constant."
+   },
+   "phase3": {
+    "state": "bound",
+    "task": "P3.3",
+    "detail": "0x088D6258 owner bound; reads T7"
+   }
   },
   {
    "id": "scenario_names",
@@ -211,7 +361,39 @@
    },
    "phase2_target": "registry lookup",
    "notes": "35+ collide with the next table at 0x089CF3DC.",
-   "refs": []
+   "refs": [],
+   "rowgen": {
+    "step": "D1",
+    "parts": [
+     {
+      "part": "row",
+      "kind": "owner_row",
+      "image": "EBOOT",
+      "base_va": "0x089CF350",
+      "stride": 4,
+      "index_base": 0,
+      "fmt": "<HH",
+      "fields": [
+       "row.name_index",
+       "install.manikin_name"
+      ],
+      "max_owner": 34,
+      "empty": "00000000"
+     }
+    ],
+    "written": "2026-10-20 P2.3 rowgen helper (tools/pkg/rowgen.py; P2.3 Q10)"
+   },
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.3 step 1",
+    "note": "notes/phase2/P2.3-rowgen.md",
+    "detail": "rowgen D1. Owner 35+ collides with the next table (Phase 3)."
+   },
+   "phase3": {
+    "state": "move",
+    "task": "P3.3",
+    "detail": "T7: pointer with a vanilla default (3 refs)"
+   }
   },
   {
    "id": "save_record_slot",
@@ -228,25 +410,36 @@
    },
    "covers": "31 owners + 33",
    "owner_max_data_only": 33,
-   "owner34": "needs a record slot (friend card 23)",
+   "owner34": "record slot INDEX 23 (= the 24th friend card's space, save base+0x37EF0); rule slot index = 57 - owner",
    "sora_today": {
     "scripts": [
      "spot33_save.py"
     ],
-    "what": "owner 33 -> record at save + 0xF58 + 0x38040 (friend card 24); friend-card limit 25 -> 24"
+    "what": "owner 33 -> record at save base+0x38F98 = slot index 24 (the 25th friend card's space); friend-card limit 25 -> 24"
    },
    "new_fighter": {
-    "needs": "one record slot (next friend card 23, limit 24 -> 23)",
+    "needs": "one record slot: index 57 - owner (owner 34 -> index 23 = 24th card); limit = lowest installed slot index (24 -> 23)",
     "type": [
      "registry field",
      "code generalisation"
     ]
    },
    "phase2_target": "module code",
-   "notes": "Each extra fighter costs one friend-card slot. Phase 2 = record-slot allocator in the module (registry field \"record slot\").",
+   "notes": "Each extra fighter costs one friend-card slot. Phase 2 = record-slot allocator in the module (registry field \"record slot\"). Slot numbers are 0-based indexes: \"slot 24\" = 25th card, \"slot 23\" = 24th card. Migration runs ONCE for all package slots together, never per owner. [2026-10-20 start guide, from P2.5-P2.7 §A.2]",
    "refs": [
     "notes/dlc.md 4.3"
-   ]
+   ],
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.5",
+    "note": "notes/phase2/P2.5-saves.md",
+    "detail": "record slot index = 57 - owner; one migration for all package slots."
+   },
+   "phase3": {
+    "state": "save",
+    "task": "P3.8",
+    "detail": "slot 57 - owner fine to owner 45 (slot 12)"
+   }
   },
   {
    "category": "table",
@@ -266,13 +459,13 @@
    "id": "save_record_hooks",
    "name": "Saved fighter record: code hooks (owner -> record slot, friend-card limit)",
    "kind": "code-site",
-   "where": "EBOOT FUN_088cb164 0x088CB17C..0x088CB1E8 and FUN_088cb3b4 0x088CB3B4..0x088CB404 (owner 33 -> record slot 24), friend-card limit sites 0x088F523C / 0x088F52A0",
+   "where": "EBOOT FUN_088cb164 0x088CB17C..0x088CB1E8 and FUN_088cb3b4 0x088CB3B4..0x088CB404 (owner 33 -> record slot index 24 = 25th card), friend-card limit sites 0x088F523C / 0x088F52A0",
    "row_size": "words",
    "sora_today": {
     "scripts": [
      "spot33_save.py"
     ],
-    "what": "53 EBOOT words: owner 33 uses record 24 (friend card 24), friend-card limit 25 -> 24"
+    "what": "53 EBOOT words: owner 33 uses record slot index 24 (the 25th friend card), friend-card limit 25 -> 24"
    },
    "new_fighter": {
     "needs": "nothing in layout A (single-owner hook); Phase 2 = record-slot allocator",
@@ -281,7 +474,41 @@
     ]
    },
    "phase2_target": "module code",
-   "notes": "Added 2026-10-18 by P1.2 (extractor): the code part of save_record_slot (kind save) as its own code-site so patches/ can name it. Data side stays save_record_slot."
+   "notes": "Added 2026-10-18 by P1.2 (extractor): the code part of save_record_slot (kind save) as its own code-site so patches/ can name it. Data side stays save_record_slot.",
+   "rowgen": {
+    "step": "D14",
+    "kind": "imm",
+    "sites": [
+     {
+      "image": "EBOOT",
+      "va": "0x088F523C",
+      "clean": "0x2a440019",
+      "value": "card_cap"
+     },
+     {
+      "image": "EBOOT",
+      "va": "0x088F52A0",
+      "clean": "0x28860019",
+      "value": "card_cap"
+     }
+    ],
+    "params": {
+     "vanilla": 25,
+     "rule": "friend-card limit = lowest record_slot of the installed RECORD_SLOT packages (25 = vanilla); both words together. Only these 2 of the 53 words are generated"
+    },
+    "written": "2026-10-20 P2.3 rowgen helper (tools/pkg/rowgen.py; P2.3 Q10)"
+   },
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.5",
+    "note": "notes/phase2/P2.5-saves.md",
+    "detail": "GET_RECORD -> PKG_REC (installer-written SRC1 block); the transitional patch is retired."
+   },
+   "phase3": {
+    "state": "grow",
+    "task": "P3.3",
+    "detail": "SRC1 REC_MARK / REC_FLAGS for 64 owners"
+   }
   },
   {
    "id": "start_preset_table",
@@ -313,7 +540,38 @@
    },
    "phase2_target": "registry lookup",
    "notes": "",
-   "refs": []
+   "refs": [],
+   "rowgen": {
+    "step": "D2",
+    "parts": [
+     {
+      "part": "row",
+      "kind": "owner_row",
+      "image": "EBOOT",
+      "base_va": "0x089CB7E8",
+      "stride": 4,
+      "index_base": 0,
+      "fmt": "<i",
+      "fields": [
+       "install.start_preset"
+      ],
+      "max_owner": 34,
+      "empty": "ffffffff"
+     }
+    ],
+    "written": "2026-10-20 P2.3 rowgen helper (tools/pkg/rowgen.py; P2.3 Q10)"
+   },
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.3 step 1",
+    "note": "notes/phase2/P2.3-rowgen.md",
+    "detail": "rowgen D2 writes the row. The preset itself is open: see eqpm_presets."
+   },
+   "phase3": {
+    "state": "move",
+    "task": "P3.3",
+    "detail": "T8: pointer with a vanilla default (1 ref)"
+   }
   },
   {
    "id": "assist_drop_words",
@@ -343,7 +601,46 @@
    },
    "phase2_target": "none (already generic)",
    "notes": "Already generic after Sora.",
-   "refs": []
+   "refs": [],
+   "rowgen": {
+    "step": "D14",
+    "kind": "imm",
+    "sites": [
+     {
+      "image": "EBOOT",
+      "va": "0x088F6C04",
+      "clean": "0x34060021",
+      "value": "assist_drop"
+     },
+     {
+      "image": "EBOOT",
+      "va": "0x088F9CA4",
+      "clean": "0x34070021",
+      "value": "assist_drop"
+     },
+     {
+      "image": "EBOOT",
+      "va": "0x08929060",
+      "clean": "0x34050021",
+      "value": "assist_drop"
+     }
+    ],
+    "params": {
+     "rule": "0x7F when a package owns owner 33 (no owner dropped), else vanilla 0x21 (DLC Aerith). The assistdup words 0x088D5C70.. are a generic engine fix, not generated"
+    },
+    "written": "2026-10-20 P2.3 rowgen helper (tools/pkg/rowgen.py; P2.3 Q10)"
+   },
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.3 step 1",
+    "note": "notes/phase2/P2.3-rowgen.md",
+    "detail": "already generic; the drop words are installer immediates (rowgen D14)."
+   },
+   "phase3": {
+    "state": "fits-63",
+    "task": null,
+    "detail": "generic"
+   }
   },
   {
    "id": "ablt_rows",
@@ -378,14 +675,25 @@
    },
    "phase2_target": "append",
    "notes": "Owner 34 already has one placeholder row id 0x2200.",
-   "refs": []
+   "refs": [],
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.8 E2",
+    "note": "notes/phase2/P2.8-build.md",
+    "detail": "codec grid-id.v1 (rows by ability id)."
+   },
+   "phase3": {
+    "state": "fits-63",
+    "task": null,
+    "detail": "rows keyed by owner << 8"
+   }
   },
   {
    "id": "ablt_cap",
    "name": "Ability table runtime row cap",
    "category": "table",
    "kind": "code-site",
-   "where": "EBOOT 0x088B1CF0 'ori a1,zero,0x328' (FUN_088b1cc0)",
+   "where": "EBOOT 0x088B1CF0, the constant 0x328 loaded into a1 (FUN_088b1cc0)",
    "row_size": "one immediate",
    "index_base": "n/a",
    "capacity": {
@@ -410,7 +718,36 @@
    },
    "phase2_target": "module code",
    "notes": "Phase 2: module computes cap = row count (or set once to a large value).",
-   "refs": []
+   "refs": [],
+   "rowgen": {
+    "step": "D14",
+    "kind": "imm",
+    "sites": [
+     {
+      "image": "EBOOT",
+      "va": "0x088B1CF0",
+      "clean": "0x34050328",
+      "value": "ablt_cap"
+     }
+    ],
+    "params": {
+     "floor": 832,
+     "rows_ns": "pkg:general_archive/main/main.bin!system.bin!ablt",
+     "rule": "cap = max(floor, clean rows + sum(install.ablt_rows)); floor 832 = the 1.0 value (spot33_ablt_cap)"
+    },
+    "written": "2026-10-20 P2.3 rowgen helper (tools/pkg/rowgen.py; P2.3 Q10)"
+   },
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.7",
+    "note": "notes/phase2/P2.7-capacity.md",
+    "detail": "cap written by the installer (rowgen D14, floor 832 kept)."
+   },
+   "phase3": {
+    "state": "fits-63",
+    "task": null,
+    "detail": "installer value"
+   }
   },
   {
    "id": "chrp",
@@ -447,7 +784,20 @@
    },
    "phase2_target": "append",
    "notes": "Row 34 = org800 (Cosmos) can be overwritten. 35+ needs a bigger table (loader check).",
-   "refs": []
+   "refs": [],
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.8 E2",
+    "note": "notes/phase2/P2.8-build.md",
+    "detail": "row 34 overwritten in place (clean index). Owner 35+ needs a bigger table (Phase 3)."
+   },
+   "phase3": {
+    "state": "done",
+    "task": "P3.4",
+    "engine": "2.8.1",
+    "detail": "loader FUN_088B70EC rewritten: copies the system.bin chrp chunk to the address in pointer slot CHRP (OTP1 slot 20; default = static buffer 0x09B4D4A0, 4,904 B = 34 rows; helper CHRP_DST 0x089D2034 clamps count + size to 34 rows at the default); module buffer 36 x 256 B (OTB1 record of zeros); rows of owners >= 35 appended in owner order (containers GRID_TAIL_APPEND); runtime: loaded after module start, 36 rows",
+    "notes": "notes/phase3/P3.4-unlock-list.md"
+   }
   },
   {
    "id": "objentry",
@@ -464,7 +814,7 @@
    },
    "covers": "any owner",
    "owner_max_data_only": null,
-   "owner34": "COLLIDES with Cosmos id 1338 on owner 34 costume 1 -> ids < 1338",
+   "owner34": "ids < 1338 AND free (id_spaces.json; test fighter 1335-1337). Plus fix F6: Cosmos rows 1338/1339 costume byte (+7) 1 -> 15, because .cosx/.exex are re-resolved by (owner, costume) (P2.9 §3)",
    "sora_today": {
     "scripts": [
      "roster_patch.py copy-objentry/set-name/set-model (bootstrap)",
@@ -481,8 +831,19 @@
     ]
    },
    "phase2_target": "module code",
-   "notes": "Buffer fits about one more fighter; Phase 2 = bigger buffer (module) + append. DLC costume files can only overwrite existing ids (P0.6).",
-   "refs": []
+   "notes": "Buffer fits about one more fighter; Phase 2 = bigger buffer (module) + append. DLC costume files can only overwrite existing ids (P0.6). Cosmos companion-file risk confirmed statically 2026-10-20; check: tools/qa/objentry_resolve.py DISC --owner 34. [2026-10-20 start guide, from notes/phase2/P2.9-testfighter.md §3]",
+   "refs": [],
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.8 E2 + P2.9",
+    "note": "notes/phase2/P2.9-build.md",
+    "detail": "codec grid-id.v1; ids < 1338 from the allocator; fix F6 (Cosmos rows) in the test fighter recipe. Room: about one more fighter, heap move = Phase 3 P3.9."
+   },
+   "phase3": {
+    "state": "heap",
+    "task": "P3.9",
+    "detail": "heap loader (2 refs + size)"
+   }
   },
   {
    "id": "objentry_id_rule_owner34",
@@ -514,7 +875,18 @@
    "notes": "Installer must allocate ids below 1338 for owner 34, or Phase 2 changes the lookup to prefer registry rows.",
    "refs": [
     "notes/dlc-phase0.md P0.4"
-   ]
+   ],
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.6 + P2.9",
+    "note": "notes/phase2/P2.6-allocator.md",
+    "detail": "allocate.py: highest free run below 1338; registry.py refuses vanilla ids."
+   },
+   "phase3": {
+    "state": "fits-63",
+    "task": null,
+    "detail": "ids < 1338 for every owner >= 34 (registry + allocator)"
+   }
   },
   {
    "id": "dlc_placeholder_rows",
@@ -547,7 +919,18 @@
    },
    "phase2_target": "append",
    "notes": "Plain DLC costume files overwrite a row by id (P0.6), so the ISO must plant placeholders.",
-   "refs": []
+   "refs": [],
+   "phase2_status": {
+    "state": "pending",
+    "by": "Phase 4",
+    "note": "docs/ROADMAP.md",
+    "detail": "only needed for Memory Stick drop-in DLC (Phase 4)."
+   },
+   "phase3": {
+    "state": "fits-63",
+    "task": null,
+    "detail": "owner-keyed rows"
+   }
   },
   {
    "id": "eqpm_presets",
@@ -579,8 +962,21 @@
     ]
    },
    "phase2_target": "module code",
-   "notes": "Buffer full: move it (module) or reuse a preset.",
-   "refs": []
+   "notes": "Buffer full: move it (module) or reuse a preset. 2026-10-22 P2.8 build: rows are sorted by the u16 preset id at +0 (Sora preset 250 goes in at row 34): format 1.1 codec grid-id.v1 (tools/pkg/containers.py).",
+   "refs": [],
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.15/P2.18",
+    "note": "notes/phase2/P2.18-string-codecs.md",
+    "detail": "data only: grid-id.v1 replace of a Chaos preset 76-78 in place (testfighter-2 / -3: 78); heap loader for owner 37+ = Phase 3 P3.9"
+   },
+   "phase3": {
+    "state": "done",
+    "task": "P3.9",
+    "engine": "2.8.3",
+    "detail": "OTP1 slot 26 EQPM (loader FUN_088BCB2C rewritten, clamp 128 rows at the default; module 159 rows); presets 214 + owner for owners >= 37",
+    "notes": "notes/phase3/P3.9-capacity.md"
+   }
   },
   {
    "id": "chrl",
@@ -613,7 +1009,18 @@
    },
    "phase2_target": "append",
    "notes": "",
-   "refs": []
+   "refs": [],
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.8 E2",
+    "note": "notes/phase2/P2.8-build.md",
+    "detail": "codec odir.v1."
+   },
+   "phase3": {
+    "state": "fits-63",
+    "task": null,
+    "detail": "owner-keyed rows"
+   }
   },
   {
    "id": "amas",
@@ -645,7 +1052,18 @@
    },
    "phase2_target": "append",
    "notes": "",
-   "refs": []
+   "refs": [],
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.8 E2",
+    "note": "notes/phase2/P2.8-build.md",
+    "detail": "codec odir.v1."
+   },
+   "phase3": {
+    "state": "fits-63",
+    "task": null,
+    "detail": "owner-keyed rows"
+   }
   },
   {
    "id": "acab",
@@ -677,7 +1095,18 @@
    },
    "phase2_target": "append",
    "notes": "",
-   "refs": []
+   "refs": [],
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.8 E2",
+    "note": "notes/phase2/P2.8-build.md",
+    "detail": "codec acab.v1 (a fighter may share a vanilla list)."
+   },
+   "phase3": {
+    "state": "fits-63",
+    "task": null,
+    "detail": "owner-keyed rows"
+   }
   },
   {
    "id": "jobp_stance",
@@ -710,7 +1139,18 @@
    },
    "phase2_target": "append",
    "notes": "Then buffer move (module).",
-   "refs": []
+   "refs": [],
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.8 E2",
+    "note": "notes/phase2/P2.8-build.md",
+    "detail": "codec positional.v1. The 13-row RAM buffer is a later limit."
+   },
+   "phase3": {
+    "state": "limit",
+    "task": "P3.9",
+    "detail": "2 free rows in a 13-row buffer (F8 §7); only fighters that swap motions in EX"
+   }
   },
   {
    "id": "uicn",
@@ -744,7 +1184,79 @@
    },
    "phase2_target": "module code",
    "notes": "Only 3 rows left: buffer move (code) after that.",
-   "refs": []
+   "refs": [],
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.8 E2 + P2.7",
+    "note": "notes/phase2/P2.7-capacity.md",
+    "detail": "codec positional.v1; buffer size written by the installer (uicn_alloc)."
+   },
+   "phase3": {
+    "state": "fits-63",
+    "task": null,
+    "detail": "installer values"
+   }
+  },
+  {
+   "id": "uicn_alloc",
+   "name": "uicn icon chunk heap buffer size",
+   "category": "table",
+   "kind": "code-site",
+   "where": "EBOOT 0x088CC1F0, the size 0xD24 loaded into a0 (FUN_088cc1d0: heap alloc, then memcpy of the whole uicn chunk, no size check)",
+   "row_size": "one immediate",
+   "index_base": "n/a",
+   "capacity": {
+    "max_rows": 420,
+    "used_rows": 417,
+    "free_rows": 3
+   },
+   "covers": null,
+   "owner_max_data_only": null,
+   "owner34": "installer-computed",
+   "sora_today": {
+    "scripts": [],
+    "what": "vanilla 0xD24 (420 rows; Sora 417)"
+   },
+   "new_fighter": {
+    "needs": "nothing: computed from install.uicn",
+    "type": [
+     "code generalisation"
+    ]
+   },
+   "phase2_target": "installer-computed",
+   "notes": "P2.5-P2.7 B#4. [2026-10-22 P2.7 capacity helper (notes/phase2/P2.7-capacity.md)]",
+   "refs": [],
+   "rowgen": {
+    "step": "D14",
+    "kind": "imm",
+    "sites": [
+     {
+      "image": "EBOOT",
+      "va": "0x088CC1F0",
+      "clean": "0x34040d24",
+      "value": "uicn_alloc"
+     }
+    ],
+    "params": {
+     "floor": 3364,
+     "header": 4,
+     "row": 8,
+     "rows_ns": "pkg:general_archive/main/main.bin!system.bin!uicn",
+     "rule": "buffer = max(0xD24 = vanilla, 4 + 8 x (clean rows + sum(len(install.uicn))))"
+    },
+    "written": "2026-10-22 P2.7 capacity helper (notes/phase2/P2.7-capacity.md)"
+   },
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.7",
+    "note": "notes/phase2/P2.7-capacity.md",
+    "detail": "installer word 0x088CC1F0 from install.uicn."
+   },
+   "phase3": {
+    "state": "fits-63",
+    "task": null,
+    "detail": "installer"
+   }
   },
   {
    "id": "item_rows",
@@ -776,8 +1288,20 @@
     ]
    },
    "phase2_target": "module code",
-   "notes": "Ceiling is a loader + save layout limit.",
-   "refs": []
+   "notes": "Ceiling is a loader + save layout limit. ONE SOURCE since P2.7: this \"ceiling\" field; tools/dlc/registry.py ITEM_CEILING reads it and tools/pkg/engine/extra/engine_limits.h (ITEM_CEIL of the module, tools/pkg/engine/gen_limits.py) is generated from it. [2026-10-22 P2.7 capacity helper (notes/phase2/P2.7-capacity.md)]",
+   "refs": [],
+   "ceiling": 683,
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.4 step 4 + P2.7",
+    "note": "notes/phase2/P2.4-items.md",
+    "detail": "item ownership in the module; one ceiling source (683). Raising the ceiling = save inventory work (Phase 3, Mat M8: no own items for fighters #3+ for now)."
+   },
+   "phase3": {
+    "state": "save",
+    "task": "P3.8",
+    "detail": "ceiling 683 = the save inventory; Mat M8: no own items for #3+"
+   }
   },
   {
    "id": "item_code_hooks",
@@ -810,7 +1334,20 @@
    },
    "phase2_target": "module code",
    "notes": "Generic: item -> owner / start-owned flags table.",
-   "refs": []
+   "refs": [],
+   "p24_step3": "2026-10-21 (P2.4 step 3): the SHIELD hook 0x088079ac and its body 0x089a8d24-0x089a8d80 left this id (stub_hooks S20 / p24_freed, body = clean words). The rest of EXITEMS (ENSURE, NEWGAME, ELIG, ROWMASK, MENU_FIX, PICID, PANEL_LIT) + SCALE/STASH = P2.4 step 4.",
+   "p24_step4": "2026-10-21 (P2.4 step 4, notes/phase2/P2.4-items.md): every hook of this id goes to an XSTB stub now (S13 ENSURE, S14 NEWGAME, S15 ELIG, S16 ROWMASK x2, S17 MENU_FIX x2 (menu), S18 PICID3 x2, S19 PICID0, S21 STASH, S22 SCALE, S24 PANEL_LIT (menu)) and the behaviour is EXTRA.PRX C (engine 2.4.0) driven by EXTRA.REG: item_owner byte (bit 7 = start-owned), aux EXPAGE (EX-page face / name pictures), aux SCALE (level-scaled stats). EXITEMS 0x089a8b94-0x089a8de4 and the dead jump table 0x089d1fb4-0x089d2084 are back to the clean words (code_sites id p24_freed_items). No owner-33 test and no item-id constant is left in a code image for this id.",
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.4 step 4",
+    "note": "notes/phase2/P2.4-items.md",
+    "detail": "every hook goes to an XSTB stub."
+   },
+   "phase3": {
+    "state": "fits-63",
+    "task": null,
+    "detail": "module, registry rows 33..63"
+   }
   },
   {
    "id": "item_battle_effects",
@@ -843,7 +1380,19 @@
    },
    "phase2_target": "module code",
    "notes": "Behaviour module (\"item effects\"), parameterised.",
-   "refs": []
+   "refs": [],
+   "p24_step3": "2026-10-21 (P2.4 step 3, notes/phase2/P2.4-shield.md): every item battle effect is module C now (EE_HIT step 1, EE_GUARD/EE_PROJ + HELM step 2, SHIELD step 3 = stub 20 ITEM_SHIELD, EBOOT 0x088079ac jal STUB_20). Effects come from EXTRA.REG item_fx (EX_HIT_GAIN, EX_GUARD_GAIN, REFLECT_POWER, EX_DRAIN) of items the row's owner owns; params.shield_pct retired (item_fx REFLECT_POWER is the one source). EE_B + EE state EBOOT 0x089a8de4-0x089a8f0c back to the clean words (code_sites id p24_freed); no EBOOT/overlay code is left for this id on a v2s disc.",
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.4 steps 1-3",
+    "note": "notes/phase2/P2.4-shield.md",
+    "detail": "EE_HIT, EE_GUARD / EE_PROJ, HELM, SHIELD in module C."
+   },
+   "phase3": {
+    "state": "fits-63",
+    "task": null,
+    "detail": "module"
+   }
   },
   {
    "id": "exrun_hook",
@@ -874,8 +1423,118 @@
     ]
    },
    "phase2_target": "module code",
-   "notes": "Registry: per-owner float table.",
-   "refs": []
+   "notes": "Registry: per-owner float table. [2026-10-20 P2.4 step 0/1, notes/phase2/P2.4-exrun-pilot.md + P2.4-tri.md] Behaviour moved to EXTRA.PRX v2 (beh_exrun, registry ex_run_mult = f32 1.4 = built from both halves 0x3fb3 / 0x3333, NOT 1.3984375). The EBOOT range 0x089a8b24-0x089a8b94 now holds the XSTB stub-table header + REG block + REG_ROW (id stub_table); step 0 (pilot, XSTB v1) also held FN_PTR[0] + STUB_0 + FALLBACK_0 there; step 1 (XSTB v2) moved the arrays to the TRI range and the hook 0x08b2d380 calls STUB_7 (id stub_hooks).",
+   "refs": [],
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.4 step 0",
+    "note": "notes/phase2/P2.4-exrun-pilot.md",
+    "detail": "beh_exrun in EXTRA.PRX, registry ex_run_mult."
+   },
+   "phase3": {
+    "state": "fits-63",
+    "task": null,
+    "detail": "module"
+   }
+  },
+  {
+   "id": "stub_table",
+   "name": "XSTB behaviour stub table (engine base, P2.4)",
+   "category": "table",
+   "kind": "code-site",
+   "where": "EBOOT 0x089a8b24 header (6 words: XSTB, u16 version | u16 count, fnptr_base, stub_base, fallback_lo, fallback_hi) + REG block header+0x18 (8 words, 0 on disc) + REG_ROW 0x089a8b60; XSTB v2: table block in the freed TRI range 0x089c1c9c (abi_hash, FN_PTR[32] 0x089c1ca0, STUB[32] 0x089c1d20, fallbacks 0x089c1f20-0x089c1fa0)",
+   "row_size": "stub = 16 B; FN_PTR = 4 B",
+   "index_base": "stub number n (docs/ENGINE.md stub list; p24_stubs.py STUBS_V2)",
+   "capacity": {
+    "max_rows": 32,
+    "used_rows": 10,
+    "free_rows": 22
+   },
+   "covers": null,
+   "owner_max_data_only": null,
+   "owner34": null,
+   "sora_today": {
+    "scripts": [
+     "tools/pkg/engine/p24_stubs.py"
+    ],
+    "what": "no owner number: the module fills FN_PTR[n] for stubs a registry row needs"
+   },
+   "new_fighter": {
+    "needs": "nothing (registry row + aux records)",
+    "type": [
+     "engine base"
+    ]
+   },
+   "phase2_target": "engine base",
+   "notes": "Not owner-specific: one table for every package. abi_hash (FNV-1a of the stub list) must match the module (stub_state -5). FN_PTR[n] = 0 = stub not on this disc. Step 1 uses 0-5, 7 and the TEMPORARY 29-31 (cave C2/C7 -> EE_GUARD/EE_PROJ/TRI_HPROW until step 2). Generic owner bound in fallback 0: 'owner < 33' at 0x089c1f3c (owner >= 33 -> Cloud variant-0 controller when the module is missing; owner_scan ALLOW).",
+   "refs": [
+    "notes/phase2/P2.4-tri.md",
+    "notes/phase2/P2.4-exrun-pilot.md",
+    "docs/ENGINE.md"
+   ],
+   "p24_step3": "2026-10-21: layout v2s = STUBS_V2S (step 2's list + 20 ITEM_SHIELD), abi_hash 0x3BC585AE, fallbacks 0x089c1f20-0x089c1fc8 (F20 0x089c1fc0 = a jump to 0x089a3890), used 13 stubs (0-12, 20; 11 = fallback only).",
+   "p24_step4": "2026-10-21 (P2.4 step 4): layout v2i = STUBS_V2I (step 3's list + 13 ITEM_ENSURE, 14 ITEM_NEWGAME, 15 ITEM_ELIG, 16 ITEM_ROWMASK, 17 ITEM_MENU, 18 ITEM_PICID3, 19 ITEM_PICID0, 21 ITEM_STASH, 22 ITEM_SCALE, 24 PANEL_LIT), abi_hash 0x2F2EAE84, fallbacks 0x089c1f20-0x089c2028 (F0-F12 + F20 at their v2s addresses, F13..F24 from 0x089c1fc8), used 23 stubs (11 = fallback only).",
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.4",
+    "note": "notes/phase2/P2.4-items.md",
+    "detail": "XSTB v2 (STUBS_V2I, abi 0x2F2EAE84); unchanged by engines 2.5.x-2.7.0."
+   },
+   "phase3": {
+    "state": "engine",
+    "task": "P3.3",
+    "detail": "7 spare stubs; stub table v3 only if needed"
+   }
+  },
+  {
+   "id": "stub_hooks",
+   "p24_step2": "2026-10-21: + EBOOT 0x0880a384 (j STUB_8 C1), 0x0880a408 (jal STUB_9 C2), 0x08808b74 (jal STUB_11 C4, fallback only), battle 0x08ada22c (jal STUB_10 C3), 0x08adb32c (= &STUB_12 C7), 0x08aec160 (jal STUB_6 HELM); the 3 cave words are gone with the cave (code_sites.json ranges appended).",
+   "name": "Battle-overlay words that call XSTB stubs (P2.4)",
+   "category": "table",
+   "kind": "code-site",
+   "where": "battle overlay 0x08a39e04 / 0x08a39ecc / 0x08a3a048 / 0x08a3b1bc (data) / 0x08a3fca4 / 0x08ae6ed4 / 0x08b2d380 + cave words 0x08b6301c / 0x08b63044 / 0x08b630e8 (temporary, step 2 removes the cave)",
+   "row_size": "1 word per site",
+   "index_base": "site",
+   "capacity": {
+    "max_rows": null,
+    "used_rows": 10,
+    "free_rows": "n/a"
+   },
+   "covers": null,
+   "owner_max_data_only": null,
+   "owner34": null,
+   "sora_today": {
+    "scripts": [
+     "tools/pkg/engine/p24_stubs.py"
+    ],
+    "what": "no owner number: the module fills FN_PTR[n] for stubs a registry row needs"
+   },
+   "new_fighter": {
+    "needs": "nothing (registry row + aux records)",
+    "type": [
+     "engine base"
+    ]
+   },
+   "phase2_target": "engine base",
+   "notes": "Overlay words hold only fixed EBOOT stub addresses (never module addresses: overlays are re-read from disc). Same words for every roster.",
+   "refs": [
+    "notes/phase2/P2.4-tri.md",
+    "notes/phase2/P2.4-exrun-pilot.md",
+    "docs/ENGINE.md"
+   ],
+   "p24_step3": "2026-10-21: + EBOOT 0x088079ac (jal STUB_20 SHIELD; R4: jal EXITEMS SHIELD 0x089a8d24).",
+   "p24_step4": "2026-10-21 (P2.4 step 4): + EBOOT 0x088b8fd0 (j STUB_13), 0x088b8778, 0x088c1afc, 0x088c132c, 0x088c1364, 0x088d56a4, 0x088d56d8, 0x088d5714, 0x088be63c (j STUB_21), 0x088be96c and OVL_MENU_APP 0x08af8ed8, 0x08af9004, 0x08aff32c (13 hook words; R4: j / jal into EXITEMS or the dead jump table).",
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.4",
+    "note": "notes/phase2/P2.4-items.md",
+    "detail": "overlay words hold fixed EBOOT stub addresses only."
+   },
+   "phase3": {
+    "state": "engine",
+    "task": null,
+    "detail": "module"
+   }
   },
   {
    "id": "reflect_guard",
@@ -883,12 +1542,12 @@
    "category": "table",
    "kind": "code-site",
    "where": "EBOOT 0x0880a384 (hook 1), 0x0880a408 (C2), 0x08808b74 (C4); battle 0x08ada22c (hook 3), 0x08adaaac (+0x08adb32c C7); cave OVL_BATTLE 0x08B62F70",
-   "row_size": "hooks + 496 B cave",
-   "index_base": "owner == 33 && EX (IS_SORA_EX)",
+   "row_size": "hooks + 512 B cave (128 code words)",
+   "index_base": "R4: owner == 33 && EX (IS_SORA_EX); engine >= 2.2.0: any owner whose EXTRA.REG row has feature REFLECT_GUARD && EX (module is_reflect_ex)",
    "capacity": {
     "max_rows": "512 B cave",
-    "used_rows": "496 B",
-    "free_rows": "16 B"
+    "used_rows": "512 B (128 code words)",
+    "free_rows": "0 B"
    },
    "covers": null,
    "owner_max_data_only": null,
@@ -907,10 +1566,21 @@
     ]
    },
    "phase2_target": "module code",
-   "notes": "Only if the fighter has this feature. Behaviour module; guard scripts (op 0x46, voice, barrier) stay package data.",
+   "notes": "Only if the fighter has this feature. Behaviour module; guard scripts (op 0x46, voice, barrier) stay package data. Correction: cave is FULL in R3/R4 (512/512 B, 128 code words; HELM took the last 12 words in test324). The \"165 words\" in older notes = appended bytes incl. moved shstrtab + section headers. P2.4 moves it all to EXTRA.PRX -> OVL_BATTLE_APP.ELF back to its clean size (1,596,312 B). [2026-10-20 start guide, from notes/phase2/P2.4-behaviour.md §2] 2026-10-25 (Riku, owner 34): no engine change needed - a package turns the melee/HP reflect on with row feature REFLECT_GUARD + params layout behaviours-v1 + behaviours.ee (registry rule); checked on a test disc with a second fighter.",
    "refs": [
     "notes/reflect.md"
-   ]
+   ],
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.4 step 2",
+    "note": "notes/phase2/P2.4-reflect.md",
+    "detail": "Reflect cave in module C; battle overlay back to its clean size."
+   },
+   "phase3": {
+    "state": "fits-63",
+    "task": null,
+    "detail": "module"
+   }
   },
   {
    "id": "burst_controller",
@@ -946,7 +1616,18 @@
    "notes": "A fighter on one of the 20 vanilla controllers needs no code. Dispatcher owner -> controller code in the module.",
    "refs": [
     "notes/ex-burst-controller.md"
-   ]
+   ],
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.4 step 1",
+    "note": "notes/phase2/P2.4-tri.md",
+    "detail": "TRI controller in module C (engine 2.1.1 aligned-stack rule)."
+   },
+   "phase3": {
+    "state": "fits-63",
+    "task": null,
+    "detail": "module"
+   }
   },
   {
    "id": "ex_burst_sound_skip",
@@ -968,7 +1649,7 @@
     "scripts": [
      "spot33_reflect.py (EX_SND)"
     ],
-    "what": "skips 2200053/2200054 for Sora"
+    "what": "NOT BUILT: spot33_reflect adds EX_SND only with TRINITY_CTL=0; builds use TRINITY_CTL=1 (own controller TRI), so 0x08a3a15c/74 keep their clean words (P2.0 2026-10-20)"
    },
    "new_fighter": {
     "needs": "feature flag",
@@ -976,9 +1657,20 @@
      "registry field"
     ]
    },
-   "phase2_target": "module code",
-   "notes": "",
-   "refs": []
+   "phase2_target": "none (already generic)",
+   "notes": "Nothing to port (P2.1 stub S23 not needed).",
+   "refs": [],
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.4 (research)",
+    "note": "notes/phase2/P2.4-behaviour.md",
+    "detail": "nothing to port (EX_SND was never built)."
+   },
+   "phase3": {
+    "state": "fits-63",
+    "task": null,
+    "detail": "generic"
+   }
   },
   {
    "id": "eboot_dead_code",
@@ -1010,7 +1702,18 @@
    },
    "phase2_target": "module code",
    "notes": "Phase 2 moves owner-33 routines into the module.",
-   "refs": []
+   "refs": [],
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.4 step 4",
+    "note": "notes/phase2/P2.4-items.md",
+    "detail": "owner-33 routines moved into the module; the freed block now holds OXT / SRC1 / GRD1 data."
+   },
+   "phase3": {
+    "state": "engine",
+    "task": null,
+    "detail": "room for engine code"
+   }
   },
   {
    "id": "ex_mode_page",
@@ -1042,7 +1745,42 @@
    },
    "phase2_target": "registry lookup",
    "notes": "No free row: relocate into the registry.",
-   "refs": []
+   "refs": [],
+   "rowgen": {
+    "step": "D11",
+    "parts": [
+     {
+      "part": "row",
+      "kind": "list_row",
+      "image": "OVL_MENU_APP",
+      "base_va": "0x08B23F28",
+      "stride": 32,
+      "fmt": "<i14h",
+      "fields": [
+       "row.owner",
+       "install.ex_page_texts.*"
+      ],
+      "slot": "install.ex_page_row",
+      "terminator": "ffffffff",
+      "end_va": "0x08B24348",
+      "full": "row 33 (0x08B24348) is other data: relocate (P2.7)"
+     }
+    ],
+    "written": "2026-10-20 P2.3 rowgen helper (tools/pkg/rowgen.py; P2.3 Q10)"
+   },
+   "phase2_status": {
+    "state": "pending",
+    "by": "P2.7 (decision)",
+    "note": "notes/phase2/P2.7-capacity.md",
+    "detail": "no row for owner 34 (accepted limit for the test fighter). A real fighter needs a new home for the 1.1 KB list (P2.7 section 3 #21); Phase 3 P3.7."
+   },
+   "phase3": {
+    "state": "done",
+    "task": "P3.7",
+    "engine": "2.8.3",
+    "detail": "OTP1 slot 24 EXPAGE (2 refs -> lui/lw); record = installed rows + append rows + -1",
+    "notes": "notes/phase3/P3.7-menu-lists.md"
+   }
   },
   {
    "id": "select_panel_list",
@@ -1075,7 +1813,41 @@
    },
    "phase2_target": "registry lookup",
    "notes": "Cell table follows: relocation needed.",
-   "refs": []
+   "refs": [],
+   "rowgen": {
+    "step": "D10",
+    "parts": [
+     {
+      "part": "row",
+      "kind": "list_row",
+      "image": "OVL_MENU_APP",
+      "base_va": "0x08B0119C",
+      "stride": 4,
+      "fmt": "<i",
+      "fields": [
+       "row.owner"
+      ],
+      "slot": "install.select_panel_pos",
+      "terminator": "ffffffff",
+      "end_va": "0x08B0121C",
+      "full": "cell table 0x08B0121C follows the -1: list move + layout cell (P2.7 / Phase 3)"
+     }
+    ],
+    "written": "2026-10-20 P2.3 rowgen helper (tools/pkg/rowgen.py; P2.3 Q10)"
+   },
+   "phase2_status": {
+    "state": "pending",
+    "by": "P2.7 (decision)",
+    "note": "notes/phase2/P2.7-capacity.md",
+    "detail": "Characters panel: 31 layout cells, accepted limit for owner 34 (rowgen D10 refuses it). Phase 3 P3.6 (panel page)."
+   },
+   "phase3": {
+    "state": "done",
+    "task": "P3.6",
+    "engine": "2.8.3",
+    "detail": "panel page 2 (module p36_panel_*; PANELTEX slot 23; Feral Chaos back)",
+    "notes": "notes/phase3/P3.6-panel-page.md"
+   }
   },
   {
    "id": "char_panel_sprites",
@@ -1106,25 +1878,36 @@
     ]
    },
    "phase2_target": "module code",
-   "notes": "Scenes create sprites for owners 1..32 only: no sprite left for a 2nd extra fighter.",
-   "refs": []
+   "notes": "Scenes create sprites for owners 1..32 only: no sprite left for a 2nd extra fighter. p23 (2026-10-21): owner -> sprite cell = PANEL_SPRITE u8[36] at EBOOT 0x089A8D4C (vanilla o, package panel_sprite); the 'owner < 0x21' compare at 0x08AFF2EC is gone. New sprite cells for owner 34 = P2.7. P2.3-pictures.md",
+   "refs": [],
+   "phase2_status": {
+    "state": "pending",
+    "by": "P2.3 (map) / Phase 3",
+    "note": "notes/phase2/P2.3-pictures.md",
+    "detail": "owner -> sprite cell map PANEL_SPRITE built in P2.3; a sprite cell for owner 34 comes with the panel work (Phase 3 P3.6)."
+   },
+   "phase3": {
+    "state": "page",
+    "task": "P3.6",
+    "detail": "sprites re-bound per panel page"
+   }
   },
   {
    "id": "qb_grid_rows",
    "name": "Character-select grid row table (5 screens)",
    "category": "table",
    "kind": "data",
-   "where": "menu 0x08A864D0 (getter FUN_08a85ecc; mode table 0x08A8665C follows)",
+   "where": "since P2.7: EBOOT \"GRD1\" block 0x089C2140 (header 8 B + 34 rows, written by tools/pkg/engine/patches/p27_words.py from the registry; getter FUN_08a85ecc -> 0x089C2148, tools/pkg/engine/patches/p27_grid.py); before P2.7: menu 0x08A864D0 (33 rows; mode table 0x08A8665C follows), kept as a mirror of the reused rows",
    "row_size": "12 B (u16 pic, u16 name pic, u16 logo, u16 character number = blurb text id (char_blurbs), i32 owner)",
    "index_base": "row index (32 = random/free, magic)",
    "capacity": {
-    "max_rows": 33,
+    "max_rows": 34,
     "used_rows": 33,
-    "free_rows": 0
+    "free_rows": "1 (row 33; 34 = cells per page)"
    },
    "covers": "32 + random",
    "owner_max_data_only": 34,
-   "owner34": "needs relocated table + 3 bounds + cap",
+   "owner34": "fits since P2.7 (row 33 at the new home, install.qb_row \"append\")",
    "sora_today": {
     "scripts": [
      "roster_patch.py qb-row (bootstrap)",
@@ -1140,14 +1923,134 @@
     ]
    },
    "phase2_target": "registry lookup",
-   "notes": "P0.5: + builder bound 0x08A85100, row bounds 0x08A7F30C / 0x08A8019C, 34-entry cap; 3rd+ fighter = L/R page (module).",
+   "notes": "P0.5: builder bound 0x08A85100, row bounds 0x08A7F30C / 0x08A8019C (installer-written, owner_tables qb_grid_bounds), 34-entry cap (GRID_CAP, p27_grid.py); 2nd extra fighter after owner 34 = L/R page (Phase 3). [P2.7 2026-10-22]",
    "refs": [
     "notes/dlc-phase0.md P0.5"
-   ]
+   ],
+   "rowgen": {
+    "step": "D9",
+    "parts": [
+     {
+      "part": "row",
+      "kind": "moved_rows",
+      "image": "EBOOT",
+      "header_va": "0x089C2140",
+      "magic": "GRD1",
+      "cap_rows": 34,
+      "src_image": "OVL_MENU_APP",
+      "src_va": "0x08A864D0",
+      "src_rows": 33,
+      "stride": 12,
+      "fmt": "<HHHHi",
+      "fields": [
+       "row.pic_slot",
+       "row.pic_slot",
+       "install.qb_logo",
+       "install.char_number",
+       "row.owner"
+      ],
+      "slot": "install.qb_row",
+      "reserved_rows": [
+       32
+      ],
+      "mirror": true,
+      "full": "34 entries = 34 cells per grid page (6/10/10/8, P0.5): a 35th needs a 2nd page (L/R, Phase 3)"
+     }
+    ],
+    "written": "2026-10-20 P2.3 rowgen helper; 2026-10-22 P2.7: moved to the EBOOT GRD1 block (kind moved_rows; the menu getter FUN_08a85ecc points there, tools/pkg/engine/patches/p27_grid.py)"
+   },
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.7",
+    "note": "notes/phase2/P2.7-capacity.md",
+    "detail": "rows moved to the EBOOT GRD1 block; owner 34 = the 34th cell. More = grid page 2 (Phase 3 P3.5)."
+   },
+   "phase3": {
+    "state": "done",
+    "task": "P3.5",
+    "engine": "2.8.2",
+    "detail": "page 2 = OTP1 slot GRID (the getter FUN_08A85ECC reads it; default the GRD1 rows); module copy = 34 page-1 rows + page-2 rows (owners >= 35 with qb_row append + vanilla rows a package took: Chaos row 31) in owner order; row indexes global (page 2 = 34..); builder loop range from the hook table (PG_START / PG_END)",
+    "notes": "notes/phase3/P3.5-grid-page2.md"
+   }
+  },
+  {
+   "id": "qb_grid_bounds",
+   "name": "QB / select-grid row bounds (P0.5)",
+   "category": "table",
+   "kind": "code-site",
+   "where": "menu 0x08A85100 bound < 0x20 (builder FUN_08a84fd4 row loop), 0x08A7F30C bound < 0x21 (FUN_08a7f2b4 row < rows), 0x08A8019C bound < 0x21 (FUN_08a80130 row < rows)",
+   "row_size": "immediates",
+   "index_base": "row index",
+   "capacity": {
+    "max_rows": 34,
+    "used_rows": 33,
+    "free_rows": 1
+   },
+   "covers": "rows of the grid table",
+   "owner_max_data_only": null,
+   "owner34": "installer value 0x22 when a package appends row 33",
+   "sora_today": {
+    "scripts": [],
+    "what": "vanilla words (Sora reuses row 31)"
+   },
+   "new_fighter": {
+    "needs": "nothing: computed from the roster",
+    "type": [
+     "code generalisation"
+    ]
+   },
+   "phase2_target": "installer-computed",
+   "notes": "P2.7: values from the number of grid rows (rowgen grid_rows_count = moved qb_grid_rows table). [2026-10-22 P2.7 capacity helper (notes/phase2/P2.7-capacity.md)]",
+   "refs": [
+    "notes/dlc-phase0.md P0.5"
+   ],
+   "rowgen": {
+    "step": "D9b",
+    "kind": "imm",
+    "sites": [
+     {
+      "image": "OVL_MENU_APP",
+      "va": "0x08A85100",
+      "clean": "0x2a840020",
+      "value": "grid_build"
+     },
+     {
+      "image": "OVL_MENU_APP",
+      "va": "0x08A7F30C",
+      "clean": "0x29630021",
+      "value": "grid_nrows"
+     },
+     {
+      "image": "OVL_MENU_APP",
+      "va": "0x08A8019C",
+      "clean": "0x2a040021",
+      "value": "grid_nrows"
+     }
+    ],
+    "params": {
+     "src_rows": 33,
+     "cap_rows": 34,
+     "rule": "rows = 33 + packages with install.qb_row \"append\" (max 34); row bounds = rows; builder bound = 32 (vanilla) with no appended row, else rows (row 32 = the random cell has owner 0 and is never in the available list)"
+    },
+    "written": "2026-10-22 P2.7 capacity helper (notes/phase2/P2.7-capacity.md)"
+   },
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.7",
+    "note": "notes/phase2/P2.7-capacity.md",
+    "detail": "installer immediates from the row count."
+   },
+   "phase3": {
+    "state": "done",
+    "task": "P3.5",
+    "engine": "2.8.2",
+    "detail": "0x08A85100 is an engine word (j H_END: s4 < HOOKS[PG_END]; the page-1 bound = installer value in the hook table); 0x08A7F30C / 0x08A8019C = all rows (34 + page 2) when page 2 has rows",
+    "notes": "notes/phase3/P3.5-grid-page2.md"
+   }
   },
   {
    "id": "grid_owner_bounds",
-   "name": "Grid owner bounds (slti 0x23)",
+   "name": "Grid owner bounds (< 0x23)",
    "category": "table",
    "kind": "code-site",
    "where": "menu 0x08A8032C, 0x08A80438, 0x08A804C8, 0x08A816F0, 0x08A81760",
@@ -1173,7 +2076,20 @@
    },
    "phase2_target": "module code",
    "notes": "",
-   "refs": []
+   "refs": [],
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.7",
+    "note": "notes/phase2/P2.7-capacity.md",
+    "detail": "fits for owner 34 (P2.7 section 3 #19)."
+   },
+   "phase3": {
+    "state": "done",
+    "task": "P3.5",
+    "engine": "2.8.2",
+    "detail": "slti ..,35 -> 64 (engine words; the five sites only guard the save-record calls FUN_088CB164, which map any owner, and a link-play byte array that never sees owners >= 35)",
+    "notes": "notes/phase3/P3.5-grid-page2.md"
+   }
   },
   {
    "id": "grid_cells",
@@ -1203,7 +2119,18 @@
    },
    "phase2_target": "module code",
    "notes": "No layout-file change ever needed; page logic in the module (Phase 3).",
-   "refs": []
+   "refs": [],
+   "phase2_status": {
+    "state": "pending",
+    "by": "Phase 3 P3.5",
+    "note": "docs/PHASE3-PLAN.md",
+    "detail": "page logic for more than 34 cells (L / R page flip, Mat M2)."
+   },
+   "phase3": {
+    "state": "page",
+    "task": "P3.5",
+    "detail": "34 cells per page"
+   }
   },
   {
    "id": "qb_pictures",
@@ -1237,7 +2164,18 @@
    },
    "phase2_target": "append",
    "notes": "Installer allocates picture numbers; size-0 filler entries keep indexes.",
-   "refs": []
+   "refs": [],
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.8 E2 + P2.14",
+    "note": "notes/phase2/P2.14-picture-pool.md",
+    "detail": "codec pak-fill.v1; picture objects 270 -> 526 with engine 2.7.0 (packages/engine-2.7.0, not yet the default engine package). Picture-file buffers = Phase 3 P3.9."
+   },
+   "phase3": {
+    "state": "installer",
+    "task": "P3.9",
+    "detail": "pack placement + buffer size value"
+   }
   },
   {
    "id": "setup_banner_remap",
@@ -1269,8 +2207,19 @@
     ]
    },
    "phase2_target": "registry lookup",
-   "notes": "",
-   "refs": []
+   "notes": "p23 (2026-10-21): SETUP_OFF s16[36] at EBOOT 0x089A8C2C (frame-row byte offset 10*row; vanilla 10*(o-1), package 10*setup_frame) + PIC_IDX for the banner picture, player FUN_08AA44AC and CPU FUN_08AA6148, in place. P2.3-pictures.md",
+   "refs": [],
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.3 step 4",
+    "note": "notes/phase2/P2.3-pictures.md",
+    "detail": "SETUP_OFF + PIC_IDX tables written by the installer."
+   },
+   "phase3": {
+    "state": "grow",
+    "task": "P3.3",
+    "detail": "reads OXT SETUP_OFF / PIC_IDX"
+   }
   },
   {
    "id": "menu_picture_remaps",
@@ -1302,8 +2251,19 @@
     ]
    },
    "phase2_target": "registry lookup",
-   "notes": "Generic owner -> picture index table.",
-   "refs": []
+   "notes": "Generic owner -> picture index table. p23 (2026-10-21, P2.3 step 4): the 12 remaps + party list read PIC_IDX (EBOOT OXT 0x089A8B9C, s16 per owner, vanilla o-1, pic_slot for packages); party slots FUN_08B2C330 = clean code + PIC_IDX in s6 + PARTY_FRAME. No 245/246 constant left. notes/phase2/P2.3-pictures.md",
+   "refs": [],
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.3 step 4",
+    "note": "notes/phase2/P2.3-pictures.md",
+    "detail": "PIC_IDX per owner; no picture constant left."
+   },
+   "phase3": {
+    "state": "grow",
+    "task": "P3.3",
+    "detail": "reads OXT PIC_IDX"
+   }
   },
   {
    "id": "menu_scene_packs",
@@ -1337,7 +2297,18 @@
    },
    "phase2_target": "append",
    "notes": "",
-   "refs": []
+   "refs": [],
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.8 E2 + P2.14",
+    "note": "notes/phase2/P2.14-picture-pool.md",
+    "detail": "codec pak-fill.v1; bigger picture pool in engine 2.7.0."
+   },
+   "phase3": {
+    "state": "installer",
+    "task": "P3.9",
+    "detail": "pack buffers per scene"
+   }
   },
   {
    "id": "party_frame",
@@ -1369,8 +2340,19 @@
     ]
    },
    "phase2_target": "registry lookup",
-   "notes": "",
-   "refs": []
+   "notes": "p23 (2026-10-21): PARTY_FRAME u16[36] at EBOOT 0x089A8BE4 (vanilla 0x08B2D168[o-1] copied, package party_frame). P2.3-pictures.md",
+   "refs": [],
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.3 step 4",
+    "note": "notes/phase2/P2.3-pictures.md",
+    "detail": "PARTY_FRAME table written by the installer."
+   },
+   "phase3": {
+    "state": "grow",
+    "task": "P3.3",
+    "detail": "reads OXT PARTY_FRAME"
+   }
   },
   {
    "id": "labyrinth_face",
@@ -1403,14 +2385,47 @@
    },
    "phase2_target": "registry lookup",
    "notes": "",
-   "refs": []
+   "refs": [],
+   "rowgen": {
+    "step": "D3",
+    "parts": [
+     {
+      "part": "row",
+      "kind": "owner_row",
+      "image": "OVL_MENU_APP",
+      "base_va": "0x08B4173C",
+      "stride": 6,
+      "index_base": 0,
+      "fmt": "<HHh",
+      "fields": [
+       "install.labyrinth_icon",
+       0,
+       -1
+      ],
+      "max_owner": 34,
+      "empty": "00000000ffff"
+     }
+    ],
+    "written": "2026-10-20 P2.3 rowgen helper (tools/pkg/rowgen.py; P2.3 Q10)"
+   },
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.3 step 1",
+    "note": "notes/phase2/P2.3-rowgen.md",
+    "detail": "rowgen D3."
+   },
+   "phase3": {
+    "state": "move",
+    "task": "P3.3",
+    "detail": "T13: move (3 refs) + bound"
+   }
   },
   {
    "id": "records_list",
    "name": "Records list (wins/losses/time)",
    "category": "table",
    "kind": "code-site",
-   "where": "menu: owner table 0x08A40880 (26 u8) + six jal 0x08a3d790 appends; array obj+0x4B8 (32 x 0x10C, sort list at +0x2638)",
+   "where": "menu: owner table 0x08A40880 (26 u8) + six calls of 0x08a3d790 (appends); array obj+0x4B8 (32 x 0x10C, sort list at +0x2638)",
    "row_size": "0x10C",
    "index_base": "list order",
    "capacity": {
@@ -1435,7 +2450,21 @@
    },
    "phase2_target": "module code",
    "notes": "Hard limit for a 2nd extra fighter until the array grows.",
-   "refs": []
+   "refs": [],
+   "phase2_status": {
+    "state": "pending",
+    "by": "P2.7 (decision)",
+    "note": "notes/phase2/P2.7-capacity.md",
+    "detail": "accepted limit for owner 34; a real fighter needs the list grown (about 40-60 code words + data, P2.7 section 3 #7); Phase 3 P3.7."
+   },
+   "phase3": {
+    "state": "built (runtime pending)",
+    "task": "P3.7",
+    "engine": "2.8.6",
+    "detail": "64 entries at W+0x2A14 in a 0x6D18-B scene; sort / reverse / available lists in the old entry region; builder appends = loop over REC_LIST 0x08A40764 (installer data: vanilla appends, Chaos, package owners with a record); rank badges 33..64 at 0x08A40724 (anim 0x3F until the runtime check)",
+    "notes": "notes/phase3/P3.7-menu-lists.md",
+    "census": "notes/phase3/census-records-list.md"
+   }
   },
   {
    "id": "records_icons",
@@ -1446,13 +2475,13 @@
    "row_size": "u32",
    "index_base": "owner",
    "capacity": {
-    "max_rows": 33,
-    "used_rows": 33,
+    "max_rows": 34,
+    "used_rows": 34,
     "free_rows": 0
    },
-   "covers": "0..32 (+33 in padding)",
+   "covers": "0..33 (33 = the padding word Sora uses)",
    "owner_max_data_only": 33,
-   "owner34": "needs code (next data)",
+   "owner34": "NO room: 0x08A407A8 = 0x00010000 (next data) -> relocate together with the Records array growth (records_list, P2.7)",
    "sora_today": {
     "scripts": [
      "spot33_museum.py"
@@ -1467,8 +2496,40 @@
     ]
    },
    "phase2_target": "registry lookup",
-   "notes": "",
-   "refs": []
+   "notes": "1 ref (FUN_08a3f518, 0x08A3F578). [2026-10-20 start guide, from P2.3-lookups.md D4, P2.5-P2.7 B#7] p23 (2026-10-21, step 5): the reader FUN_08A3F518 reads REC_ICON u32[36] at EBOOT 0x089A8CBC (vanilla column + install.records_icon), so owner 34 has an entry; the menu slot 0x08A407A4 keeps rowgen's row (unread, dropped in P2.8). The Records 6th append reads REC_APPEND (EBOOT 0x089A8D78, install.records_append) via REC_HELP. P2.3-museum.md",
+   "refs": [],
+   "rowgen": {
+    "step": "D4",
+    "parts": [
+     {
+      "part": "row",
+      "kind": "owner_row",
+      "image": "OVL_MENU_APP",
+      "base_va": "0x08A40720",
+      "stride": 4,
+      "index_base": 0,
+      "fmt": "<I",
+      "fields": [
+       "install.records_icon"
+      ],
+      "max_owner": 33,
+      "empty": "00000000",
+      "full": "owner 34: 0x08A407A8 = 0x00010000 is the next data; relocate with the Records array growth (P2.7, records_list)"
+     }
+    ],
+    "written": "2026-10-20 P2.3 rowgen helper (tools/pkg/rowgen.py; P2.3 Q10)"
+   },
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.3 step 5",
+    "note": "notes/phase2/P2.3-museum.md",
+    "detail": "REC_ICON per owner; the list itself is records_list."
+   },
+   "phase3": {
+    "state": "grow",
+    "task": "P3.3",
+    "detail": "REC_ICON in the 64-owner OXT (RECI slot); the dead menu table 0x08A40724..0x08A40787 holds the Records rank badges + REC_LIST since 2.8.6"
+   }
   },
   {
    "id": "network_names",
@@ -1501,7 +2562,18 @@
    },
    "phase2_target": "registry lookup",
    "notes": "",
-   "refs": []
+   "refs": [],
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.3 step 2",
+    "note": "notes/phase2/P2.3-names.md",
+    "detail": "C2 calls C1 (name index)."
+   },
+   "phase3": {
+    "state": "bound",
+    "task": "P3.3",
+    "detail": "owner bound 0x08A1BE74 (network / friend card): check when P3.3 touches it"
+   }
   },
   {
    "category": "table",
@@ -1536,19 +2608,30 @@
     ]
    },
    "phase2_target": "registry lookup",
-   "notes": "Added 2026-10-18 by P1.2 (extractor): code part of network_names (kind data) as its own code-site."
+   "notes": "Added 2026-10-18 by P1.2 (extractor): code part of network_names (kind data) as its own code-site.",
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.3 step 2",
+    "note": "notes/phase2/P2.3-names.md",
+    "detail": "C2 FUN_08A1D7F8, generic."
+   },
+   "phase3": {
+    "state": "fits-63",
+    "task": null,
+    "detail": "reads the generic name function"
+   }
   },
   {
    "id": "museum_viewer_owners",
    "name": "Museum 3D viewer owner table (DLC costumes)",
    "category": "table",
    "kind": "data",
-   "where": "menu 0x08A358FC",
+   "where": "menu 0x08A358FC (s16[34], records 0..33; live u32 at 0x08A35940 right after; 1 ref: FUN_08a3200c, high half 0x08a3 + half-word load at low half 0x58fc)",
    "row_size": "s16",
-   "index_base": "list (0-terminated)",
+   "index_base": "record index 0..33 (s16 per record; NOT 0-terminated: entry 30 is a 0 inside the table)",
    "capacity": {
-    "max_rows": 30,
-    "used_rows": 30,
+    "max_rows": 34,
+    "used_rows": 34,
     "free_rows": 0
    },
    "covers": null,
@@ -1568,8 +2651,19 @@
     ]
    },
    "phase2_target": "registry lookup",
-   "notes": "Data follows: relocate.",
-   "refs": []
+   "notes": "Data follows: relocate. Correction: 34 entries (records 0..33), not \"30 rows, 0-terminated\"; record 34 (Sora) is handled by code (museum_viewer_code). Owner 34 = record 35 -> relocate to a per-owner table written by the installer (P2.3 C6). [2026-10-20 start guide, from notes/phase2/P2.5-P2.7-saves-capacity.md B#10, P2.3-lookups.md C6]",
+   "refs": [],
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.3 step 5",
+    "note": "notes/phase2/P2.3-museum.md",
+    "detail": "VIEWER_OWNER table for owners up to 35; a fighter needs only its collection record (package data; the test fighter has none = accepted limit)."
+   },
+   "phase3": {
+    "state": "grow",
+    "task": "P3.3",
+    "detail": "T17: VIEWER_OWNER 64 records"
+   }
   },
   {
    "id": "museum_viewer_code",
@@ -1600,8 +2694,19 @@
     ]
    },
    "phase2_target": "registry lookup",
-   "notes": "RR-09 (notes/release-rr-static-b.md). Code half of museum_viewer_owners.",
-   "refs": []
+   "notes": "RR-09 (notes/release-rr-static-b.md). Code half of museum_viewer_owners. p23 (2026-10-21, step 5): FUN_08A3200C reads VIEWER_OWNER s16[36] at EBOOT 0x089A8C74 (record -> owner; [34] = 33 from museum_record), FUN_08A32284 back to clean words. P2.3-museum.md",
+   "refs": [],
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.3 step 5",
+    "note": "notes/phase2/P2.3-museum.md",
+    "detail": "FUN_08A3200C reads VIEWER_OWNER."
+   },
+   "phase3": {
+    "state": "grow",
+    "task": "P3.3",
+    "detail": "reads OXT VIEWER_OWNER"
+   }
   },
   {
    "id": "menu_name_keys",
@@ -1612,13 +2717,13 @@
    "row_size": "u32 ptr",
    "index_base": "owner - 1",
    "capacity": {
-    "max_rows": 33,
+    "max_rows": 34,
     "used_rows": 33,
-    "free_rows": 0
+    "free_rows": "1 (owner 34: A 0x089EA448, B 0x089EC5F0, C 0x08B58040 all 0)"
    },
    "covers": "1..33",
    "owner_max_data_only": 33,
-   "owner34": "needs pointers + key string",
+   "owner34": "slots free in all 3 tables; key string needs a fixed home. Owner 35 NOT free (B next word = base slot of table 0x089EC5F4; C next word 0x08B58044 = state 1 of a live pointer-to-member table)",
    "sora_today": {
     "scripts": [
      "spot33_names.py"
@@ -1632,25 +2737,84 @@
     ]
    },
    "phase2_target": "registry lookup",
-   "notes": "Check readers don't treat 0 as list end.",
-   "refs": []
+   "notes": "Readers index directly (A reader 0x089E9F18, B 0x089EA528, C 0x08B55AF4): no list end, a NULL pointer gives \"(null)\" in the file name, no crash. Side finding: C word 0x08B5803C (Sora \"sev120\") is also state 0 of FUN_08b54ddc's member table (harmless today, object switches to state 1 first); Phase 2: relocate table C (1 ref, 2 words) and restore 0x08B5803C to 0. [2026-10-20 start guide, from P2.5-P2.7 B#11 + side finding]",
+   "refs": [],
+   "rowgen": {
+    "step": "D5",
+    "parts": [
+     {
+      "part": "A",
+      "kind": "key_ptr",
+      "image": "OVL_MENU_APP",
+      "base_va": "0x089EA3C4",
+      "stride": 4,
+      "index_base": 1,
+      "fmt": "<I",
+      "fields": [
+       "row.key"
+      ],
+      "max_owner": 34,
+      "empty": "00000000"
+     },
+     {
+      "part": "B",
+      "kind": "key_ptr",
+      "image": "OVL_MENU_APP",
+      "base_va": "0x089EC56C",
+      "stride": 4,
+      "index_base": 1,
+      "fmt": "<I",
+      "fields": [
+       "row.key"
+      ],
+      "max_owner": 34,
+      "empty": "00000000"
+     },
+     {
+      "part": "C",
+      "kind": "key_ptr",
+      "image": "OVL_MENU_APP",
+      "base_va": "0x08B57FBC",
+      "stride": 4,
+      "index_base": 1,
+      "fmt": "<I",
+      "fields": [
+       "row.key"
+      ],
+      "max_owner": 34,
+      "empty": "00000000"
+     }
+    ],
+    "written": "2026-10-20 P2.3 rowgen helper (tools/pkg/rowgen.py; P2.3 Q10)"
+   },
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.3 + P2.7",
+    "note": "notes/phase2/P2.7-capacity.md",
+    "detail": "rowgen D5 + KEY_POOL. Owner 35: next words are live (Phase 3)."
+   },
+   "phase3": {
+    "state": "move",
+    "task": "P3.3",
+    "detail": "T10 A / B / C (slot 35 = live data of other tables)"
+   }
   },
   {
    "id": "title_call",
    "name": "Title call (fighter says the title)",
    "category": "table",
    "kind": "code-site",
-   "where": "menu FUN_089deaa8: bound 0x089DEC04 (sltiu 0x22 -> 0x23), SQE 0x089E08B0, DDD moved to 0x089E0504 (35), day table 0x089E07D8",
+   "where": "menu FUN_089deaa8 (player, bound 0x089DEC04 sltiu N) + FUN_089dfd6c (picker: day table 0x089E07D8 + fixed vanilla overrides); SQE table 0x089E08B0, DDD table 0x089E0938 (clean) / 0x089E0504 (with packages); strings 0x089E02E4.. (SQE, untouched) and repacked DDD + package strings",
    "row_size": "u32 string ptrs",
    "index_base": "caller index (not owner)",
    "capacity": {
-    "max_rows": 35,
+    "max_rows": 36,
     "used_rows": 35,
-    "free_rows": 0
+    "free_rows": "1 caller (strings: 54 + 2 B free on R4); days: 26 and 31 are the only vanilla second days left"
    },
    "covers": null,
    "owner_max_data_only": null,
-   "owner34": null,
+   "owner34": "caller 35 with install.title_call (strings fit; a day from the pool 26 / 31)",
    "sora_today": {
     "scripts": [
      "spot33_vsvoices.py"
@@ -1665,8 +2829,42 @@
     ]
    },
    "phase2_target": "module code",
-   "notes": "String area repacked full; generic caller table in the module.",
-   "refs": []
+   "notes": "Caller index is not the owner (series order, vanilla 0..33 fixed: the override immediates 11, 25, 28, 30-33 name them). Day callers have no unlock gate. Index = 34 + position of the package among the roster packages with a title call (owner order); install.title_call_index is informational. [2026-10-22 P2.7]",
+   "refs": [],
+   "rowgen": {
+    "step": "D13",
+    "kind": "title_call",
+    "params": {
+     "image": "OVL_MENU_APP",
+     "bound_va": "0x089DEC04",
+     "ddd_base_va": "0x089DECD0",
+     "sqe_table": "0x089E08B0",
+     "ddd_table_old": "0x089E0938",
+     "ddd_table": "0x089E0504",
+     "a_end": "0x089E06F1",
+     "b_end": "0x089E09C0",
+     "day_table": "0x089E07D8",
+     "area": [
+      "0x089E0504",
+      "0x089E09C0"
+     ],
+     "vanilla_callers": 34,
+     "full": "0x089E06F1 (live data) and 0x089E09C0 (live global) are hard ends: 36 callers with title_xx_SQE/DDD names; more = repack the SQE strings or one key per caller (notes/phase2/P2.7-capacity.md title call)",
+     "rule": "N = 34 + packages with install.title_call; DDD table N words at 0x089E0504 (base word 0x089DECD0), vanilla DDD strings + package strings packed first-fit after the DDD table (to 0x089E06F1) then after the SQE table (to 0x089E09C0), rest 0; bound sltiu N; day table [day-1] = caller index; no package = clean bytes"
+    },
+    "written": "2026-10-20 P2.3 rowgen helper (not generated); 2026-10-22 P2.7 capacity helper: generated (tools/pkg/rowgen.py _title_call; Sora-only = R4 title_call.json words)"
+   },
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.7",
+    "note": "notes/phase2/P2.7-capacity.md",
+    "detail": "generated by rowgen (0 new code words); days: Mat decided to keep Sora day 25 and choose a shared-day table at fighter #3."
+   },
+   "phase3": {
+    "state": "grow",
+    "task": "P3.7",
+    "detail": "string repack + day table (Q-P27-M1 at fighter #3)"
+   }
   },
   {
    "id": "battle_name_keys",
@@ -1683,7 +2881,7 @@
    },
    "covers": "0..33",
    "owner_max_data_only": 34,
-   "owner34": "OK: key string + pointer",
+   "owner34": "slot free (0x08AFBCF0 = 0); key string needs a fixed home (EBOOT or battle-overlay space)",
    "sora_today": {
     "scripts": [],
     "what": "already 'sev120' for 33"
@@ -1696,27 +2894,58 @@
    },
    "phase2_target": "registry lookup",
    "notes": "",
-   "refs": []
+   "refs": [],
+   "rowgen": {
+    "step": "D5",
+    "parts": [
+     {
+      "part": "battle",
+      "kind": "key_ptr",
+      "image": "OVL_BATTLE_APP",
+      "base_va": "0x08AFBC68",
+      "stride": 4,
+      "index_base": 0,
+      "fmt": "<I",
+      "fields": [
+       "row.key"
+      ],
+      "max_owner": 34,
+      "empty": "00000000"
+     }
+    ],
+    "written": "2026-10-20 P2.3 rowgen helper (tools/pkg/rowgen.py; P2.3 Q10)"
+   },
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.3 + P2.7",
+    "note": "notes/phase2/P2.7-capacity.md",
+    "detail": "rowgen D5 + KEY_POOL."
+   },
+   "phase3": {
+    "state": "move",
+    "task": "P3.3",
+    "detail": "T11"
+   }
   },
   {
    "id": "battle_names_file",
    "name": "Battle character names",
    "category": "table",
    "kind": "data",
-   "where": "battle overlay file off 0x11E284[owner-1]",
+   "where": "= opp_info_name: battle overlay VA 0x08AFB6E8 + 8*owner (file off 0x11E27C + 8*owner)",
    "row_size": "i32 x 2",
-   "index_base": "owner - 1",
+   "index_base": "owner",
    "capacity": {
-    "max_rows": 33,
-    "used_rows": 32,
-    "free_rows": "1 (34 = -1,-1)"
+    "max_rows": 35,
+    "used_rows": 34,
+    "free_rows": "1 (owner 34 row = -1,-1)"
    },
-   "covers": "1..32",
+   "covers": "0..34 (35 = string bytes)",
    "owner_max_data_only": 34,
    "owner34": "OK: name index",
    "sora_today": {
     "scripts": [],
-    "what": "owner 33's row = Aerith's (unchanged)"
+    "what": "owner 33's row was (-1,-1) = no name (the RR-22 #5 blank Opponent Info name); now (63,63) via spot33_oppinfo"
    },
    "new_fighter": {
     "needs": "name index",
@@ -1724,9 +2953,20 @@
      "registry field"
     ]
    },
-   "phase2_target": "registry lookup",
-   "notes": "",
-   "refs": []
+   "phase2_target": "none (already generic)",
+   "notes": "DUPLICATE of opp_info_name (same bytes, checked on clean + oracle by P2.0 and P2.3). Use opp_info_name; this entry is kept only so old references resolve. [2026-10-20 start guide, from notes/phase2/P2.3-lookups.md §0.10]",
+   "refs": [],
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.3 step 1",
+    "note": "notes/phase2/P2.3-lookups.md",
+    "detail": "duplicate of opp_info_name (rowgen D6)."
+   },
+   "phase3": {
+    "state": "move",
+    "task": "P3.3",
+    "detail": "T12 companion (battle overlay)"
+   }
   },
   {
    "id": "cmd_list",
@@ -1758,7 +2998,18 @@
    },
    "phase2_target": "append",
    "notes": "If the file outgrows its sectors -> EXTRA.IDX row.",
-   "refs": []
+   "refs": [],
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.18",
+    "note": "notes/phase2/P2.18-string-codecs.md",
+    "detail": "codec cmdlist.v1 (key = ability id); texts text.v1; allocator rule 2672 + 96 x (owner - 34)"
+   },
+   "phase3": {
+    "state": "fits-63",
+    "task": null,
+    "detail": "codec rows"
+   }
   },
   {
    "id": "battle_tips",
@@ -1769,9 +3020,9 @@
    "row_size": "22 B",
    "index_base": "file order (category 0x10)",
    "capacity": {
-    "max_rows": 205,
+    "max_rows": 1024,
     "used_rows": 202,
-    "free_rows": 3
+    "free_rows": 822
    },
    "covers": null,
    "owner_max_data_only": null,
@@ -1790,7 +3041,20 @@
    },
    "phase2_target": "append",
    "notes": "",
-   "refs": []
+   "refs": [],
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.18",
+    "note": "notes/phase2/P2.18-string-codecs.md",
+    "detail": "codec manual.v1, 205-row loader room (3 free: owners 34-36; P3.9)"
+   },
+   "phase3": {
+    "state": "built",
+    "task": "P3.9 / item 2b / Battle Tips capacity",
+    "engine": "2.8.9",
+    "detail": "text ids: bank in row +1 high nibble (2.8.6), owners 42+ texts 256 + 8 x (owner - 42). 2.8.9: scene list moved (entries scene+0x111A, marks scene+0x1C, 0x19DC-B scene) = 80 entries per category (category 16: 44 clean + 36 package rows = owners 33..68); runtime + strict PASS with 61 entries. Rows: codec cap 1024 (manual.v1), loader room word written by the installer past 0xCD; engines without the move refuse > 50 rows in a category / > 0xCD rows without the room word (layoutc). Group 2 becomes OFF4 past 128 KB.",
+    "notes": "notes/phase3/census-battle-tips.md, census-tips-scene.md"
+   }
   },
   {
    "id": "museum_char_files",
@@ -1822,8 +3086,19 @@
     ]
    },
    "phase2_target": "append",
-   "notes": "A 2nd fighter needs a new viewed-flag bit outside 3651..3685 (allocator).",
-   "refs": []
+   "notes": "A 2nd fighter needs a new viewed-flag bit outside 3651..3685 (allocator). 2026-10-22 P2.8 build: collection_param sec8 (4-B rows) takes a fighter row at index owner - 1, BEFORE the last clean row (Sora: 32 of 33); sec0 appends (34). Format 1.1 codec positional.v1 = one contiguous block at or before the clean end.",
+   "refs": [],
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.8 E2 + P2.6",
+    "note": "notes/phase2/P2.6-allocator.md",
+    "detail": "codec positional.v1; the viewed flag comes from the fighter's own unlock block (pool change 2026-10-22)."
+   },
+   "phase3": {
+    "state": "fits-63",
+    "task": null,
+    "detail": "rows"
+   }
   },
   {
    "id": "museum_icons",
@@ -1856,7 +3131,18 @@
    },
    "phase2_target": "append",
    "notes": "",
-   "refs": []
+   "refs": [],
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.8 E2",
+    "note": "notes/phase2/P2.8-build.md",
+    "detail": "codec positional.v1 + pak entries."
+   },
+   "phase3": {
+    "state": "fits-63",
+    "task": null,
+    "detail": "rows"
+   }
   },
   {
    "id": "museum_music",
@@ -1888,7 +3174,18 @@
    },
    "phase2_target": "append",
    "notes": "",
-   "refs": []
+   "refs": [],
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.8 E2",
+    "note": "notes/phase2/P2.8-build.md",
+    "detail": "codec positional.v1."
+   },
+   "phase3": {
+    "state": "fits-63",
+    "task": null,
+    "detail": "rows"
+   }
   },
   {
    "id": "jukebox_voice",
@@ -1921,7 +3218,21 @@
    },
    "phase2_target": "append",
    "notes": "notes/unlocks.md section 6. Character list obj+0x710 (cap 0x22 after spot33_jukebox) touches the row list at obj+0x754 (moved from 0x752); a 35th fighter needs both buffers moved (menu code). 'vs Feral Chaos' rows use Feral Chaos's flag 886 (native for all 30 fighters) - not a bug; Encounter/vs rows are on the fighter's own Encounter Voice flag (Sora 888); the list builders skip the vanilla override 1372 for mod flags (jukebox_gate_code).",
-   "refs": []
+   "refs": [],
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.7 + P2.8 E2",
+    "note": "notes/phase2/P2.7-capacity.md",
+    "detail": "installer shift rule (registry jukebox_group); the test fighter has no entry (accepted limit). A 35th fighter needs both buffers moved (Phase 3 P3.7)."
+   },
+   "phase3": {
+    "state": "built (runtime pending)",
+    "task": "P3.7",
+    "engine": "2.8.6",
+    "detail": "voice-load array 64 x 12 at W+0xF64 in a 0x1268-B scene; FUN_088A3A94 / FUN_088A3C48 loops 64 with a stop at the vanilla T9 table end; registry allows jukebox_group for owners >= 35 with menu_lists (2.8.6)",
+    "notes": "notes/phase3/P3.7-menu-lists.md",
+    "census": "notes/phase3/census-jukebox.md"
+   }
   },
   {
    "id": "jukebox_list_code",
@@ -1953,7 +3264,92 @@
    },
    "phase2_target": "module code",
    "notes": "Code half of jukebox_voice (notes/unlocks.md section 6). code_sites.json ranges -> patches/jukebox_list_code.json.",
-   "refs": []
+   "refs": [],
+   "rowgen": {
+    "step": "D14",
+    "kind": "imm",
+    "sites": [
+     {
+      "image": "OVL_MENU_APP",
+      "va": "0x08A36F20",
+      "clean": "0x2a240022",
+      "value": "jb_n_plus_1"
+     },
+     {
+      "image": "OVL_MENU_APP",
+      "va": "0x08A36F2C",
+      "clean": "0x34110021",
+      "value": "jb_n"
+     },
+     {
+      "image": "OVL_MENU_APP",
+      "va": "0x08A36F40",
+      "clean": "0x34060042",
+      "value": "jb_2n"
+     },
+     {
+      "image": "OVL_MENU_APP",
+      "va": "0x08A37078",
+      "clean": "0x2ac40201",
+      "value": "jb_rowcap_plus_1"
+     },
+     {
+      "image": "OVL_MENU_APP",
+      "va": "0x08A37084",
+      "clean": "0x34160200",
+      "value": "jb_rowcap"
+     },
+     {
+      "image": "OVL_MENU_APP",
+      "va": "0x08A37090",
+      "clean": "0x24840752",
+      "value": "jb_rowbase"
+     },
+     {
+      "image": "OVL_MENU_APP",
+      "va": "0x08A37098",
+      "clean": "0x34060400",
+      "value": "jb_2rowcap"
+     },
+     {
+      "image": "OVL_MENU_APP",
+      "va": "0x08A37128",
+      "clean": "0xa4900752",
+      "value": "jb_rowbase"
+     },
+     {
+      "image": "OVL_MENU_APP",
+      "va": "0x08A37CA0",
+      "clean": "0x94850752",
+      "value": "jb_rowbase"
+     },
+     {
+      "image": "OVL_MENU_APP",
+      "va": "0x08A38444",
+      "clean": "0x94850752",
+      "value": "jb_rowbase"
+     }
+    ],
+    "params": {
+     "vanilla_n": 33,
+     "char_list": 1808,
+     "row_end": 2898,
+     "rule": "N = 33 + packages with install.jukebox_group; char list obj+0x710 = N x u16; row list base = 0x710 + 2N, row cap = (0xB52 - base) / 2; refused when the row cap drops below min_row_cap = the largest voice group (292 rows, P2.5-P2.7 B#6a)",
+     "min_row_cap": 292
+    },
+    "written": "2026-10-20 P2.3 rowgen helper (tools/pkg/rowgen.py; P2.3 Q10)"
+   },
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.7",
+    "note": "notes/phase2/P2.7-capacity.md",
+    "detail": "installer shift words (rowgen D14), guarded."
+   },
+   "phase3": {
+    "state": "fits-63",
+    "task": "P3.7",
+    "detail": "shift rule to 253"
+   }
   },
   {
    "id": "pp_catalog",
@@ -1987,7 +3383,18 @@
    },
    "phase2_target": "append",
    "notes": "",
-   "refs": []
+   "refs": [],
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.15",
+    "note": "notes/phase2/P2.15-shared-tables.md",
+    "detail": "codec catalog.v1 (key = purchase flag); Sora keeps bytes.v1 through the layering rule."
+   },
+   "phase3": {
+    "state": "fits-63",
+    "task": null,
+    "detail": "catalog.v1 rows"
+   }
   },
   {
    "id": "bgm_entry",
@@ -2019,7 +3426,18 @@
    },
    "phase2_target": "append",
    "notes": "",
-   "refs": []
+   "refs": [],
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.8 E2",
+    "note": "notes/phase2/P2.8-build.md",
+    "detail": "codec positional.v1."
+   },
+   "phase3": {
+    "state": "fits-63",
+    "task": null,
+    "detail": "122 free rows"
+   }
   },
   {
    "id": "bgm_mode7_fallback",
@@ -2034,9 +3452,9 @@
     "used_rows": null,
     "free_rows": "n/a"
    },
-   "covers": "owner 33 only (xori 0x21)",
+   "covers": "owner 33 only (owner-33 compare against 0x21)",
    "owner_max_data_only": null,
-   "owner34": "needs code (compare is owner 33 only; a generic version = 'any mod owner' or 'any owner')",
+   "owner34": "generic in place: keep an owner bound = REG_ROW(opponent) in the same 9 words (no module code); do NOT drop the owner test",
    "sora_today": {
     "scripts": [
      "spot33_bgmfallback.py"
@@ -2049,12 +3467,23 @@
      "code generalisation"
     ]
    },
-   "phase2_target": "module code",
-   "notes": "RR-08 mode 7 (notes/release-rr-static-b.md). Vanilla -1 cases for other owners (Chaos 23, Feral Chaos 32 bit 0, locked Shantotto/Prishe bit-1 rows) deliberately untouched.",
+   "phase2_target": "registry lookup",
+   "notes": "RR-08 mode 7 (notes/release-rr-static-b.md). Vanilla -1 cases for other owners (Chaos 23, Feral Chaos 32 bit 0, locked Shantotto/Prishe bit-1 rows) deliberately untouched. DECIDED 2026-10-20 (Claude, on Mat's go-ahead): P2.3 in-place REG_ROW, owner bound kept; dropping the test would change vanilla mode-7 results for Chaos / Feral Chaos / locked Shantotto / Prishe. [2026-10-20 start guide, from P2.4-behaviour.md §3.7] p23 (2026-10-21, step 7): case 7 + case 0xC + jump-table entry 12 back to clean; case-7 tail j BGM_FB (EBOOT 0x089A8DF4) = REG_ROW(opponent) + row.owner check -> stage-music path 0x0888B5B0 (decision 4 kept). No owner constant. P2.3-flags.md",
    "refs": [
     "notes/release-rr-static-b.md RR-08",
     "notes/music.md 7"
-   ]
+   ],
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.3 step 7",
+    "note": "notes/phase2/P2.3-flags.md",
+    "detail": "BGM_FB = REG_ROW(opponent) + owner check; no owner constant."
+   },
+   "phase3": {
+    "state": "fits-63",
+    "task": null,
+    "detail": "REG_ROW 33..63"
+   }
   },
   {
    "id": "jukebox_gate_code",
@@ -2085,11 +3514,22 @@
     ]
    },
    "phase2_target": "module code",
-   "notes": "RR-08 Jukebox leak (notes/unlocks.md section 7 addendum, notes/release-rr-static-b.md RR-08). Museum item lists (FUN_08a301b0) keep the vanilla override.",
+   "notes": "RR-08 Jukebox leak (notes/unlocks.md section 7 addendum, notes/release-rr-static-b.md RR-08). Museum item lists (FUN_08a301b0) keep the vanilla override. p23 (2026-10-21, step 7): the 3 gate tails call FLAGPKG (EBOOT 0x089A8D8C) = 'flag in a package gate-flag range' over the EXTRA.REG flag-range list published by EXTRA.PRX 2.5.0 (FLAG_PTR/FLAG_N, XSTB REG +0x20/+0x24); no flag constant left. P2.3-flags.md",
    "refs": [
     "notes/unlocks.md 7",
     "notes/release-rr-static-b.md RR-08"
-   ]
+   ],
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.3 step 7",
+    "note": "notes/phase2/P2.3-flags.md",
+    "detail": "FLAGPKG over the EXTRA.REG flag-range list."
+   },
+   "phase3": {
+    "state": "fits-63",
+    "task": "P3.3",
+    "detail": "flag ranges (module table 16 -> 64 in engine 2.8.0)"
+   }
   },
   {
    "id": "brai_seco",
@@ -2122,7 +3562,18 @@
    },
    "phase2_target": "append",
    "notes": "Installer allocates brain-set ids (Sora 200..207).",
-   "refs": []
+   "refs": [],
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.15",
+    "note": "notes/phase2/P2.15-shared-tables.md",
+    "detail": "codec seco.v1 (CPU AI). Open hand-off: brain-set / AI-row ids are not handed out by allocate.py yet."
+   },
+   "phase3": {
+    "state": "fits-63",
+    "task": null,
+    "detail": "seco.v1 rows"
+   }
   },
   {
    "id": "assist_bin",
@@ -2154,7 +3605,18 @@
    },
    "phase2_target": "append",
    "notes": "",
-   "refs": []
+   "refs": [],
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.15",
+    "note": "notes/phase2/P2.15-shared-tables.md",
+    "detail": "CPU random assist: codec acas.v1 (P2.18), rows in rows/assist_bin.json until owner_tables has an acas id (now: acas, 2026-10-23)"
+   },
+   "phase3": {
+    "state": "fits-63",
+    "task": null,
+    "detail": "assist.v1 rows"
+   }
   },
   {
    "id": "eqaa",
@@ -2187,7 +3649,18 @@
    },
    "phase2_target": "append",
    "notes": "",
-   "refs": []
+   "refs": [],
+   "phase2_status": {
+    "state": "pending",
+    "by": "P2.15 (hand-off)",
+    "note": "notes/phase2/P2.15-shared-tables.md",
+    "detail": "owner 34 owns preset 466; needs an eqaa grid leaf + allocator rule (P2.18 §8.2)"
+   },
+   "phase3": {
+    "state": "fits-63",
+    "task": null,
+    "detail": "rows"
+   }
   },
   {
    "id": "vold_lists",
@@ -2223,7 +3696,18 @@
    },
    "phase2_target": "append",
    "notes": "Package rows: loose lists ns pkg:voice/EN/voice_load_p_<key>.bin and Museum members ns pkg:voice/EN/voice_load_parameter.mpk!voice_load_p_<key>.bin use the same VOLD grid codec (16+24); Sora's own Museum member is a whole-member add on the mpk ns.",
-   "refs": []
+   "refs": [],
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.8 E2",
+    "note": "notes/phase2/P2.8-build.md",
+    "detail": "codec append.v1."
+   },
+   "phase3": {
+    "state": "fits-63",
+    "task": null,
+    "detail": "rows"
+   }
   },
   {
    "id": "ability_text",
@@ -2257,7 +3741,18 @@
    },
    "phase2_target": "append",
    "notes": "Growing the table garbles entries: reuse placeholders; finite pool.",
-   "refs": []
+   "refs": [],
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.18",
+    "note": "notes/phase2/P2.18-string-codecs.md",
+    "detail": "codec strtab.v1 (identity = text id; layered over one package's bytes.v1 rows); allocator rule: P2.18 §8.2"
+   },
+   "phase3": {
+    "state": "fits-63",
+    "task": null,
+    "detail": "text rows"
+   }
   },
   {
    "id": "customize_desc_text",
@@ -2291,7 +3786,18 @@
    },
    "phase2_target": "append",
    "notes": "",
-   "refs": []
+   "refs": [],
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.8 E2",
+    "note": "notes/phase2/P2.8-build.md",
+    "detail": "codec text.v1."
+   },
+   "phase3": {
+    "state": "fits-63",
+    "task": null,
+    "detail": "text rows"
+   }
   },
   {
    "id": "char_name_lists",
@@ -2325,7 +3831,18 @@
    },
    "phase2_target": "append",
    "notes": "",
-   "refs": []
+   "refs": [],
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.8 E2",
+    "note": "notes/phase2/P2.8-build.md",
+    "detail": "codec text.v1."
+   },
+   "phase3": {
+    "state": "fits-63",
+    "task": null,
+    "detail": "text rows"
+   }
   },
   {
    "id": "char_blurbs",
@@ -2360,7 +3877,18 @@
    "notes": "RR-17 (notes/release-rr-static-b.md). The grid row's +6 field is the text index, not the owner.",
    "refs": [
     "notes/release-rr-static-b.md RR-17"
-   ]
+   ],
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.8 E2",
+    "note": "notes/phase2/P2.8-build.md",
+    "detail": "codec text.v1."
+   },
+   "phase3": {
+    "state": "fits-63",
+    "task": null,
+    "detail": "text rows"
+   }
   },
   {
    "id": "item_texts",
@@ -2392,7 +3920,18 @@
    },
    "phase2_target": "append",
    "notes": "",
-   "refs": []
+   "refs": [],
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.18",
+    "note": "notes/phase2/P2.18-string-codecs.md",
+    "detail": "codec strtab.v1 (identity = text id); allocator rule item text 766 + 8 x (owner - 34) (allocate.py plan)"
+   },
+   "phase3": {
+    "state": "fits-63",
+    "task": null,
+    "detail": "text rows"
+   }
   },
   {
    "id": "exmode_texts",
@@ -2424,7 +3963,18 @@
    },
    "phase2_target": "append",
    "notes": "",
-   "refs": []
+   "refs": [],
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.8 E2",
+    "note": "notes/phase2/P2.8-build.md",
+    "detail": "codec text.v1."
+   },
+   "phase3": {
+    "state": "fits-63",
+    "task": null,
+    "detail": "text rows"
+   }
   },
   {
    "id": "tips_texts",
@@ -2456,7 +4006,18 @@
    },
    "phase2_target": "append",
    "notes": "",
-   "refs": []
+   "refs": [],
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.8 E2",
+    "note": "notes/phase2/P2.8-build.md",
+    "detail": "codec text.v1."
+   },
+   "phase3": {
+    "state": "fits-63",
+    "task": null,
+    "detail": "text rows"
+   }
   },
   {
    "id": "museum_texts",
@@ -2488,7 +4049,18 @@
    },
    "phase2_target": "append",
    "notes": "",
-   "refs": []
+   "refs": [],
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.8 E2",
+    "note": "notes/phase2/P2.8-build.md",
+    "detail": "codec text.v1."
+   },
+   "phase3": {
+    "state": "fits-63",
+    "task": null,
+    "detail": "text rows"
+   }
   },
   {
    "id": "catalog_texts",
@@ -2520,7 +4092,18 @@
    },
    "phase2_target": "append",
    "notes": "",
-   "refs": []
+   "refs": [],
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.8 E2",
+    "note": "notes/phase2/P2.8-build.md",
+    "detail": "codec text.v1."
+   },
+   "phase3": {
+    "state": "fits-63",
+    "task": null,
+    "detail": "text rows"
+   }
   },
   {
    "id": "bgm_names",
@@ -2552,7 +4135,18 @@
    },
    "phase2_target": "append",
    "notes": "",
-   "refs": []
+   "refs": [],
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.18",
+    "note": "notes/phase2/P2.18-string-codecs.md",
+    "detail": "codec strtab.v1 (identity = text id); allocator rule bgm id 134 + 4 x (owner - 34), name = id + 1"
+   },
+   "phase3": {
+    "state": "fits-63",
+    "task": null,
+    "detail": "text rows"
+   }
   },
   {
    "id": "voice_subtitles",
@@ -2587,7 +4181,18 @@
    },
    "phase2_target": "append",
    "notes": "Installer allocates line-id ranges.",
-   "refs": []
+   "refs": [],
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.18",
+    "note": "notes/phase2/P2.18-string-codecs.md",
+    "detail": "codec strtab.v1 (identity = text id); allocator rule blocks of 140 for owners 34-40"
+   },
+   "phase3": {
+    "state": "limit",
+    "task": "P3.9",
+    "detail": "line ids 0-1205 free = ~7 Sora-sized sets (F8 §7)"
+   }
   },
   {
    "id": "battle_move_names",
@@ -2620,7 +4225,18 @@
    },
    "phase2_target": "append",
    "notes": "Inside the fighter file: no shared table.",
-   "refs": []
+   "refs": [],
+   "phase2_status": {
+    "state": "done",
+    "by": "Phase 1",
+    "note": "docs/PACKAGE-FORMAT.md",
+    "detail": "inside the fighter's own file; nothing shared."
+   },
+   "phase3": {
+    "state": "fits-63",
+    "task": null,
+    "detail": "text rows"
+   }
   },
   {
    "id": "fep_id",
@@ -2653,7 +4269,18 @@
    },
    "phase2_target": "append",
    "notes": "All 226 internal refs move with it. Installer must check the id is free on the whole disc.",
-   "refs": []
+   "refs": [],
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.6",
+    "note": "notes/phase2/P2.6-allocator.md",
+    "detail": "allocate.py rule 3146 + (owner - 33), checked free."
+   },
+   "phase3": {
+    "state": "fits-63",
+    "task": "P3.2",
+    "detail": "allocator: (owner - 33)-th free id from 3146 (owners 40-42 fixed)"
+   }
   },
   {
    "id": "texture_keys",
@@ -2688,7 +4315,18 @@
    "notes": "Effect rules: 16-B alignment, dense node serials, TEX count <= 21, strips <= 384 vertices, effe size-neutral.",
    "refs": [
     "docs/learn/12-lessons-learned.md H"
-   ]
+   ],
+   "phase2_status": {
+    "state": "pending",
+    "by": "-",
+    "note": "docs/learn/06-visual-effects.md",
+    "detail": "keys live in the fighter's own effect file (own prefix, Sora); allocate.py has no rule for them yet."
+   },
+   "phase3": {
+    "state": "fits-63",
+    "task": null,
+    "detail": "keys"
+   }
   },
   {
    "id": "fepa_ids",
@@ -2722,7 +4360,18 @@
    },
    "phase2_target": "none (already generic)",
    "notes": "Believed file-local (inside the fighter FEP); installer still checks.",
-   "refs": []
+   "refs": [],
+   "phase2_status": {
+    "state": "done",
+    "by": "Phase 1",
+    "note": "docs/PACKAGE-FORMAT.md",
+    "detail": "file-local (nothing shared, as far as known)."
+   },
+   "phase3": {
+    "state": "fits-63",
+    "task": null,
+    "detail": "generic"
+   }
   },
   {
    "id": "sound_bank_ids",
@@ -2758,7 +4407,18 @@
    "notes": "Run LAST-style rebasing; installer checks every SSCF header + chrp voice ids for overlap.",
    "refs": [
     "notes/sound-bank-ids.md"
-   ]
+   ],
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.6",
+    "note": "notes/phase2/P2.6-allocator.md",
+    "detail": "allocate.py rule 210000 + 1000 x (owner - 24)."
+   },
+   "phase3": {
+    "state": "fits-63",
+    "task": "P3.2",
+    "detail": "allocator: k-th free 1000-block, scan 210000-279999"
+   }
   },
   {
    "id": "objx_internal_ids",
@@ -2793,7 +4453,18 @@
    },
    "phase2_target": "none (already generic)",
    "notes": "No cross-fighter clash (each fighter loads its own file). GMO budget ~2,506,640 B.",
-   "refs": []
+   "refs": [],
+   "phase2_status": {
+    "state": "done",
+    "by": "Phase 1",
+    "note": "docs/PACKAGE-FORMAT.md",
+    "detail": "file-local; nothing shared."
+   },
+   "phase3": {
+    "state": "fits-63",
+    "task": null,
+    "detail": "generic"
+   }
   },
   {
    "id": "picture_numbers",
@@ -2828,7 +4499,18 @@
    },
    "phase2_target": "append",
    "notes": "",
-   "refs": []
+   "refs": [],
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.8 E2 + P2.6",
+    "note": "notes/phase2/P2.6-allocator.md",
+    "detail": "pak-fill.v1 by absolute picture id; allocate.py pic_slot rule."
+   },
+   "phase3": {
+    "state": "fits-63",
+    "task": null,
+    "detail": "ids < 0x8000 to owner 63"
+   }
   },
   {
    "id": "unlock_flags",
@@ -2865,22 +4547,33 @@
    "notes": "Old KH2 flags 1249..1251 BGM / 1253/1254 icons collided with the vanilla level-milestone flags 1250-1262 (set by FUN_08a2b07c) -> moved to 1263..1267 (RR-08). Free-flag proof must include code writers.",
    "refs": [
     "notes/unlocks.md §7"
-   ]
+   ],
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.6",
+    "note": "notes/phase2/P2.6-allocator.md",
+    "detail": "pool 3200-3295 (8 flags per fighter, owners 34-45; Mat 2026-10-22); every vanilla writer / 100 % save flag refused."
+   },
+   "phase3": {
+    "state": "limit",
+    "task": null,
+    "detail": "pool 3200-3295 ends at owner 45 (Mat M1; beyond = open question, P3-beyond-45)"
+   }
   },
   {
    "id": "save_stats_blocks",
    "name": "Save stats per owner",
    "category": "table",
    "kind": "save",
-   "where": "save +0x10D38 + owner*200 (owners 0..35); +0x12958 + owner*0x30 (0..34)",
+   "where": "save +0x10D38 + owner*200 (\"as this character\", FUN_088b3004: rows 0..34, index 35 = the TOTALS row at +7000); +0x12958 + owner*0x30 (\"vs this opponent\", 0..34; index 35 = row 0 of the next block)",
    "row_size": "200 B / 0x30 B",
    "index_base": "owner",
    "capacity": {
-    "max_rows": "36 / 35",
+    "max_rows": "35 / 35",
     "used_rows": 34,
-    "free_rows": "2 / 1"
+    "free_rows": "1 / 1 (owner 34)"
    },
-   "covers": "0..35 / 0..34",
+   "covers": "0..34 / 0..34",
    "owner_max_data_only": 34,
    "owner34": "OK in both",
    "sora_today": {
@@ -2892,8 +4585,19 @@
     "type": []
    },
    "phase2_target": "none (already generic)",
-   "notes": "35 fits only the \"as\" block, 36+ needs save relocation.",
-   "refs": []
+   "notes": "Correction: both blocks hold owners 0..34. Owner 35 would corrupt the Records totals and stage stats -> 35 is the hard owner limit without save work. [2026-10-20 start guide, from P2.5-P2.7 §A.1]",
+   "refs": [],
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.5 (research)",
+    "note": "notes/phase2/P2.5-P2.7-saves-capacity.md",
+    "detail": "owners 0..34 fit; owner 35+ = Phase 3 P3.8 (package card)."
+   },
+   "phase3": {
+    "state": "save",
+    "task": "P3.8",
+    "detail": "S1-S3: owners >= 35 in their package card (Mat M5)"
+   }
   },
   {
    "id": "package_info",
@@ -2926,7 +4630,18 @@
    "notes": "Phase 1: restore the vanilla bytes; every mod row moves to EXTRA.IDX (also keeps Data Install valid).",
    "refs": [
     "notes/dlc-phase0.md P0.7, P0.9"
-   ]
+   ],
+   "phase2_status": {
+    "state": "done",
+    "by": "Phase 1 + P2.8",
+    "note": "notes/phase2/P2.8-build.md",
+    "detail": "vanilla bytes; every fighter file is an EXTRA.IDX row (layouts B and C)."
+   },
+   "phase3": {
+    "state": "fits-63",
+    "task": null,
+    "detail": "EXTRA.IDX"
+   }
   },
   {
    "id": "fighter_files",
@@ -2968,7 +4683,18 @@
    },
    "phase2_target": "EXTRA.IDX",
    "notes": "~30 MB per fighter; 684 MB sector reach left.",
-   "refs": []
+   "refs": [],
+   "phase2_status": {
+    "state": "done",
+    "by": "Phase 1 + P2.8",
+    "note": "notes/phase2/P2.8-build.md",
+    "detail": "EXTRA.IDX rows; layout C (and clean_copy files, P2.9)."
+   },
+   "phase3": {
+    "state": "fits-63",
+    "task": null,
+    "detail": "EXTRA.IDX 16,384 rows"
+   }
   },
   {
    "id": "own_battle_file",
@@ -3026,7 +4752,18 @@
    },
    "phase2_target": "EXTRA.IDX",
    "notes": "Writers are order-dependent and some (Codex objx->objx candidates) are NOT re-runnable: a package should ship the FINAL objx (+ its build recipe), not re-run the chain. Mirror-match memory: snd_ bank size limits (sndtrim).",
-   "refs": []
+   "refs": [],
+   "phase2_status": {
+    "state": "done",
+    "by": "Phase 1 + P2.8",
+    "note": "notes/phase2/P2.8-build.md",
+    "detail": "whole file in the package, served by EXTRA.IDX."
+   },
+   "phase3": {
+    "state": "fits-63",
+    "task": null,
+    "detail": "EXTRA.IDX"
+   }
   },
   {
    "id": "template_hygiene",
@@ -3056,7 +4793,18 @@
    },
    "phase2_target": "none (already generic)",
    "notes": "Phase 1 check: donor files == clean bytes after install.",
-   "refs": []
+   "refs": [],
+   "phase2_status": {
+    "state": "done",
+    "by": "Phase 1 + P2.9",
+    "note": "notes/phase2/P2.9-build.md",
+    "detail": "templates are read from the clean disc (produce clean_copy, raw_from)."
+   },
+   "phase3": {
+    "state": "fits-63",
+    "task": null,
+    "detail": "generic"
+   }
   },
   {
    "id": "extra_idx",
@@ -3086,14 +4834,25 @@
    },
    "phase2_target": "EXTRA.IDX",
    "notes": "Hook word 0x08871420 (RAM, by EXTRA.PRX).",
-   "refs": []
+   "refs": [],
+   "phase2_status": {
+    "state": "done",
+    "by": "Phase 1 + P2.9b",
+    "note": "notes/phase2/P2.9b-roster.md",
+    "detail": "EXTRA.IDX; header 0x24 with the roster id (engine >= 2.6.0)."
+   },
+   "phase3": {
+    "state": "fits-63",
+    "task": null,
+    "detail": "16,384 rows"
+   }
   },
   {
    "id": "extra_prx",
    "name": "Engine module EXTRA.PRX + loader stub",
    "category": "special-case",
    "kind": "iso-file",
-   "where": "PSP_GAME/USRDIR/DATA/MODULE/EXTRA.PRX; loader FUN_0886eebc rewritten, jal 0x0893361C -> stub 0x0886EF60",
+   "where": "PSP_GAME/USRDIR/DATA/MODULE/EXTRA.PRX; loader FUN_0886eebc rewritten, the boot call at 0x0893361C -> stub 0x0886EF60",
    "row_size": "module",
    "index_base": "n/a",
    "capacity": {
@@ -3114,7 +4873,18 @@
    },
    "phase2_target": "module code",
    "notes": "",
-   "refs": []
+   "refs": [],
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.4 + P2.9b + P2.14",
+    "note": "notes/phase2/P2.14-picture-pool.md",
+    "detail": "module v2: 2.5.0 / 2.5.1 / 2.6.0 (packages/engine today) / 2.7.0 (packages/engine-2.7.0, not yet the default)."
+   },
+   "phase3": {
+    "state": "engine",
+    "task": "P3.3",
+    "detail": "engine 2.8.0 module"
+   }
   },
   {
    "id": "eboot_plain",
@@ -3144,10 +4914,22 @@
    },
    "phase2_target": "none (already generic)",
    "notes": "Engine base, once.",
-   "refs": []
+   "refs": [],
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.8 E1",
+    "note": "notes/phase2/P2.8-build.md",
+    "detail": "produce eboot_plain in the engine package."
+   },
+   "phase3": {
+    "state": "fits-63",
+    "task": null,
+    "detail": "generic"
+   }
   },
   {
    "id": "battle_overlay_cave",
+   "p24_step2": "2026-10-21 (P2.4 step 2, notes/phase2/P2.4-reflect.md): the cave is GONE on P24-reflect: its code is in EXTRA.PRX (stubs 6, 8-12), OVL_BATTLE_APP.ELF = the clean 1,596,312 B; equiv accepts the cut only with --allow-shrink OVL_BATTLE_APP:0x08b62f70-0x08b63170. A package must not grow a game file again.",
    "name": "Battle overlay cave",
    "category": "special-case",
    "kind": "iso-file",
@@ -3155,9 +4937,9 @@
    "row_size": "512 B",
    "index_base": "n/a",
    "capacity": {
-    "max_rows": "512 B",
-    "used_rows": "496 B",
-    "free_rows": "16 B"
+    "max_rows": "512 B cave",
+    "used_rows": "512 B (128 code words)",
+    "free_rows": "0 B"
    },
    "covers": null,
    "owner_max_data_only": null,
@@ -3173,8 +4955,19 @@
     "type": []
    },
    "phase2_target": "module code",
-   "notes": "Move into EXTRA.PRX in Phase 2.",
-   "refs": []
+   "notes": "Move into EXTRA.PRX in Phase 2. Correction: cave is FULL in R3/R4 (512/512 B, 128 code words; HELM took the last 12 words in test324). The \"165 words\" in older notes = appended bytes incl. moved shstrtab + section headers. P2.4 moves it all to EXTRA.PRX -> OVL_BATTLE_APP.ELF back to its clean size (1,596,312 B). [2026-10-20 start guide, from notes/phase2/P2.4-behaviour.md §2]",
+   "refs": [],
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.4 step 2",
+    "note": "notes/phase2/P2.4-reflect.md",
+    "detail": "the cave is gone; OVL_BATTLE_APP.ELF has its clean size."
+   },
+   "phase3": {
+    "state": "fits-63",
+    "task": null,
+    "detail": "clean since P2.4"
+   }
   },
   {
    "id": "bgm_files",
@@ -3206,7 +4999,18 @@
    },
    "phase2_target": "append",
    "notes": "Read via disc0 directly, not PACKAGE: cannot go to EXTRA.IDX; ISO9660 append (or ms0 DLC music).",
-   "refs": []
+   "refs": [],
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.8 E3",
+    "note": "notes/phase2/P2.8-build.md",
+    "detail": "layout C writes the BGM files into the ISO directory (sora-C: 3 files)."
+   },
+   "phase3": {
+    "state": "fits-63",
+    "task": null,
+    "detail": "files"
+   }
   },
   {
    "id": "install_param_sfo",
@@ -3234,7 +5038,18 @@
    },
    "phase2_target": "none (already generic)",
    "notes": "Bump one text byte per release so old installs are ignored (P0.9).",
-   "refs": []
+   "refs": [],
+   "phase2_status": {
+    "state": "done",
+    "by": "Phase 1",
+    "note": "docs/RELEASE-POLICY.md",
+    "detail": "one text byte per release."
+   },
+   "phase3": {
+    "state": "fits-63",
+    "task": null,
+    "detail": "generic"
+   }
   },
   {
    "id": "oq_slot_code",
@@ -3251,7 +5066,7 @@
    },
    "covers": "owners 1..32 via the scene list, 33 via the extra handle",
    "owner_max_data_only": null,
-   "owner34": "needs code (one more extra handle + its own storage word, e.g. 0x08A546C0)",
+   "owner34": "handle STORAGE exists for owners 33..35 (face table 0x08A54638 = 36 words, entries 33..35 = 0, no other ref); the limit is the pair word (0x08A637C0 = other data) -> per-owner pair table + loop over 33..35, ~4-10 words (P2.3 C7)",
    "sora_today": {
     "scripts": [
      "spot33_oqslot.py"
@@ -3265,10 +5080,21 @@
     ]
    },
    "phase2_target": "module code",
-   "notes": "RR-18 runtime slip 1 (black face square).",
+   "notes": "RR-18 runtime slip 1 (black face square). Correction: \"room for exactly one extra pair\" is a pair-list limit only, not a storage limit. [2026-10-20 start guide, from P2.3-lookups.md §0.6/C7, P2.5-P2.7 B#14] p23 (2026-10-21, step 6): builder FUN_08A62530 back to clean; scene vtable word 0x08A636BC -> EBOOT OQ_BUILD 0x089A8E2C (clean builder, then one handle per OQ_PAIR entry, owners 33 + 34, -> face table [o]); FUN_08A53F58 (R4, generic) kept. Capacity 33..34. P2.3-oqface.md",
    "refs": [
     "notes/dlc-phase1.md RR-18"
-   ]
+   ],
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.3 step 6",
+    "note": "notes/phase2/P2.3-oqface.md",
+    "detail": "OQ_BUILD + OQ_PAIR for owners 33 + 34; owner 35+ = Phase 3."
+   },
+   "phase3": {
+    "state": "move",
+    "task": "P3.3",
+    "detail": "T14 bounds + OQ_PAIR as a list"
+   }
   },
   {
    "id": "oq_slot_tables",
@@ -3303,7 +5129,85 @@
    "notes": "RR-18 runtime slips 1-3.",
    "refs": [
     "notes/dlc-phase1.md RR-18"
-   ]
+   ],
+   "rowgen": {
+    "step": "D7",
+    "parts": [
+     {
+      "part": "full_name",
+      "kind": "owner_row",
+      "image": "OVL_MENU_APP",
+      "base_va": "0x08A544E0",
+      "stride": 4,
+      "index_base": 0,
+      "fmt": "<I",
+      "fields": [
+       "row.oq_name"
+      ],
+      "max_owner": 34,
+      "empty": "00000000"
+     },
+     {
+      "part": "banner",
+      "kind": "owner_row",
+      "image": "OVL_MENU_APP",
+      "base_va": "0x08A6B394",
+      "stride": 2,
+      "index_base": 0,
+      "fmt": "<H",
+      "fields": [
+       "row.oq_banner"
+      ],
+      "max_owner": 34,
+      "empty": "d664",
+      "empty_note": "vanilla owners 33/34 hold the Feral Chaos placeholder 25814 (writable)"
+     },
+     {
+      "part": "party_row",
+      "kind": "owner_row",
+      "image": "OVL_MENU_APP",
+      "base_va": "0x08A6CAD0",
+      "stride": 6,
+      "index_base": 0,
+      "fmt": "<HHH",
+      "fields": [
+       "row.oq_row.*"
+      ],
+      "max_owner": 34,
+      "empty": "ffffffffffff"
+     },
+     {
+      "part": "face_pair",
+      "kind": "fixed_slots",
+      "image": "OVL_MENU_APP",
+      "base_va": "0x08A637BC",
+      "stride": 4,
+      "slots": 1,
+      "fmt": "<HH",
+      "fields": [
+       "row.oq_face_layout",
+       "row.oq_face_pic"
+      ],
+      "when_feature": "OQ_FACE",
+      "empty": "ffffffff",
+      "full": "one extra (layout, picture) pair only (0x08A637C0 is a referenced table): OQ_PAIR table + builder loop (P2.3 C7)",
+      "overflow": "superseded",
+      "superseded_by": "OXT OQ_PAIR u32[2] (owners 33, 34; p23_lookups.py, P2.3 oqface): this R4 pair word is unread since P2.3, kept for byte identity"
+     }
+    ],
+    "written": "2026-10-20 P2.3 rowgen helper (tools/pkg/rowgen.py; P2.3 Q10)"
+   },
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.3 step 1",
+    "note": "notes/phase2/P2.3-rowgen.md",
+    "detail": "rowgen D7."
+   },
+   "phase3": {
+    "state": "move",
+    "task": "P3.3",
+    "detail": "T14: full name / party rows / picker / face handles"
+   }
   },
   {
    "id": "oq_full_names",
@@ -3338,7 +5242,18 @@
    "notes": "",
    "refs": [
     "notes/dlc-phase1.md RR-18"
-   ]
+   ],
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.8 E2",
+    "note": "notes/phase2/P2.8-build.md",
+    "detail": "codec text.v1."
+   },
+   "phase3": {
+    "state": "fits-63",
+    "task": null,
+    "detail": "oq_name = owner + 89"
+   }
   },
   {
    "id": "grwp",
@@ -3373,14 +5288,44 @@
    "refs": [
     "notes/dlc-phase1.md Vita test",
     "docs/PHASE1-PLAN.md RR-22"
-   ]
+   ],
+   "rowgen": {
+    "step": "D12",
+    "parts": [
+     {
+      "part": "row",
+      "kind": "grid_append",
+      "ns": "pkg:general_archive/main/main.bin!system.bin!grwp",
+      "row_size": 28,
+      "fmt": "<HH",
+      "fields": [
+       "@index",
+       "row.owner"
+      ],
+      "tail_from_owner": "install.grwp_copy_owner",
+      "max_rows": 64
+     }
+    ],
+    "written": "2026-10-20 P2.3 rowgen helper (tools/pkg/rowgen.py; P2.3 Q10)"
+   },
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.3 step 1",
+    "note": "notes/phase2/P2.3-rowgen.md",
+    "detail": "rowgen D12 (generated, never stored in a package)."
+   },
+   "phase3": {
+    "state": "fits-63",
+    "task": null,
+    "detail": "64 rows"
+   }
   },
   {
    "id": "menu_clock",
    "name": "CPU clock in title + menus: 333/333/166 instead of the game's 222/222/111 (code)",
    "category": "special-case",
    "kind": "code-site",
-   "where": "EBOOT FUN_08860df8 (boot clock read, 2 words -> j 0x08860E3C) + FUN_08860e78 (menu setter, 3 li words) via scePower_469989ad",
+   "where": "EBOOT FUN_08860df8 (boot clock read, 2 words -> a jump to 0x08860E3C) + FUN_08860e78 (menu setter, 3 constant loads) via scePower_469989ad",
    "row_size": "n/a",
    "index_base": "n/a (not per owner)",
    "capacity": {
@@ -3405,7 +5350,569 @@
    "notes": "Vita menu lag (test354, 2026-10-20): Adrenaline's CPU 333 does not reach the plain-EBOOT disc, so the game sets it itself. Lesson: never rely on CFW clock settings.",
    "refs": [
     "notes/dlc-phase1.md Vita menu lag"
-   ]
+   ],
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.8 E1",
+    "note": "notes/phase2/P2.8-build.md",
+    "detail": "engine base for every roster (Mat Q-P28-M1)."
+   },
+   "phase3": {
+    "state": "engine",
+    "task": null,
+    "detail": "unchanged"
+   }
+  },
+  {
+   "id": "opp_info_name",
+   "name": "Opponent Info / battle-loading name index per owner (battle overlay)",
+   "category": "table",
+   "kind": "data",
+   "where": "battle overlay 0x08AFB6E8 + 8*owner + 4*variant (s32 name index into the 63-name list, variant 1 = manikin; -1 = no name); readers 0x08AF90DC (Quick Battle 'Opponent Info' Target name, FUN_0887b3ec group 1 at 0x08AF911C) and 0x08AF9DB0 (owner at obj +0x5C, variant 0, group 1)",
+   "row_size": "8 B (2 x s32)",
+   "index_base": "owner",
+   "capacity": {
+    "max_rows": 35,
+    "used_rows": 34,
+    "free_rows": "1 (owner 34 row reserved, -1/-1)"
+   },
+   "covers": "0..32 vanilla (0 = -1), 33 + 34 = -1",
+   "owner_max_data_only": 34,
+   "owner34": "OK with a name-list entry 64 (+ text in group 1 of the loaded pack); row 0x08AFB7F8",
+   "sora_today": {
+    "scripts": [
+     "spot33_oppinfo.py"
+    ],
+    "what": "row 33 (0x08AFB7F0) = (63, 63) = 'Sora' (name entry 63 from spot33_ownername)"
+   },
+   "new_fighter": {
+    "needs": "one row (name index) + the name-list entry; missing row = blank name, no crash",
+    "type": [
+     "data row"
+    ]
+   },
+   "phase2_target": "registry lookup",
+   "notes": "RR-22 item 5 (2026-10-20): drawn by the battle overlay (loaded over the menu overlay base after Enter Battle), so the menu-overlay decompile shows other code at these VAs. Same 63-name list as name_index_eboot / scenario_names but its own copy of the owner map.",
+   "refs": [
+    "notes/dlc-phase1.md RR-22 item (5)",
+    "docs/PHASE1-PLAN.md RR-22"
+   ],
+   "rowgen": {
+    "step": "D6",
+    "parts": [
+     {
+      "part": "row",
+      "kind": "owner_row",
+      "image": "OVL_BATTLE_APP",
+      "base_va": "0x08AFB6E8",
+      "stride": 8,
+      "index_base": 0,
+      "fmt": "<ii",
+      "fields": [
+       "row.name_index",
+       "install.manikin_name"
+      ],
+      "max_owner": 34,
+      "empty": "ffffffffffffffff"
+     }
+    ],
+    "written": "2026-10-20 P2.3 rowgen helper (tools/pkg/rowgen.py; P2.3 Q10)"
+   },
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.3 step 1 + P2.7",
+    "note": "notes/phase2/P2.7-capacity.md",
+    "detail": "rowgen D6; row 34 is the last."
+   },
+   "phase3": {
+    "state": "move",
+    "task": "P3.3",
+    "detail": "T12 (2 refs)"
+   }
+  },
+  {
+   "id": "engine_base",
+   "name": "Engine base code words (P2.8 engine package, roster-independent)",
+   "category": "special-case",
+   "kind": "code-site",
+   "where": "EBOOT / OVL_MENU_APP / OVL_BATTLE_APP: every engine word of the tested engine disc that is not the module loader (extra_prx), menu_clock or installer-generated (tools/pkg/rostergen.py); old = clean words. packages/engine/patches/engine_base.json, made by tools/pkg/engine/make_engine_pkg.py",
+   "row_size": "words",
+   "index_base": "n/a (not per owner)",
+   "capacity": {
+    "max_rows": null,
+    "used_rows": null,
+    "free_rows": "n/a"
+   },
+   "covers": "all owners (global)",
+   "owner_max_data_only": null,
+   "owner34": "nothing needed (engine)",
+   "sora_today": {
+    "scripts": [
+     "tools/pkg/engine/make_engine_pkg.py"
+    ],
+    "what": "P2.4 stubs + P2.3 names / lookups + P2.5 save records + P2.7 grid code, frozen from dumps/ULUS10566-P27-capacity.iso"
+   },
+   "new_fighter": {
+    "needs": "nothing",
+    "type": []
+   },
+   "phase2_target": "engine",
+   "notes": "2026-10-22 P2.8 build helper (notes/phase2/P2.8-build.md): one patch file of the engine package; the installer applies it before the generated words.",
+   "refs": [
+    "notes/phase2/P2.8-build.md",
+    "notes/phase2/P2.8-sora-package.md §2.1"
+   ],
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.8 E1",
+    "note": "notes/phase2/P2.8-build.md",
+    "detail": "engine package patch file (old = clean words)."
+   },
+   "phase3": {
+    "state": "engine",
+    "task": "P3.3",
+    "detail": "2.8.0 adds the pointer slots"
+   }
+  },
+  {
+   "id": "visibility_gate",
+   "name": "Visibility gate on the unlock walkers (P2.8 E6, engine package 2.5.1)",
+   "category": "special-case",
+   "kind": "code-site",
+   "where": "EBOOT FUN_088D5AC8 0x088D5C14 + FUN_088D5CE8 0x088D5DD8 (jal GATE_A / GATE_B) + 32 words in the dead jump table 0x089D1FB4-0x089D2034; packages/engine/patches/visibility_gate.json, written by tools/pkg/engine/patches/p29_gate.py; old = clean words",
+   "row_size": "words",
+   "index_base": "n/a (not per owner)",
+   "capacity": {
+    "max_rows": null,
+    "used_rows": null,
+    "free_rows": "20 clean words left in the dead jump table (0x089D2034-0x089D2084)"
+   },
+   "covers": "every owner >= 33 (REG_ROW)",
+   "owner_max_data_only": null,
+   "owner34": "nothing needed (generic: listed when its registry row exists)",
+   "sora_today": {
+    "scripts": [
+     "tools/pkg/engine/patches/p29_gate.py"
+    ],
+    "what": "Sora listed only with his EXTRA.REG row"
+   },
+   "new_fighter": {
+    "needs": "nothing",
+    "type": []
+   },
+   "phase2_target": "engine",
+   "notes": "2026-10-22 P2.9 helper (notes/phase2/P2.9-build.md): a package owner is listed in the select / customize / assist lists and the unlocked mask only when the registry has a row for exactly that owner; module or registry missing -> vanilla lists. Host test tools/pkg/engine/test/run_p29_test.py.",
+   "refs": [
+    "notes/phase2/P2.9-build.md",
+    "notes/phase2/P2.1-review.md §2.1"
+   ],
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.9 E6",
+    "note": "notes/phase2/P2.9-build.md",
+    "detail": "engine 2.5.1 and later."
+   },
+   "phase3": {
+    "state": "fits-63",
+    "task": null,
+    "detail": "E6 gate: REG_ROW 33..63"
+   }
+  },
+  {
+   "id": "menu_picture_pool",
+   "name": "Menu picture object pool (pictures loaded per menu scene)",
+   "category": "capacity",
+   "kind": "runtime-pool",
+   "where": "menu object *(u32)0x089D7830 (= 0x08B87E7C): constructor FUN_088D11C8 FUN_08993560(this + 0x3D11 * 4, 0x10E objects, 0x14 B), free list head this + 0x1095C, used tail + 0x10960; taken by FUN_088D2980 (one object per non-empty picture of every pack the scene loads), FUN_088D01E4, FUN_088D0370, FUN_088DAE0C ...",
+   "row_size": "20 B per object",
+   "index_base": "n/a",
+   "capacity": {
+    "max_rows": 270,
+    "used_rows": "per scene",
+    "free_rows": "Sora installed: Quick Battle grid 2, OQ editor ~6, Story Mode top 32, main menu 247 (P2.9 measurement)",
+    "max_rows_engine_2_7_0": 526,
+    "scene_pools": "Artifacts / network 730, Museum collection + theater 480, multiplayer lobby 430 (the scene installs its own pool via the manager hook words +0x10964/8/C while open)",
+    "pack_buffers": "separate limit: one load buffer per scene (Quick Battle 0xE1000 = 98,976 B left in free_battle gim_3 with Sora); notes/phase2/P2.14-picture-pool.md §3-§4, Phase 3 P3.9"
+   },
+   "covers": "all owners (global)",
+   "owner_max_data_only": null,
+   "owner34": "a fighter that adds its own Quick Battle pictures overflows it (crash PC 0x088DE140); the test fighter reuses Cloud's pictures (registry install.picture_owner 13)",
+   "sora_today": {
+    "scripts": [],
+    "what": "Sora's 6 Quick Battle pictures use 6 of the 8 free objects"
+   },
+   "new_fighter": {
+    "needs": "own pictures: engine >= 2.7.0 (526 objects; a fighter adds ~6 to Quick Battle / OQ, so 12 more fighters need ~340) + room in the scene pack buffers (P3.9); or reused vanilla pictures (registry install.picture_owner)",
+    "type": [
+     "code generalisation"
+    ]
+   },
+   "phase2_target": "engine",
+   "notes": "2026-10-22 P2.9 helper (notes/phase2/P2.9-build.md §3.1): found by the first two-fighter disc crashing in Quick Battle. 2026-10-22 P2.14 helper (notes/phase2/P2.14-picture-pool.md): ring of {object, next} nodes rebuilt once at boot by FUN_088CE968 (after EXTRA.PRX loads); engine 2.7.0 chains 256 extra objects (module, 7 KB) and 16 EBOOT words in FUN_088CE968 0x088CEC3C-0x088CEC83 splice them in (POOL_HEAD 0x089A8B4C / POOL_LAST 0x089A8B50); no taker / giver changed. Module missing -> 270 (vanilla).",
+   "refs": [
+    "notes/phase2/P2.9-build.md",
+    "notes/dlc.md §F 24",
+    "notes/phase2/P2.14-picture-pool.md"
+   ],
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.14",
+    "note": "notes/phase2/P2.14-picture-pool.md",
+    "detail": "270 -> 526 picture objects in engine 2.7.0 (packages/engine-2.7.0); making it the default engine package is Mat's call. Picture-file buffers = Phase 3 P3.9."
+   },
+   "phase3": {
+    "state": "engine",
+    "task": null,
+    "detail": "engine 2.7.0: 526 objects (P2.14)"
+   }
+  },
+  {
+   "id": "picture_pool_splice",
+   "name": "Bigger menu picture pool: ring splice in the menu-manager set-up (P2.14, engine package 2.7.0)",
+   "category": "special-case",
+   "kind": "code-site",
+   "where": "EBOOT FUN_088CE968 0x088CEC3C-0x088CEC83 (18 words, 16 change): the ring stores + 'if POOL_HEAD (0x089A8B4C) != 0: node 270 next = POOL_HEAD, *(POOL_LAST 0x089A8B50) + 4 = node 1'; packages/engine-2.7.0/patches/picture_pool_splice.json, written by tools/pkg/engine/patches/p214_pool.py; old = clean words",
+   "row_size": "words",
+   "index_base": "n/a (not per owner)",
+   "capacity": {
+    "max_rows": null,
+    "used_rows": null,
+    "free_rows": "4 nop words left at 0x088CEC74-0x088CEC83"
+   },
+   "covers": "all owners (global)",
+   "owner_max_data_only": null,
+   "owner34": "nothing needed (generic: the module adds 256 objects for every scene)",
+   "sora_today": {
+    "scripts": [
+     "tools/pkg/engine/patches/p214_pool.py"
+    ],
+    "what": "no owner number"
+   },
+   "new_fighter": {
+    "needs": "nothing (engine >= 2.7.0)",
+    "type": []
+   },
+   "phase2_target": "engine",
+   "notes": "2026-10-22 P2.14 helper: the capacity entry is menu_picture_pool; module side tools/pkg/engine/extra/pool/ (pool_start). POOL_HEAD 0 (no module / older module) = the vanilla ring (host test: byte-identical set-up).",
+   "refs": [
+    "notes/phase2/P2.14-picture-pool.md"
+   ],
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.14",
+    "note": "notes/phase2/P2.14-picture-pool.md",
+    "detail": "16 EBOOT words in engine 2.7.0; POOL_HEAD 0 = vanilla ring."
+   },
+   "phase3": {
+    "state": "engine",
+    "task": null,
+    "detail": "unchanged"
+   }
+  },
+  {
+   "id": "assist_picker_order",
+   "name": "Assist picker order (which owners the assist picker can list)",
+   "category": "table",
+   "kind": "data",
+   "where": "menu overlay 0x08AE45FA: s16 owners in display order, 0-terminated, read by the picker builder (menu FUN at ~0x08AE4400: for each listed owner that is also in the available list (FUN_08af4374) and passes FUN_08ae24c4) for at most 0x23 entries",
+   "row_size": "s16",
+   "index_base": "display order",
+   "capacity": {
+    "max_rows": 34,
+    "used_rows": 33,
+    "free_rows": "1 (index 33 = owner 34; index 34 stays the 0 end, 0x08AE463E; 0x08AE4640 = other data)"
+   },
+   "covers": "owners 1..33 (33 = Aerith's assist slot, now Sora)",
+   "owner_max_data_only": null,
+   "owner34": "append (install.assist_picker 'append'; the last free row)",
+   "sora_today": {
+    "scripts": [],
+    "what": "nothing (owner 33 is in the vanilla table)"
+   },
+   "new_fighter": {
+    "needs": "install.assist_picker 'append' when the package has an assist (assist.bin row, assist.v1)",
+    "type": [
+     "data row"
+    ]
+   },
+   "phase2_target": "registry lookup",
+   "notes": "2026-10-22 P2.15 helper (notes/phase2/P2.15-shared-tables.md): runtime finding: an owner with an assist.bin row is still NOT offered as an assist unless it is in this table. Owner 35+ needs the table moved (Phase 3). Generated by tools/pkg/rowgen.py (list_row, optional: packages without the field are skipped, not refused).",
+   "refs": [
+    "notes/phase2/P2.15-shared-tables.md"
+   ],
+   "rowgen": {
+    "step": "D16",
+    "parts": [
+     {
+      "part": "row",
+      "kind": "list_row",
+      "image": "OVL_MENU_APP",
+      "base_va": "0x08AE45FA",
+      "stride": 2,
+      "fmt": "<h",
+      "fields": [
+       "row.owner"
+      ],
+      "slot": "install.assist_picker",
+      "optional": true,
+      "terminator": "0000",
+      "end_va": "0x08AE4640",
+      "full": "index 34 is the last 0 the loop (max 0x23 entries) reads; owner 35+ = move the table (Phase 3)"
+     }
+    ],
+    "written": "2026-10-22 P2.15 shared-tables helper"
+   },
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.15",
+    "note": "notes/phase2/P2.15-shared-tables.md",
+    "detail": "rowgen D16; room for owner 34 only, owner 35+ = Phase 3."
+   },
+   "phase3": {
+    "state": "done",
+    "task": "P3.7",
+    "engine": "2.8.3",
+    "detail": "OTP1 slot 25 ASSIST (ref 0x08AE4370/437C) + picker loop bound 35 -> 40",
+    "notes": "notes/phase3/P3.7-menu-lists.md"
+   }
+  },
+  {
+   "id": "p3_tables",
+   "name": "Engine tables for 64 owners: pointer slots + 64-owner code words (Phase 3 P3.3, engine package 2.8.0)",
+   "category": "special-case",
+   "kind": "code-site",
+   "where": "EBOOT OTP1 pointer-slot directory 0x089C2028 (19 slots, disc value = the vanilla table) + H_PIC 0x089C207C-0x089C2094 + NAMEH 0x089A8EBC; 18 vanilla-table lui/addiu pairs (EBOOT / menu / battle) -> lui/lw slot; OXT readers (picture remaps, party slots, setup banner, Records icon, Museum viewer, OQ face reader); name function FUN_088D6254; OQ_BUILD; PKG_REC / OQ has-record on REC_MARK64 / REC_FLAGS64. packages/engine-2.8.0/patches/p3_tables.json, written by tools/pkg/engine/patches/p33_tables.py; old = clean words",
+   "row_size": "words",
+   "index_base": "n/a (not per owner)",
+   "capacity": {
+    "max_rows": 64,
+    "used_rows": null,
+    "free_rows": "TRI tail 8 words (0x089C2120-0x089C2140), OXT spare 2 words, dead jump table 20 words"
+   },
+   "covers": "all owners (global)",
+   "owner_max_data_only": null,
+   "owner34": "nothing new (rows of owners <= 34 are read from the same installed tables)",
+   "sora_today": {
+    "scripts": [
+     "tools/pkg/engine/patches/p33_tables.py"
+    ],
+    "what": "no owner number"
+   },
+   "new_fighter": {
+    "needs": "nothing (engine >= 2.8.0); its rows above 34 come from the EXTRA.REG owner-tables section",
+    "type": []
+   },
+   "phase2_target": "engine",
+   "notes": "2026-10-23 Phase 3 helper: module side tools/pkg/engine/extra/p3/ (otab_prepare / otab_publish); slots at their disc default (no module / module refused) = engine 2.7.0 behaviour for every owner (host test run_p33_test.py). PANEL_SPRITE is not moved (P3.6).",
+   "refs": [
+    "notes/phase3/P3.3-tables64.md"
+   ],
+   "phase2_status": {
+    "state": "done",
+    "by": "P3.3",
+    "note": "notes/phase3/P3.3-tables64.md",
+    "detail": "Phase 3 entry (after Phase 2)."
+   },
+   "phase3": {
+    "state": "engine",
+    "task": "P3.3",
+    "detail": "built 2026-10-23 (engine 2.8.0)"
+   },
+   "otp2": {
+    "engine": "2.8.10",
+    "where": "EBOOT 0x0886FAC0 (dead FUN_0886FAC0): \"OTP2\", count 30, entries = slots 34..63 (spare, 0 until a table uses one)",
+    "module": "extra/p43 otp_ent()",
+    "notes": "notes/stages/S3-design.md §5"
+   }
+  },
+  {
+   "id": "p3_roster_data",
+   "name": "Engine 2.8.0 installer data: OQ list default + 64-owner save-record marks (Phase 3 P3.3)",
+   "category": "table",
+   "kind": "data",
+   "where": "EBOOT 0x089C2094 OQ_LIST (u32 OQ face pairs of owners 33, 34 + 0), 0x089C20A0 REC_MARK64 u8[64], 0x089C20E0 REC_FLAGS64 u8[64]; written by tools/pkg/rostergen.py p3 mode (tools/pkg/engine/patches/p33_tables.py roster_blocks)",
+   "row_size": "u32 / u8",
+   "index_base": "owner",
+   "capacity": {
+    "max_rows": 64,
+    "used_rows": null,
+    "free_rows": null
+   },
+   "covers": "owners 0..63",
+   "owner_max_data_only": null,
+   "owner34": "nothing new (rows of owners <= 34 are read from the same installed tables)",
+   "sora_today": {
+    "scripts": [
+     "tools/pkg/engine/patches/p33_tables.py"
+    ],
+    "what": "no owner number"
+   },
+   "new_fighter": {
+    "needs": "nothing (engine >= 2.8.0); its rows above 34 come from the EXTRA.REG owner-tables section",
+    "type": []
+   },
+   "phase2_target": "engine",
+   "notes": "2026-10-23 Phase 3 helper: module side tools/pkg/engine/extra/p3/ (otab_prepare / otab_publish); slots at their disc default (no module / module refused) = engine 2.7.0 behaviour for every owner (host test run_p33_test.py). PANEL_SPRITE is not moved (P3.6).",
+   "refs": [
+    "notes/phase3/P3.3-tables64.md"
+   ],
+   "phase2_status": {
+    "state": "done",
+    "by": "P3.3",
+    "note": "notes/phase3/P3.3-tables64.md",
+    "detail": "Phase 3 entry (after Phase 2)."
+   },
+   "phase3": {
+    "state": "grow",
+    "task": "P3.3",
+    "detail": "64 entries"
+   }
+  },
+  {
+   "id": "acas",
+   "name": "CPU random assist (acas)",
+   "category": "table",
+   "kind": "data",
+   "where": "main.bin -> system.bin acas (16-B rows: s16 owner, s16 flag, u32 style mask, u64 main-fighter mask)",
+   "row_size": "16 B",
+   "index_base": "owner (row field)",
+   "capacity": {
+    "max_rows": 31,
+    "used_rows": 31,
+    "free_rows": "append (codec acas.v1)"
+   },
+   "covers": "owners 1..63 (row field)",
+   "owner_max_data_only": null,
+   "owner34": "one row (owner 34, flag = its unlock flag 3200) through acas.v1",
+   "sora_today": {
+    "scripts": [],
+    "what": "Sora has no acas row (only an assist.bin row)"
+   },
+   "new_fighter": {
+    "needs": "one acas row (codec acas.v1)",
+    "type": [
+     "data row"
+    ]
+   },
+   "phase2_target": "append",
+   "notes": "2026-10-23 Phase 3 helper: entry added on the P2.18 suggestion (§8.3); readers FUN_088b4f9c / FUN_088b50a4; the row flag = the package's unlock flag (a locked fighter is never picked)",
+   "refs": [
+    "notes/phase2/P2.18-string-codecs.md"
+   ],
+   "phase2_status": {
+    "state": "done",
+    "by": "P2.18",
+    "note": "notes/phase2/P2.18-string-codecs.md",
+    "detail": "codec acas.v1; packages may use rows/acas.json"
+   },
+   "phase3": {
+    "state": "fits-63",
+    "task": null,
+    "detail": "owner-keyed rows"
+   }
+  },
+  {
+   "id": "mapentry",
+   "name": "Stage list (mapentry)",
+   "category": "table",
+   "kind": "data",
+   "where": "main.bin mapentry.bin; RAM buffer 0x09B49220 (169 rows) or the MAPENTRY slot buffer (255 rows, engine >= 2.8.7); bsearch by u32 map id (FUN_08897138)",
+   "row_size": "92 B (0x5C)",
+   "index_base": "map id (sorted u32)",
+   "capacity": {
+    "max_rows": 169,
+    "used_rows": 168,
+    "free_rows": 1
+   },
+   "covers": "stages, not owners",
+   "owner_max_data_only": null,
+   "owner34": "not per owner",
+   "new_fighter": {
+    "needs": "nothing (stage packages add rows: S2)",
+    "type": [
+     "data row",
+     "id allocation"
+    ]
+   },
+   "notes": "S2 stage packages add one row each (grid-id.v1 add, raw_from the base stage's clean row, set the new id); the loader FUN_08897190 (engine 2.8.7) takes 255 rows in the module buffer. notes/stages/S0-research.md, S1-design.md, S2-design.md",
+   "phase3": {
+    "state": "built",
+    "task": "S1 / S2",
+    "engine": "2.8.7",
+    "detail": "MAPENTRY slot 31 (ZERO record 255 rows with stage packages)"
+   }
+  },
+  {
+   "id": "stage_names",
+   "name": "Stage names (text)",
+   "category": "text",
+   "kind": "text",
+   "where": "the same 75-entry group in 8 text packs: text/EN/mess_pk_chara_select_0.bin #1, creation_room #2 (Original Quest editor), dungeon #1, loading #3 (battle loading screen), md_list #3, story_mode #11, update_list #1, worldmap #6; id = mapentry +0x4A (0-based: id 63 = entry 64 = Order's Sanctuary)",
+   "row_size": "text entry",
+   "index_base": "text id",
+   "capacity": {
+    "max_rows": 75,
+    "used_rows": 75,
+    "free_rows": 0
+   },
+   "covers": "stages",
+   "owner_max_data_only": null,
+   "owner34": "not per owner",
+   "new_fighter": {
+    "needs": "nothing",
+    "type": [
+     "text"
+    ]
+   },
+   "notes": "S2.1 stage packages add one entry each at 75 + map id - 215 in ALL 8 groups (text.v1 add) and set the copied mapentry row's +0x4A. Runtime 2026-10-24: OQ editor list and the battle loading screen show the own name; the Quick Battle stage list shows a sprite frame (the base stage's), not this text. Lesson notes/dlc.md F36 (2 of 8 packs written = empty line in the OQ editor).",
+   "phase3": {
+    "state": "built",
+    "task": "S2.1",
+    "engine": "2.8.7",
+    "detail": "runtime PASS on engine 2.8.9 (disc P42c)"
+   }
+  },
+  {
+   "id": "stage_files",
+   "name": "Stage files (own-code stages)",
+   "category": "file",
+   "kind": "iso-file",
+   "where": "PACKAGE.BIN map/<code>.gmo, map/<code>.id, map/maparc_<code>_1..3.mpk (found by name hash)",
+   "row_size": "file",
+   "index_base": "stage code",
+   "capacity": {
+    "max_rows": null,
+    "used_rows": null,
+    "free_rows": null
+   },
+   "covers": "stages",
+   "owner_max_data_only": null,
+   "owner34": "not per owner",
+   "new_fighter": {
+    "needs": "nothing",
+    "type": [
+     "file"
+    ]
+   },
+   "notes": "S3 own-code stage packages: copies of the base stage's files made at install time (clean_copy; stage_rename renames the code inside the map packs and the map_sound_param row). notes/stages/S3-design.md",
+   "phase3": {
+    "state": "built",
+    "task": "S3",
+    "engine": "2.8.9",
+    "detail": "runtime + strict PASS (disc P42c): map 217 code dwn01 loads its own renamed files, music bit 19, no stage save rows; 2.8.10: stage controller, replay description index and per-stage rewards look the code up as the base code (ALIAS), runtime PASS (disc P43)"
+   }
   }
- ]
+ ],
+ "phase3": {
+  "owner_max": 45,
+  "owner_table": 64,
+  "decided": "Mat M1 2026-10-22 (owners up to 45, tables for 64)",
+  "registry": "tools/dlc/registry.py OWNER_MAX / OWNER_TABLE / PHASE3 / ENGINE_PHASE3",
+  "note": "notes/phase3/P3.2-owner-range.md",
+  "owner_ceiling": {
+   "value": 61,
+   "decided": "2026-10-23 Mat Q-P38-1 (a): keep every statistic, 2,460 B per owner in the packed save, 8 friend cards always kept; owners 62 / 63 refused (registry.OWNER_CEILING); tables stay sized for 64",
+   "notes": "notes/phase3/P3.8-save-v2.md"
+  }
+ }
 }

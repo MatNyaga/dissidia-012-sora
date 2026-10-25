@@ -2,16 +2,15 @@
 
 This spec describes a **package**: one folder with everything a fighter adds to the clean game. It is part of
 Phase 1 (see the [roadmap](ROADMAP.md)). Format 1.1 (§16) adds identity keys, the registry inside the package and
-the engine package for layout C (Phase 2 task P2.8, **in progress**). Nothing here touches an ISO.
+the engine package for layout C (Phase 2 task P2.8, built 2026-10-22). Nothing here touches an ISO.
 
-Some tools named here are in the private working project and not published yet:
-[list](REPRODUCIBILITY.md#phase-2-tools-not-in-this-snapshot).
-
+- **Two versions:** 1.0 (§1-§15, layouts A and B, the release-1.0 path) and 1.1 (§16, layout C on the engine package,
+  built in P2.8 on 2026-10-22).
 - Machine-readable parts: `tools/pkg/schema/` (manifest / rows / patches / order schemas + `spaces.json`).
 - Checker: `python3 -I tools/pkg/validate.py PKG [PKG ...]`. Sealer: `python3 -I tools/pkg/pkgformat.py seal PKG`.
 - Extractor and installer (since the 20 October 2026 refresh): `tools/pkg/extract.py`, `install.py`,
-  `containers.py`, `pkgapply.py` and `code_sites.json` (see §15). The small worked example (`tools/pkg/examples/mini/`,
-  dummy data) is not in this snapshot.
+  `containers.py`, `pkgapply.py` and `code_sites.json` (see §15). Worked example (dummy data): `tools/pkg/examples/mini/`.
+- Making a new package: [modding/MAKE-A-FIGHTER.md](modding/MAKE-A-FIGHTER.md). Words: [learn/GLOSSARY.md](learn/GLOSSARY.md).
 
 Phase 1 task labels used below: **P1.2** extractor (reference build minus clean disc → package), **P1.3** installer
 in layout A (rows added to the game's own index), **P1.4** engine module, **P1.5** installer in layout B (the game's
@@ -26,15 +25,14 @@ A **package** is one folder that holds everything one fighter (or the engine) ad
 - `files/` — whole files it adds or replaces (its battle file, models, voice bank, music …);
 - `rows/` — small edits inside **shared** game files (one row of the ability table, a subtitle, a voice-list row in
   another fighter's list …), one JSON file per table, named by the table's id in `tools/dlc/owner_tables.json`;
-- `patches/` — code words for today's "if owner is 33" special cases (layout A; Phase 2 replaces them);
+- `patches/` — code words for the old "if owner is 33" special cases (format 1.0, layout A; a format 1.1 fighter
+  carries none, the engine package holds the shared code);
 - `order.json` — only where the order of appended rows matters;
-- a `features` block — the switches and numbers the Phase-2 engine registry will read (Reflect guard, EX speed,
-  burst controller, item effects …).
+- a `features` block — the switches and numbers for the engine registry (Reflect guard, EX speed, burst
+  controller, item effects …); in format 1.1 a `registry.json` file replaces it (§16.1).
 
 The installer (P1.3/P1.5) reads clean ISO + packages and writes a new ISO. The validator proves a package is
 complete and consistent before anything is built, and that several packages don't take the same numbers.
-
-Making a new package: [modding/MAKE-A-FIGHTER.md](modding/MAKE-A-FIGHTER.md).
 
 ## 1. Folder layout
 ```
@@ -67,8 +65,8 @@ Nothing else may be in the folder (the validator rejects stray files; READMEs li
    (target, lower-case path) order at 2048-byte sector alignment. Same inputs → same output ISO sha256.
 
 ## 3. Versioning
-- `format_version` = `"MAJOR.MINOR"` in the manifest and in every rows/patches/order file. Current: **1.0** (layouts A/B,
-  release 1.0) and **1.1** (layout C, the engine; §16).
+- `format_version` = `"MAJOR.MINOR"` in the manifest and in every rows/patches/order file. Current: **1.0** (layouts
+  A/B, release 1.0) and **1.1** (layout C, the engine; §16, built 2026-10-22).
 - **Minor** bump = additive only (new optional field, new allocation space in `spaces.json`, new `produce` transform).
   A validator/installer of 1.x refuses files newer than its own minor (no silent ignoring of fields it does not know).
 - **Major** bump = incompatible; new schema `$id`, old packages are converted by a tool, never reinterpreted.
@@ -155,14 +153,20 @@ are plain 0..65535 are generic until P1.2 confirms tighter ones (`fep_id` 0..163
 | `voice_line` | `voice_subtitles` | int | global | – | 0..1205 (warn) |
 
 The owner number and key are top-level fields (unique across packages), not allocations.
-For Sora the entries are e.g. `objentry_id` 1187, 1436, 1437, 1457..1459 (+ assist rows),
+**Picking the numbers (P2.6, 2026-10-22):** `python3 -I tools/pkg/allocate.py plan --owner N` gives a new package a
+clash-free set from fixed per-owner rules, and `allocate.py check PKG ...` checks a set of packages
+([notes/phase2/P2.6-allocator.md](../notes/phase2/P2.6-allocator.md)). Save flags of packages #2 and later come from the
+pool **3200-3295** (8 flags per owner: unlock first, then the Museum / icon "viewed" flags; owners 34-45); a flag that
+the game itself reads or writes, or that is set on a 100 % save, is never given out. Sora (package #1) keeps his
+release-1.0 numbers.
+For Sora (P1.2) the expected entries are e.g. `objentry_id` 1187, 1436, 1437, 1457..1459 (+ assist rows),
 `save_flag` 925 (unlock) / 1263..1270 (KH2 music and icon purchases) / 2993 (icon viewed) / 3681 (viewed),
 `museum_record` 35, `museum_icon` 414..417, `item_id` 678..681, `sound_bank` 219000/219100, `voice_line` 1000..1143
 + vs lines, `battle_tips_row` 201, `name_index` 63, `record_slot` 24, `cmd_record` 0x2100..0x2116 — the extractor
-derives the real lists from R0. (`owner_tables.json` in this snapshot still lists the older flag numbers.)
+derives the real lists from R0; these numbers come from `owner_tables.json` `sora_today`.
 **Lesson:** Sora's first music and icon flags (1249..1254) turned out to be flags the game itself sets for level
-milestones, so they were moved to 1263..1270. A new package must avoid every number the game's own code writes,
-not just the ones its data tables use.
+milestones, so they were moved to 1263..1270 (RR-08, 2026-10-18). A new package must avoid every number the game's
+own code writes, not just the ones its data tables use.
 
 ## 7. rows/<owner_tables id>.json
 ```json
@@ -314,6 +318,7 @@ with the same numbers — all reported).
 ## 14. Open points from the first draft
 
 Written before the extractor existed; newer tools settle some of these.
+
 - Exact row sizes / key fields / codecs per table (the example's `ablt_rows` row size 8 is a dummy).
 - Whether subtitle ids always equal voice line ids (then `subtitle` can be dropped in a minor bump).
 - Tight limits for `fep_id`, `sound_bank`, `picture_number` per pack, catalog tabs.
@@ -380,20 +385,16 @@ apply), `tools/pkg/pkgapply.py` (in-memory apply + verify), `tools/pkg/code_site
   rows (no stop-gap needed for Sora); subtitle vs voice line not separated (allocations list `voice_line` only);
   `eboot_plain` lives in the Sora manifest until the engine package exists (then it moves there).
 
-## 16. v1.1 — identity keys, registry in the package, engine package (built in P2.8 step E2)
+## 16. v1.1 — identity keys, registry in the package, engine package (built in P2.8 step E2: `tools/pkg/containers.py`, `tools/pkg/pkg11.py convert`, `packages/sora-C`)
+Status: **built 2026-10-22** (design 2026-10-21). This section is the design; §16.1 "As built" wins where they differ.
 Design: [notes/phase2/P2.8-sora-package.md](../notes/phase2/P2.8-sora-package.md) §2-§3 (prototype codecs
-`tools/pkg/p28_codecs.py prove`, 82/82 PASS). Designed 2026-10-21; built in P2.8 step E2 on 2026-10-22 (`tools/pkg/containers.py`, `tools/pkg/pkg11.py convert`,
-`validate.py` rules, the package `packages/sora-C`; P2.8 as a whole is still **in progress**). Where this design and
-the build differ, §16.1 "As built" wins;
+`tools/pkg/p28_codecs.py prove`, 82/82 PASS). Built in P2.8 step E2 (`tools/pkg/containers.py`, `validate.py` rules);
 v1.0 packages (`packages/sora-R4`) stay readable; a 1.1 package is re-extracted (`packages/sora-C`), not converted
 in place. Minor bump: a 1.0 installer refuses 1.1 files (§3).
 - **`registry` field** (manifest): path of the package's registry source (`"registry": "registry.json"` = today's
   `tools/dlc/registry/<id>.json`: row, behaviours, items, flags, install.*). It is the one source; `features` with
-  `transitional_patches` (§11) goes away. Install fields added in P2.7: `install.title_call {sqe, ddd, days}` (the
-  caller index is derived per roster), `install.qb_row: "append"` (the fighter gets a character-grid row of its own,
-  GRD1 row 33), `install.uicn` (its entry count drives the size of the uicn buffer).
-- **Codecs with identity keys** (design: `codec` + `key_fields` per rows file; as built the codec sits on each row and
-  carries the `.v1` names below, §16.1):
+  `transitional_patches` (§11) goes away.
+- **Codecs with identity keys** (`codec` + `key_fields` per rows file):
   | codec | tables | key fields |
   |---|---|---|
   | `odir.v1` | owner directories (amas, chrl): header 16 B (count @8), rows sorted by owner, data region kept, new lists appended | `owner` (one keyed row = the owner's whole list) |
@@ -403,27 +404,32 @@ in place. Minor bump: a 1.0 installer refuses 1.1 files (§3).
   | `positional.v1` | grids where the index is the id (bgm_entry = BGM id, item = id − 1, uicn, jobp, collection_param sections, eqpm preset) | the allocated id (gap filler for an absent lower package: open, P2.8 §3.3) |
   | `append.v1` | append lists (VOLD lists: one row per other fighter) | (`owner`, `k`), merged in owner order |
   | `pak-fill.v1` | picture packs | absolute picture id from the `picture_number` allocation |
-  brai seco and the string tables (ability / item / item_help / bgm_name / battle_voice_name, manual / command_list /
-  update_list params, assist) have no identity codec yet: as built they are `bytes.v1` rows with one editor per node;
-  identity codecs for them are still to build (P2.9 / E8).
+  | `bytes.v1` | every other bytes leaf (brai seco, the string tables ability / item / item_help / bgm_name / battle_voice_name, manual / command_list / update_list params, assist) | byte offset in the clean node; **sole editor** (one package per node) |
+  Identity codecs for the `bytes.v1` tables: **built for brai seco, assist and the PP Catalog in P2.15** (`seco.v1`,
+  `assist.v1`, `catalog.v1`, §16.4); still to build for the string tables (ability / item / item_help / bgm_name /
+  battle_voice_name) and the manual / command_list params (one package per node until then).
 - **Derived, never stored:** counts, offsets / offset tables, final row indexes, picture-pack fillers (size-0 entries
   that keep ids contiguous), sort order. Rows of `img:` data tables that rowgen generates (G5) are not stored either
   (installer: `rowgen.generate(roster)`, `p23_lookups.tables(roster)`, `panel_tex`).
 - **Layout pins** (§15) = **sole editor only**: a pin applies when its package is the only editor of that container;
-  with two editors the installer re-encodes canonically and reports it (Sora-only discs stay byte-identical; Mat
-  decided Q-P28-M2 = yes).
-- **`set: transitional`** (patches, §8): owner-specific code that a later engine task retires (designed for
-  Sora's `save_record_hooks` and `title_call`; P2.5 and P2.7 retired both before the build, so no package uses it). It carries an **exclusive claim**: a second package touching the same words is an
+  with two editors the installer re-encodes canonically and reports it (Sora-only discs stay byte-identical).
+  **Mat decided Q-P28-M2 = yes** (2026-10-22): canonical re-pack with two editors; `install.py --pins refuse` is the
+  switch that turns it into an error.
+- **`set: transitional`** (patches, §8): owner-specific code that a later engine task retires (planned for Sora's
+  `save_record_hooks` and `title_call`; P2.5 and P2.7 retired both before the build, so no package uses it). It carries an **exclusive claim**: a second package touching the same words is an
   error. The installer treats it as plain package data.
 - **Engine package** (`kind: engine`, id `engine`, folder `packages/engine`): `produce: eboot_plain`, the file
   `DATA/MODULE/EXTRA.PRX` (engine v2), `patches/engine_base.json` (`set: engine`, the clean-based base words with
   **old = clean words**), the `code_cave` allocations (EBOOT 0x089A8B14–0x089A8F0C, TRI 0x089C1C8C–0x089C2508, jump
-  table 0x089D1FB4–0x089D2084). No owner, no registry row. Fighter packages declare
+  table 0x089D1FB4–0x089D2084; as built 0x089A8B24-0x089A8F0B, 0x089C1C8C-0x089C250F, 0x089D1FB4-0x089D2083). As
+  built it also carries `patches/extra_prx.json` (module loader, 53 words) and `patches/menu_clock.json` (menus at
+  333 MHz, 5 words; **Mat decided Q-P28-M1 = yes** 2026-10-22: in for every roster, `make_engine_pkg.py --no-menu-clock`
+  leaves it out). No owner, no registry row. Fighter packages declare
   `requires: [{"id": "engine", "version": ">=2.5.0"}]`.
 - **Declared reuse:** vanilla ids a package reuses are declared in its allocations (`role: reused_rows`, flags
   `reuse_vanilla`) instead of a validator exemption list.
 
-### 16.1 As built (2026-10-22, P2.8 build steps E1-E3; P2.8 in progress)
+### 16.1 As built (2026-10-22, P2.8 build steps E1-E3)
 Source: [notes/phase2/P2.8-build.md](../notes/phase2/P2.8-build.md).
 Plain words: a 1.1 package stores each edit by **what it is** (an owner, a text entry, an id, a picture number), never
 by where it ends up; the installer works out positions, counts and fillers when it builds a disc. Where the design
@@ -440,13 +446,16 @@ above differs from what was built, this section wins.
   | `positional.v1` | grids whose index is the identity: bgm_entry, item, uicn, jobp, collection_param sections | final row index | all adds of all packages must form ONE contiguous block that starts at or before the clean row count (collection_param sec8: row 32 = owner − 1 goes in before the last clean row); a gap = refused (open question: a package owning lower positions is missing) |
   | `append.v1` | VOLD lists (`voice_load_p_*`) | `"owner:k"` | appended after the clean rows in (owner, k) order |
   | `pak-fill.v1` | menu picture pack entries | absolute picture id | size-0 filler entries are derived (never shipped) |
-  | `bytes.v1` | bytes leaves without an identity codec yet (brai seco, ability / item / item_help / bgm_name / battle_voice_name string tables, manual / command_list / update_list params, assist) | byte offset in the clean node (1.0 meaning) | **one editor per ns** (validator error otherwise); identity codecs for these are still to build (P2.9 / E8) |
+  | `bytes.v1` | bytes leaves without an identity codec yet (ability / item / item_help / bgm_name / battle_voice_name string tables, manual / command_list params; brai seco, assist and update_list since P2.15 also have identity codecs, §16.4) | byte offset in the clean node (1.0 meaning) | **one editor per ns** (validator error otherwise); on the three P2.15 nodes one package's `bytes.v1` rows may sit under other packages' identity rows (§16.4 layering) |
   Rows without a codec keep their 1.0 meaning (container members by name, grid replace / patch by clean index, layout
   pins). A 1.1 row without a codec may not add grid rows by final index, and a byte-offset row must say `bytes.v1`.
 - **Layout pins** stay sole-editor. With two editors of a pinned container the installer drops the pin and re-encodes
   canonically (Mat Q-P28-M2 = yes; `install.py --pins refuse` turns that into an error instead).
 - **registry.json** sits at the package top level (allowed only with `"registry": "registry.json"` in a 1.1 manifest);
-  the validator checks its owner / package against the manifest. `features` is `{}` in a 1.1 fighter.
+  the validator checks its owner / package against the manifest. `features` is `{}` in a 1.1 fighter. Install fields
+  added in P2.7 (read by the installer, `tools/pkg/rowgen.py`): `install.title_call {sqe, ddd, days}` (the title-call
+  index is derived: 34 + position), `install.qb_row: "append"` (the fighter gets GRD1 row 33, the 34th grid cell),
+  `install.uicn` (its count sets the size of the uicn buffer).
 - **Layout C** = `"layouts": ["C"]`; a layout-C fighter must `require` the engine (`>=2.5.0` for sora-C). The engine
   package (§16 above) is `packages/engine`: patch files `engine_base`, `extra_prx`, `menu_clock` (each `set: engine`,
   old = clean words), EXTRA.PRX, `produce: eboot_plain`, `code_cave`. `set: transitional` exists in the schema but no
@@ -459,3 +468,98 @@ above differs from what was built, this section wins.
   `pkgapply.py verify` still reads 1.0 packages only. `pkgformat.FORMAT_MINOR` = 1 (a 1.0 tool refuses 1.1 files).
 - **Distribution:** unchanged (§4): sora-C ships the same derived files as sora-R4, minus the eboot produce entry;
   text rows ship plain text instead of XOR-ed bytes and no clean text at all (sha guards).
+
+### 16.2 P2.9 additions: naming game bytes without shipping them (2026-10-22; notes/phase2/P2.9-build.md)
+Plain words: a package can now say "take these bytes from the player's own clean disc" instead of carrying them.
+The installer copies them while it builds the disc and checks each copy against a sha256 stored in the package, so a
+wrong or modified disc is refused. Both are additive to format 1.1 (`format_version` stays "1.1"; an installer
+without them refuses such a package because it does not know the produce name / the row fields). The P2.9 test
+fighter (`packages/testfighter`, a Cloud copy, about 55 KB) is built only from these plus its own text.
+- **`produce: "clean_copy"`** (manifest `files[]`, layout C only, `action: add`): the file's bytes = another file of
+  the clean disc, named by **`"from"`** (a PACKAGE path for `target: package`, a `PSP_GAME/...` path for `target:
+  iso`). `sha256` / `size` are those of the copy; nothing is under `files/`. Example:
+  `{"path": "obj/P_TST034_1P.gmo", "from": "obj/P_SEV100_1P.gmo", "produce": "clean_copy", "target": "package", ...}`.
+  Layouts A / B refuse it (`pkgapply.contents`).
+- **`raw_from` / `old_from`** (any row, any codec): `{ns, off, len, sha256}` = the bytes `[off, off + len)` of the clean
+  node `ns` (a `pkg:` path with `!member` / `#index` steps, e.g. `pkg:menu/menu_pk_free_battle_gim_1.bin#28696` for a
+  picture). They stand in for `raw` / `old_raw` (a row has one or the other, never both). **`set`** = `[[offset, hex],
+  ...]`: the package's OWN bytes written over the copied `raw` (an owner number, a new id, a key string). The
+  installer resolves them before the codecs run (`containers.resolve_from`, `containers.CleanNodes`), so every codec
+  rule of §16.1 applies to the resolved row unchanged. `len` must equal `row_size` when the table has one.
+- **What still ships as bytes:** own data only (text, ids, small patch values such as a 1-byte `old` guard). A real
+  fighter ships its own art and audio as before (`files/`, `raw`); these two forms are for content the player already
+  owns (a template copy).
+- **Reused vanilla pictures** (registry, not the package format): `install.picture_owner` = a vanilla owner 1..32 whose
+  menu pictures the fighter shows (then `pic_slot` = that owner − 1 and no picture is added to any pack). Needed
+  because a menu scene loads at most about 270 pictures and Quick Battle has 2 free with Sora (P2.9-build §3).
+  Engine 2.7.0 (P2.14, `packages/engine-2.7.0`) raises that to 526 picture objects, so a fighter can ship its own
+  menu pictures; the picture-file buffers are the next limit (about 5-6 more fighters in Quick Battle, Phase 3 P3.9).
+
+### 16.3 P2.9b (E7): the roster id in EXTRA.REG / EXTRA.IDX (2026-10-22; notes/phase2/P2.9b-roster.md)
+Plain words: the two engine files the installer writes for a disc now carry the same fingerprint of the installed
+packages, so the engine can tell when one of them comes from another disc and then switches the fighter list off
+instead of half-using it. Nothing changes inside a package (no new manifest or row field); only installer outputs.
+- **Roster id** = u32, the first 4 bytes (little-endian) of sha256 over the sorted lines `"<package id> <package_sha256>\n"`
+  of every package on the disc, engine included (`tools/dlc/registry.py roster_id()`). Any other package version,
+  one more or one less fighter, or another engine package gives another id.
+- **EXTRA.REG** header 0x40 → 0x48 (`+0x40 u32 roster_id`, `+0x44 u32 stub_abi_hash` = the disc's XSTB abi word);
+  **EXTRA.IDX** header 0x20 → 0x24 (`+0x20 u32 roster_id`). Written by layout C only when the engine package version
+  is ≥ 2.6.0 (every engine package from 2.6.0 on; the default `packages/engine` is 2.7.0 since 2026-10-23); with older engine packages the installer writes the old headers, so older disc
+  recipes give the same bytes. A roster id without any PACKAGE file (no EXTRA.IDX) is refused by the installer.
+- **Engine rule (EXTRA.PRX 2.6.0):** both files with an id and the ids differ → reg_state −9, nothing published (the
+  game shows only vanilla fighters); a file without an id is accepted as "no id" for one release (Mat, Q3, 2026-10-22;
+  switch `ROSTER_ACCEPT_OLD` in `tools/pkg/engine/extra/roster/v2_roster.c`). Details: docs/ENGINE.md "P2.9b E7 — as
+  built".
+
+
+### 16.4 P2.15: shared tables — CPU AI, assist, PP Catalog (2026-10-22; notes/phase2/P2.15-shared-tables.md)
+Plain words: three tables hold one entry per fighter (the CPU AI table, the assist table, the PP Catalog item list).
+Until now a package could only store "change these bytes here" for them (`bytes.v1`), so only one package could edit
+each. Three new codecs store every entry by what it is; the installer derives positions, counts and start indexes
+from all packages together. Additive to format 1.1 (`format_version` stays "1.1"; an installer without them refuses
+the codec names). Code: `tools/pkg/containers.py` (`apply_seco`, `apply_assist`, `apply_catalog`), rules
+`tools/pkg/validate.py`, proof + host test `tools/pkg/p215_shared.py prove | selftest`.
+| codec | node | `key.at` = | row |
+|---|---|---|---|
+| `seco.v1` | `pkg:battle_non_residing.bin!brai.0` (CPU AI "seco": 58 tables, u32 count + fixed rows each) | `"owner:N"` / `"set:ID"` / `"0xc0:ID"` (also `0xb4`, `0xcc`, `0xf0`) / `"group:ID"` | adds only. `owner:N`: raw = the owner's matrix row (40 × s16), appended to the owner list (0x1A8, searched linearly) and matrix (0x1C0); trailing pad owners (-1) are dropped first and one pad (-1, a copy of matrix row 0) is added when the count is odd (s16 list, 4-byte alignment). `set:ID`: raw = 16-B brain-set row (+0xE count) + count × 8-B 0x24 rows; +0xC is derived. `0xc0:ID` etc.: one row with i32 id ID. `group:ID`: raw = k × i32 brain-set ids (first = ID); 0x2A4 entry + 0x2B0 run derived |
+| `assist.v1` | `pkg:general_archive/main/main.bin!assist.bin` | owner (int) | add: raw = the 104-B row (owner at +0), `fields.actions` = the action ids of its 4 records (sum of the record counts); runs appended in owner order, record starts derived, rows kept sorted by owner (the game binary-searches them). replace: an existing owner, `old_raw` guard, same record counts, actions written in place (`fields.old_actions` optional guard) |
+| `catalog.v1` | `pkg:update_list_param.bin` | the item's purchase flag (int; unique on the whole catalog) | add: raw = the 28-B item (flag at +14 = key), `fields.tab` 0-4, `fields.after` = flag of the item it follows (absent/null = end of the tab; may be another package's item); same anchor → flag order. replace: an existing item, `old_raw` guard, same flag. Tab counts derived |
+- **Layering:** on these three nodes ONE package's `bytes.v1` rows (made before the codecs, e.g. `packages/sora-C`)
+  apply first, to the clean node; the identity rows then apply to that result. Two `bytes.v1` editors stay an error;
+  two identity codecs on one node or a codec on another node are refused. Proven: Sora's bytes.v1 rows re-expressed
+  as 27 `seco.v1` / 1 `assist.v1` / 7 `catalog.v1` rows give exactly sora-C's bytes, and layered = re-expressed.
+- **Assist picker (registry, not the package format):** the game lists only owners of a fixed menu table
+  (OVL_MENU_APP 0x08AE45FA, owner_tables `assist_picker_order`, room for exactly owner 34). Registry
+  `install.assist_picker: "append"` makes the installer add the owner (rowgen D16; packages without the field are
+  skipped, so older recipes give the same bytes).
+- **Example:** `packages/testfighter-2` (`tools/pkg/make_testfighter.py --shared`): Cloud's AI matrix row, Cloud's
+  assist row + kind-8 objentry rows 1256-1258 + assist files (clean_copy), PP Catalog item flag 3200 after Sora's item.
+
+### 16.5 P2.18 (F5): string tables, Battle Tips, command charts, CPU random assist (2026-10-23; notes/phase2/P2.18-string-codecs.md)
+Plain words: the move names, item names and help texts, music names, battle subtitles, Battle Tips topics, command
+charts and the CPU's random-assist table could only be edited by one package (`bytes.v1`). Four new codecs store each
+entry by what it is (a text id, a topic id, an ability id, an owner); the installer derives offsets, counts and
+fillers from all packages together, and two packages wanting the same id are refused. Additive to format 1.1
+(`format_version` stays "1.1"; an installer without them refuses the codec names). Code: `tools/pkg/containers.py`
+(`apply_strtab`, `apply_manual`, `apply_cmdlist`, `apply_acas`), rules `tools/pkg/validate.py`, proof + host test
+`tools/pkg/p218_strings.py prove | selftest | mutants`.
+| codec | node | `key.at` = | row |
+|---|---|---|---|
+| `strtab.v1` | `main_lang.bin!ability.bin`, `!item.bin`, `!bgm_name.bin` (u16 layout), `!item_help.bin` ("UTF8" layout), `field_lang.bin!battle_voice_name.bin` (OFF4 layout) | the entry index = the game's text id / subtitle line id (int) | raw = the PLAIN entry, NUL-terminated (UTF-16LE; item_help UTF-8, padded to even; OFF4 padded to 4); the XOR from the index is applied by the codec. add: an id the node does not have (≥ its count, or an empty slot = offset 0); ids below it nobody adds get offset 0 (the game's decoder skips it). replace: an id it has, `old_sha256` = sha256 of the CLEAN plain entry (required; no game text is shipped). u16 / UTF8 keep the node's layout (a changed entry is written in place when it fits, else appended in id order; new ids grow the header); OFF4 is re-encoded canonically |
+| `manual.v1` | `main.bin!manual_param.bin` (Battle Tips topics, 22-B rows) | the row id (s16 at +2; the game matches rows by it) | add: raw = the 22-B row, appended after the node's rows in id order (= the order inside a category); replace: an id it has, `old_raw` guard. Count derived; at most 205 rows (the loader's room, 0xCD) |
+| `cmdlist.v1` | `command_list_param.bin` (command charts, 40-B records) | the ability id (u16 at +0; the game searches by it) | add: raw = the 40-B record, appended in id order; replace: an id it has, `old_raw` guard. Count derived. The chart texts stay `text.v1` rows (group 1 of `mess_pk_customize_ability_0`) |
+| `acas.v1` | `main.bin!system.bin!acas` (CPU random assist, 16-B rows: s16 assist owner, s16 flag, u32 CPU-style mask, u64 main-fighter mask) | `"owner:N"` or `"main:N"` | `owner:N` add: raw = the 16-B row (owner N at +0, own bit N clear), inserted in owner order; replace: an owner it has, `old_raw` guard. `main:N` (op add, raw `""`, optional `fields.except` = owners): CPU main fighter N (33..63) may get a random assist: bit N is set in every row (the node's and every package's) except N's own row and the listed owners. Count derived |
+- **Layering** (as §16.4): `strtab.v1`, `manual.v1` and `cmdlist.v1` may share their node with ONE package's
+  `bytes.v1` rows (e.g. `packages/sora-C`): those apply to the clean node first, then the identity rows. A replace of
+  an entry the `bytes.v1` rows already changed fails its clean guard (= a clash). `acas.v1` applies only to its own
+  node (`containers.NODE_11`). Two identity codecs on one node or a codec on another node are refused.
+- **Proven:** Sora's `bytes.v1` rows re-express EXACTLY (same bytes) as 46 + 4 + 4 + 3 + 135 `strtab.v1` rows,
+  1 `manual.v1` row and 23 `cmdlist.v1` rows; layered = re-expressed, in both package orders.
+- **Start-equipment preset:** no new codec. A fighter rewrites one of Chaos's three unreferenced presets (76, 77, 78)
+  in place with `grid-id.v1` replace (`old_raw` / `old_from` guard, the eqpm buffer stays full-size) and names it in
+  `install.start_preset`; two packages rewriting the same preset = the same row key = refused.
+- **Rows file:** there is no `acas` owner_tables id yet, so `acas.v1` rows go into `rows/assist_bin.json` (one rows
+  file may hold several nodes, §16.1).
+- **Example:** `packages/testfighter-3` (`tools/pkg/make_testfighter3.py`): testfighter-2 + move names 1083 / 1084,
+  item name 766 + help 788, music name 135, subtitles 1190 / 1191, Battle Tips topic 202 (+ text.v1 texts 186 / 187),
+  a command chart for ability 0x2200, an `acas` row for owner 34 + `main:34`.

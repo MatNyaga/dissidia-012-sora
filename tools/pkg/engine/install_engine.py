@@ -1,7 +1,8 @@
 """Install (or roll back) the engine on a plain-EBOOT Dissidia 012 disc: EBOOT loader patch + EXTRA.PRX + EXTRA.IDX.
 
   python3 -I tools/pkg/engine/install_engine.py ISO [--out OUT] [--rows ROWS.json | --idx FILE | --no-idx]
-          [--clean CLEAN.iso] [--allow-unflagged] [--rollback] [--dry] [--no-sha]
+          [--engine v1|v2|v2-pilot|v2-tri2|v2-reflect|v2-shield|v2-items|v2-flags|v2-roster|v2-pool] [--reg EXTRA.REG | --no-reg] [--clean CLEAN.iso] [--allow-unflagged] [--rollback]
+          [--dry] [--no-sha]
 
   ISO           disc to change IN PLACE (or, with --out, the source that is copied to OUT first; ISO stays untouched)
   --out OUT     copy ISO -> OUT (only when OUT does not exist; an existing OUT must be a stock or engine disc and is
@@ -10,10 +11,23 @@
   --idx FILE    put this prebuilt EXTRA.IDX on the disc (checked like the module checks it)
   --no-idx      remove EXTRA.IDX (engine only; module state -1 = vanilla behaviour)
   (none)        keep whatever EXTRA.IDX the disc has (checked again)
+  --engine v2   install the engine v2 module extra/extra_v2.prx (engine_v2.json; current P2.4 step, XSTB v2) instead of v1
+  --engine v2-pilot  the frozen P2.4 step-0 pilot module extra/pilot/extra_v2_pilot.prx (XSTB v1 discs)
+  --engine v2-tri2   the frozen P2.4 step-1 module (engine 2.1.1, tri2 disc) extra/tri2/extra_v2_tri2.prx
+  --engine v2-reflect  the frozen P2.4 step-2 module (engine 2.2.0, P24-reflect disc) extra/reflect/extra_v2_reflect.prx
+  --engine v2-shield   the frozen P2.4 step-3 module (engine 2.3.0, P24-shield disc) extra/shield/extra_v2_shield.prx
+  --engine v2-items    the frozen P2.4 step-4 module (engine 2.4.0, P24-items disc) extra/items/extra_v2_items.prx
+  --engine v2-flags    the frozen P2.3 flags module (engine 2.5.0, P23-flags disc) extra/flags/extra_v2_flags.prx
+  --engine v2-roster   the frozen P2.9b module (engine 2.6.0, E7 roster id, P29-roster disc) extra/roster/extra_v2_roster.prx
+  --engine v2-pool     the frozen P2.14 module (engine 2.7.0, picture pool, P214-pool disc) extra/pool/extra_v2_pool.prx
+                       (the extra picture objects are used only on a disc that carries the 2.7.0 FUN_088CE968 words)
+                extra/extra.prx (engine.json, release 1.0). Same disc file DATA/MODULE/EXTRA.PRX, same loader words.
+  --reg FILE    put this EXTRA.REG (tools/dlc/registry.py build output) on the disc as DATA/EXTRA.REG; checked with
+                the module's load rules (registry.file_checks) first. --no-reg removes it; neither keeps the disc's.
   --clean ISO   clean dump used for the vanilla PACKAGE_INFO hash list (default dumps/ULUS10566.iso; read only)
   --allow-unflagged  accept unflagged rows that collide with a disc/vanilla hash (test discs only: EXTRA.PRX
                 will DROP them at boot; rows files can do the same per row with "test_collision": true)
-  --rollback    undo: EBOOT words back to stock, EXTRA.PRX + EXTRA.IDX records removed, their data cut off the ISO
+  --rollback    undo: EBOOT words back to stock, EXTRA.PRX + EXTRA.IDX + EXTRA.REG records removed, their data cut off the ISO
                 tail when nothing else uses it (a disc installed by this tool on top of ISO X rolls back to X
                 byte-for-byte when no other tool appended data after it)
   --dry         print the plan, write nothing
@@ -26,7 +40,8 @@ Rows file (JSON): {"format": 1, "rows": [
 
 Accepted discs: EBOOT.BIN must be the plain ELF at sector 560 with the stock loader words (or this tool's patched
 words). The clean dump (encrypted EBOOT) is refused, and so is any OUT path equal to it. Re-runnable: a second
-identical run changes nothing ("same"). Patch words come from patches/engine-loader.json, the module from
+identical run changes nothing ("same"). Patch words come from patches/engine-loader.json (the game's words in it:
+read from the --clean dump and checked by sha256, patches/gamewords.py), the module from
 extra/extra.prx whose sha256 must match engine.json (rebuild: tools/dlc/pspenv.sh make -C tools/pkg/engine/extra
 && python3 -I tools/pkg/engine/make_manifest.py). Write order: file data, directory records, PVD size, EBOOT last
 (EBOOT patched + no module = still boots, P0.2 control).
@@ -49,7 +64,16 @@ EBOOT_SECTOR = 560
 INFO_SECTOR = 26000
 DATA_DIR = ['PSP_GAME', 'USRDIR', 'DATA']
 MODULE_DIR = DATA_DIR + ['MODULE']
-PRX_NAME, IDX_NAME = b'EXTRA.PRX', b'EXTRA.IDX'
+PRX_NAME, IDX_NAME, REG_NAME = b'EXTRA.PRX', b'EXTRA.IDX', b'EXTRA.REG'
+ENGINES = {'v1': ('engine.json', 'extra/extra.prx'), 'v2': ('engine_v2.json', 'extra/extra_v2.prx'),
+           'v2-pilot': ('extra/pilot/engine_v2_pilot.json', 'extra/pilot/extra_v2_pilot.prx'),   # P2.4 step 0, frozen
+           'v2-tri2': ('extra/tri2/engine_v2_tri2.json', 'extra/tri2/extra_v2_tri2.prx'),   # P2.4 step 1 (tri2), frozen
+           'v2-reflect': ('extra/reflect/engine_v2_reflect.json', 'extra/reflect/extra_v2_reflect.prx'),   # step 2, frozen
+           'v2-shield': ('extra/shield/engine_v2_shield.json', 'extra/shield/extra_v2_shield.prx'),   # step 3, frozen
+           'v2-items': ('extra/items/engine_v2_items.json', 'extra/items/extra_v2_items.prx'),   # P2.4 step 4, frozen (P2.3)
+           'v2-flags': ('extra/flags/engine_v2_flags.json', 'extra/flags/extra_v2_flags.prx'),   # P2.3 flags 2.5.0, frozen (P2.5)
+           'v2-roster': ('extra/roster/engine_v2_roster.json', 'extra/roster/extra_v2_roster.prx'),   # P2.9b E7 2.6.0, frozen
+           'v2-pool': ('extra/pool/engine_v2_pool.json', 'extra/pool/extra_v2_pool.prx')}   # P2.14 picture pool 2.7.0, frozen
 CLEAN_DEFAULT = os.path.join(ROOT, 'dumps/ULUS10566.iso')
 
 
@@ -57,15 +81,22 @@ def die(msg):
     sys.exit('install_engine: ' + msg)
 
 
-def load_engine():
-    man = json.load(open(os.path.join(HERE, 'engine.json')))
+def load_engine(which='v1', clean_path=None):
+    man_name, prx_name = ENGINES[which]
+    if not os.path.exists(os.path.join(HERE, man_name)):
+        die('%s missing: python3 -I tools/pkg/engine/make_manifest.py' % man_name)
+    man = json.load(open(os.path.join(HERE, man_name)))
     pat = json.load(open(os.path.join(HERE, man['loader_patch'])))
-    prx_path = os.path.join(HERE, 'extra/extra.prx')
+    if os.path.join(HERE, 'patches') not in sys.path:
+        sys.path.append(os.path.join(HERE, 'patches'))
+    import gamewords as GW                         # F9: the game's words come from the clean dump (checked)
+    pat = GW.fill_loader(pat, clean_path)
+    prx_path = os.path.join(HERE, prx_name)
     if not os.path.exists(prx_path):
         die('%s missing: tools/dlc/pspenv.sh make -C tools/pkg/engine/extra' % prx_path)
     prx = open(prx_path, 'rb').read()
     if hashlib.sha256(prx).hexdigest() != man['sha256'] or len(prx) != man['size']:
-        die('extra.prx does not match engine.json (rebuilt?): python3 -I tools/pkg/engine/make_manifest.py')
+        die('%s does not match %s (rebuilt?): python3 -I tools/pkg/engine/make_manifest.py' % (prx_name, man_name))
     if prx[:4] != b'\x7fELF' or struct.unpack_from('<H', prx, 16)[0] != 0xFFA0:
         die('extra.prx is not a plain PRX')
     words = [(int(w['va'], 16), int(w['old'], 16), int(w['new'], 16)) for w in pat['words']]
@@ -167,12 +198,20 @@ def plan_truncate(f, removed, iso_end):
     return max(end, floor)
 
 
+def check_reg(data):
+    """EXTRA.REG bytes -> list of errors (the module's load rules, tools/dlc/registry.py file_checks)"""
+    sys.path.insert(0, os.path.join(ROOT, 'tools/dlc'))
+    import registry  # noqa: E402  (tools/dlc/registry.py)
+    return registry.file_checks(data)
+
+
 def rollback(target, words, ctx, dry):
     with open(target, 'rb') as f:
         st = disc_state(f, words, ctx)
         if st not in ('stock', 'installed'):
             die('%s: disc state %s; rollback only works on a stock or engine disc' % (target, st))
-        rems = [x for x in (iso.plan_remove(f, MODULE_DIR, PRX_NAME), iso.plan_remove(f, DATA_DIR, IDX_NAME)) if x]
+        rems = [x for x in (iso.plan_remove(f, MODULE_DIR, PRX_NAME), iso.plan_remove(f, DATA_DIR, IDX_NAME),
+                            iso.plan_remove(f, DATA_DIR, REG_NAME)) if x]
         iso_end = iso.iso_size(f)
     print('state %s; records to remove: %s' % (st, ', '.join(r['name'].decode() for r in rems) or 'none'))
     if st == 'stock' and not rems:
@@ -186,10 +225,11 @@ def rollback(target, words, ctx, dry):
             for va, old, _ in words:
                 f.seek(eboot_off(va))
                 f.write(struct.pack('<I', old))
-        for r in rems:
-            f.seek(r['dsec'] * SECTOR)
-            f.write(r['dir'])
-        f.flush()
+        for r in rems:                  # re-plan each removal on the directory as already rewritten: EXTRA.IDX and
+            cur = iso.plan_remove(f, DATA_DIR if r['name'] != PRX_NAME else MODULE_DIR, r['name'])  # EXTRA.REG
+            f.seek(cur['dsec'] * SECTOR)  # share DATA/, a plan made before the first write would bring IDX back
+            f.write(cur['dir'])
+            f.flush()
         end = plan_truncate(f, [(r['sector'], r['size']) for r in rems], iso_end)
         if end < iso_end:
             f.truncate(end)
@@ -200,7 +240,8 @@ def rollback(target, words, ctx, dry):
                 f.write(b'\0' * (-(-r['size'] // SECTOR) * SECTOR))
     with open(target, 'rb') as f:
         assert disc_state(f, words, ctx) == 'stock'
-        assert not iso.find_file(f, MODULE_DIR, PRX_NAME) and not iso.find_file(f, DATA_DIR, IDX_NAME)
+        assert not iso.find_file(f, MODULE_DIR, PRX_NAME) and not iso.find_file(f, DATA_DIR, IDX_NAME) and \
+            not iso.find_file(f, DATA_DIR, REG_NAME)
         print('rolled back: EBOOT stock, records removed, ISO %d -> %d bytes' % (iso_end, iso.iso_size(f)))
     return True
 
@@ -211,13 +252,14 @@ def main():
     opts, pos, i = {}, [], 0
     while i < len(argv):
         a = argv[i]
-        if a in ('--out', '--rows', '--idx', '--clean'):
+        if a in ('--out', '--rows', '--idx', '--clean', '--engine', '--reg'):
             if i + 1 >= len(argv):
                 die('%s needs a value' % a)
             opts[a] = argv[i + 1]
             i += 2
             continue
-        if a.startswith('--') and a not in ('--no-idx', '--rollback', '--dry', '--no-sha', '--allow-unflagged'):
+        if a.startswith('--') and a not in ('--no-idx', '--no-reg', '--rollback', '--dry', '--no-sha',
+                                            '--allow-unflagged'):
             die('unknown option %s' % a)
         if not a.startswith('--'):
             pos.append(a)
@@ -226,6 +268,11 @@ def main():
         die('usage: install_engine.py ISO [--out OUT] [--rows F | --idx F | --no-idx] [--rollback] [--dry]')
     if sum(k in opts for k in ('--rows', '--idx')) + ('--no-idx' in flags) > 1:
         die('use only one of --rows / --idx / --no-idx')
+    if '--reg' in opts and '--no-reg' in flags:
+        die('use only one of --reg / --no-reg')
+    which = opts.get('--engine', 'v1')
+    if which not in ENGINES:
+        die('--engine must be one of %s' % ', '.join(sorted(ENGINES)))
     dry = '--dry' in flags
     src = os.path.abspath(pos[0])
     target = os.path.abspath(opts.get('--out', src))
@@ -237,7 +284,7 @@ def main():
         die('--out equals ISO')
     if not os.path.exists(src):
         die('%s not found' % src)
-    man, prx, words, ctx = load_engine()
+    man, prx, words, ctx = load_engine(which, opts.get('--clean', CLEAN_DEFAULT))
 
     with open(src, 'rb') as f:
         st_src = disc_state(f, words, ctx)
@@ -258,6 +305,7 @@ def main():
             print('[dry] would copy %s -> %s' % (src, target))
         else:
             subprocess.run(['cp', '--reflink=auto', src, target], check=True)
+            os.chmod(target, os.stat(target).st_mode | 0o200)   # the copy of a chmod-444 disc is ours to change
             print('copied %s -> %s' % (src, target))
     work = target if os.path.exists(target) else src        # dry run without OUT: plan against ISO
 
@@ -277,6 +325,8 @@ def main():
         pkg_size = pkg[1]
         cur_idx = iso.find_file(f, DATA_DIR, IDX_NAME)
         cur_idx_data = iso.read_at(f, cur_idx[0] * SECTOR, cur_idx[1]) if cur_idx else None
+        cur_reg = iso.find_file(f, DATA_DIR, REG_NAME)
+        cur_reg_data = iso.read_at(f, cur_reg[0] * SECTOR, cur_reg[1]) if cur_reg else None
     vanilla = vanilla_hashes(opts.get('--clean', CLEAN_DEFAULT))
     print('disc: %s; PACKAGE_INFO %d rows; PACKAGE.BIN %d B; vanilla hash list: %s' % (
         st, len(disc_info), pkg_size, '%d rows' % len(vanilla) if vanilla is not None else
@@ -319,6 +369,25 @@ def main():
     else:
         print('EXTRA.IDX: %s' % ('remove (engine only)' if idx_action == 'remove' and cur_idx else 'none (engine only)'))
 
+    reg_action, reg_data = None, None
+    if '--reg' in opts:
+        reg_data, reg_action = open(opts['--reg'], 'rb').read(), 'put'
+    elif '--no-reg' in flags:
+        reg_action = 'remove'
+    elif cur_reg_data is not None:
+        reg_data, reg_action = cur_reg_data, 'keep'
+    if reg_data is not None:
+        errs = check_reg(reg_data)
+        if errs:
+            die('EXTRA.REG refused (the module would not load it):\n  ' + '\n  '.join(errs))
+        rc, = struct.unpack_from('<H', reg_data, 0x0A)
+        print('EXTRA.REG %s: %d row(s), %d B sha256 %s' % (reg_action, rc, len(reg_data),
+                                                         hashlib.sha256(reg_data).hexdigest()))
+        if which == 'v1':
+            print('  note: the v1 module never reads EXTRA.REG (needs --engine v2)')
+    else:
+        print('EXTRA.REG: %s' % ('remove' if reg_action == 'remove' and cur_reg else 'none'))
+
     with open(work, 'rb') as f:
         pp = iso.plan_put(f, MODULE_DIR, PRX_NAME, prx)
     print('EBOOT loader patch: %s (%d words)' % ('already installed' if st == 'installed' else 'stock -> install',
@@ -343,6 +412,17 @@ def main():
                 f.seek(r['dsec'] * SECTOR)
                 f.write(r['dir'])
                 print('DATA/EXTRA.IDX: record removed (data sectors left as dead space)')
+        if reg_action in ('put', 'keep'):
+            pr = iso.plan_put(f, DATA_DIR, REG_NAME, reg_data)
+            iso.apply_put(f, pr)
+            print('DATA/EXTRA.REG: %s%s' % (pr['action'], '' if pr['action'] == 'same' else
+                                            ' at sector %d' % (pr['pos'] // SECTOR)))
+        elif reg_action == 'remove':
+            r = iso.plan_remove(f, DATA_DIR, REG_NAME)
+            if r:
+                f.seek(r['dsec'] * SECTOR)
+                f.write(r['dir'])
+                print('DATA/EXTRA.REG: record removed (data sectors left as dead space)')
         if st != 'installed':
             for va, _, new in words:
                 f.seek(eboot_off(va))
@@ -354,6 +434,10 @@ def main():
             assert iso.plan_put(f, DATA_DIR, IDX_NAME, idx_data)['action'] == 'same'
         elif idx_action == 'remove':
             assert not iso.find_file(f, DATA_DIR, IDX_NAME)
+        if reg_data is not None:
+            assert iso.plan_put(f, DATA_DIR, REG_NAME, reg_data)['action'] == 'same'
+        elif reg_action == 'remove':
+            assert not iso.find_file(f, DATA_DIR, REG_NAME)
         size = iso.iso_size(f)
         assert info_rows(f) == disc_info
     print('%s: done (%d bytes)' % (target, size))

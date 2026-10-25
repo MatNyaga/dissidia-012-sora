@@ -1,0 +1,234 @@
+{
+ "format": "registry-source v1 (P2.2)",
+ "package": "test35",
+ "placeholder": true,
+ "note": "THROW-AWAY Phase 3 fixture (P3.2, notes/phase3/P3.2-owner-range.md): a copy of Squall (vanilla owner 15, FF8, eht100) at owner 35. Registry source only: names the vanilla fighter by owner number, holds no game bytes, never released. Numbers from the allocator rules (owner 35), pictures reused from owner 15 (install.picture_owner). Valid only on an engine with the Phase 3 features (registry.py PHASE3); engine 2.7.0 refuses owner 35 with the Phase 3 tasks that remove each blocker.",
+ "row": {
+  "owner": [
+   35,
+   "Phase 3 owner (Mat M1: owners up to 45); page 2 of the grid (M3)"
+  ],
+  "features": [
+   [
+    "PKG_FLAGS",
+    "RECORD_SLOT"
+   ],
+   "record in the package card 57 - owner (Mat M5, P3.8); no behaviours, no items (Mat M8)"
+  ],
+  "panel_tex": [
+   [
+    0,
+    0,
+    0
+   ],
+   "Characters panel page 2 (Mat M6) = P3.6"
+  ],
+  "panel_sprite": [
+   0,
+   "P3.6"
+  ],
+  "name_index": [
+   65,
+   "rule 30 + owner (allocate.py)"
+  ],
+  "record_slot": [
+   35,
+   "P3.8 packed save (Mat Q-P38-1 (a)): record_slot = the owner for 35+; record at save +0x39710"
+  ],
+  "museum_record": [
+   36,
+   "rule owner + 1"
+  ],
+  "pic_slot": [
+   14,
+   "install.picture_owner 15 - 1 (reuse Squall's menu pictures)"
+  ],
+  "pic_slot_party": [
+   15,
+   "pic_slot + 1"
+  ],
+  "party_frame": [
+   14,
+   "012 newcomers' frame (as Sora and the test fighter)"
+  ],
+  "setup_frame": [
+   14,
+   "Squall's setup frame row (owner 15 - 1)"
+  ],
+  "oq_name": [
+   124,
+   "rule owner + 89"
+  ],
+  "oq_face_pic": [
+   25666,
+   "OQ icon base 0x6434 + pic_slot"
+  ],
+  "oq_face_layout": [
+   26126,
+   "owner-icon layout 0x660E"
+  ],
+  "oq_banner": [
+   25797,
+   "OQ face_r base 0x64B7 + pic_slot"
+  ],
+  "oq_row": [
+   [
+    25797,
+    25832,
+    25698
+   ],
+   "OQ face_r / face / name bases + pic_slot"
+  ],
+  "burst_ctl": [
+   255,
+   "0xFF = chrp choice (a vanilla controller, no module code)"
+  ],
+  "ex_run_mult": [
+   0.0,
+   "off"
+  ],
+  "key": [
+   "tst035",
+   "fixture key"
+  ],
+  "params": {
+   "layout": "none"
+  }
+ },
+ "items": {
+  "owned": [
+   [],
+   "none (Mat M8: no own items for fighters #3+)"
+  ],
+  "fx": []
+ },
+ "flags": [
+  {
+   "flag": 3208,
+   "use": "unlock purchase",
+   "gate": true,
+   "src": "P3.2 fixture (allocate.py plan --roster packages/sora-C packages/testfighter-2 --owner 35): unlock block 3208-3215 (3200 + 8 x (owner - 34))"
+  },
+  {
+   "flag": 3635,
+   "use": "select-grid SEEN flag (3600 + owner)",
+   "src": "P3.2 fixture (allocate.py plan --roster packages/sora-C packages/testfighter-2 --owner 35)"
+  }
+ ],
+ "install": {
+  "objentry_ids": [
+   [
+    1162,
+    1163,
+    1164
+   ],
+   "P3.2 fixture (allocate.py plan --roster packages/sora-C packages/testfighter-2 --owner 35): highest free run of 3 below 1338 not taken by sora / testfighter-2 (1256-1258, 1335-1337)"
+  ],
+  "uicn": [
+   [],
+   "none"
+  ],
+  "manikin_name": [
+   65,
+   "= name_index (default)"
+  ],
+  "start_preset": [
+   77,
+   "Chaos's unreferenced eqpm preset 77 (P3.9 C5: 77, 76 after the test fighter's 78)"
+  ],
+  "labyrinth_icon": [
+   4121,
+   "Squall's vanilla Labyrinth icon (menu 0x08B4173C[15] = 4121): reused, no new picture"
+  ],
+  "records_icon": [
+   16415,
+   "Squall's vanilla Records icon (menu 0x08A40720[15] = 16415): reused"
+  ],
+  "unlock_row": [
+   "append",
+   "relocated unlock table (P3.4)"
+  ],
+  "unlock_flag": [
+   3208,
+   "flags list"
+  ],
+  "costume_flags": [
+   [
+    1,
+    1
+   ],
+   "as the test fighter"
+  ],
+  "seen_flag": [
+   3635,
+   "flags list (3600 + owner)"
+  ],
+  "qb_row": [
+   "append",
+   "grid page 2 (Mat M3, P3.5)"
+  ],
+  "qb_logo": [
+   7,
+   "Squall's vanilla series logo (logo number 7)"
+  ],
+  "char_number": [
+   35,
+   "= owner (blurb text id)"
+  ],
+  "select_panel_pos": [
+   "append",
+   "Characters panel page 2 (Mat M6, P3.6)"
+  ],
+  "ex_page_row": [
+   "append",
+   "EX Mode page list move (P3.7)"
+  ],
+  "ex_page_texts": [
+   [
+    86,
+    -1,
+    23,
+    68,
+    87,
+    88,
+    89,
+    86,
+    -1,
+    23,
+    68,
+    87,
+    88,
+    89
+   ],
+   "placeholder: the test fighter's texts"
+  ],
+  "grwp_copy_owner": [
+   15,
+   "Squall's Max CP growth row"
+  ],
+  "ablt_rows": [
+   16,
+   "Squall's 16 ablt rows (clean disc: owner 15 idx 0..15), all added (no clean placeholder row above owner 34)"
+  ],
+  "jukebox_group": [
+   false,
+   "no Jukebox entry"
+  ],
+  "records_append": [
+   false,
+   "not the Records append owner"
+  ],
+  "record_mark": [
+   1,
+   "first catch-up version (any 1..255)"
+  ],
+  "record_legacy": [
+   false,
+   "new package"
+  ],
+  "picture_owner": [
+   15,
+   "reuse Squall's menu pictures everywhere (no picture added to any pack)"
+  ]
+ }
+}

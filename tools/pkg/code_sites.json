@@ -2,102 +2,2117 @@
   "format": "code_sites v1",
   "about": "P1.2: VA ranges [lo, hi) in the plain EBOOT / menu overlay / battle overlay -> owner_tables.json id. Used by tools/pkg/extract.py to group code-image differences: code-site / iso-file ids -> patches/<id>.json, data ids (tables inside a code image) -> rows/<id>.json with ns img:<IMAGE>, key at = VA. Sources: the writing script named in 'script' (its site list / constants), notes/release-qa-triage.md G03 hook ledger.",
   "ranges": [
-    ["EBOOT", "0x088079ac", "0x088079b0", "item_code_hooks", "spot33_exitems.py", "SHIELD hook"],
-    ["EBOOT", "0x08808b74", "0x08808b78", "reflect_guard", "spot33_reflect.py", "C4"],
-    ["EBOOT", "0x0880a384", "0x0880a38c", "reflect_guard", "spot33_reflect.py", "hook 1"],
-    ["EBOOT", "0x0880a408", "0x0880a40c", "reflect_guard", "spot33_reflect.py", "C2"],
-    ["EBOOT", "0x08860df8", "0x08860e00", "menu_clock", "spot33_menuclock.py", "FUN_08860df8 boot clock read -> j 0x08860E3C (333 setter) + nop"],
-    ["EBOOT", "0x08860e90", "0x08860e98", "menu_clock", "spot33_menuclock.py", "FUN_08860e78 menu clock li a0/a1 222 -> 333"],
-    ["EBOOT", "0x08860ea0", "0x08860ea4", "menu_clock", "spot33_menuclock.py", "FUN_08860e78 menu clock li a2 111 -> 166"],
-    ["EBOOT", "0x0888b61c", "0x0888b674", "bgm_mode7_fallback", "spot33_bgmfallback.py", "FUN_0888b544 case 7 (Labyrinth BGM) re-encoded + owner-33 empty-pool check (RR-08 mode 7)"],
-    ["EBOOT", "0x0888b6a4", "0x0888b6b4", "bgm_mode7_fallback", "spot33_bgmfallback.py", "fallback tail in case 0xC words -> mode-0/4 picker at 0x0888b5b0"],
-    ["EBOOT", "0x088b1cf0", "0x088b1cf4", "ablt_cap", "spot33_ablt_cap.py", "ori a1,zero,0x328 -> 0x340"],
-    ["EBOOT", "0x088b8778", "0x088b877c", "item_code_hooks", "spot33_exitems.py", "NEWGAME"],
-    ["EBOOT", "0x088b8fd0", "0x088b8fd8", "item_code_hooks", "spot33_exitems.py", "ENSURE"],
-    ["EBOOT", "0x088be63c", "0x088be644", "item_code_hooks", "spot33_exitems.py", "STASH"],
-    ["EBOOT", "0x088be96c", "0x088be970", "item_code_hooks", "spot33_exitems.py", "SCALE"],
-    ["EBOOT", "0x088c132c", "0x088c1330", "item_code_hooks", "spot33_exitems.py", "ROWMASK"],
-    ["EBOOT", "0x088c1364", "0x088c1368", "item_code_hooks", "spot33_exitems.py", "ROWMASK"],
-    ["EBOOT", "0x088c1afc", "0x088c1b00", "item_code_hooks", "spot33_exitems.py", "ELIG"],
-    ["EBOOT", "0x088cb164", "0x088cb200", "save_record_hooks", "spot33_save.py", "FUN_088cb164 owner -> record slot"],
-    ["EBOOT", "0x088cb2c0", "0x088cb398", "save_record_hooks", "spot33_savefix.py", "SORA_REC helper in dead FUN_088cb2c0 (25-card migration, one-time catch-up)"],
-    ["EBOOT", "0x088cb3b4", "0x088cb410", "save_record_hooks", "spot33_save.py", "FUN_088cb3b4 owner -> record slot"],
-    ["EBOOT", "0x088d56a4", "0x088d56ac", "item_code_hooks", "spot33_exitems.py", "PICID3"],
-    ["EBOOT", "0x088d56d8", "0x088d56e0", "item_code_hooks", "spot33_exitems.py", "PICID3"],
-    ["EBOOT", "0x088d5714", "0x088d571c", "item_code_hooks", "spot33_exitems.py", "PICID0"],
-    ["EBOOT", "0x088d5c70", "0x088d5cb4", "assist_drop_words", "spot33_assistdup.py", "FUN_088d5ac8 DLC-Aerith owner-33 append skips when owner 33 is already listed (RR-14)"],
-    ["EBOOT", "0x088d6254", "0x088d6280", "name_index_eboot", "spot33_ownername.py", "FUN_088d6254 owner 33 -> name 63"],
-    ["EBOOT", "0x088f523c", "0x088f5240", "save_record_hooks", "spot33_save.py", "friend-card / record limit"],
-    ["EBOOT", "0x088f52a0", "0x088f52a4", "save_record_hooks", "spot33_save.py", "friend-card / record limit"],
-    ["EBOOT", "0x088f6c04", "0x088f6c08", "assist_drop_words", "spot33_assist.py", ""],
-    ["EBOOT", "0x088f9ca4", "0x088f9ca8", "assist_drop_words", "spot33_assist.py", ""],
-    ["EBOOT", "0x08929060", "0x08929064", "assist_drop_words", "spot33_assist.py", ""],
-    ["EBOOT", "0x089293dc", "0x08929430", "save_record_hooks", "spot33_oqrecord.py", "FUN_089293dc Original Quest has-record: owner 33 -> 1 (RR-18)"],
-    ["EBOOT", "0x089a8b24", "0x089a8b94", "exrun_hook", "spot33_exspeed.py", "EXRUN body in the dead function 0x089a8b14"],
-    ["EBOOT", "0x089a8b94", "0x089a8de4", "item_code_hooks", "spot33_exitems.py", "EXITEMS body in the dead function"],
-    ["EBOOT", "0x089a8de4", "0x089a8f0c", "item_battle_effects", "spot33_reflect.py", "EE_B + state (EXITEMS battle effects)"],
-    ["EBOOT", "0x089c1c8c", "0x089c2510", "burst_controller", "spot33_reflect.py", "TRI (Trinity controller) in the dead controller body; EE_A / EE_PROJ item effects live behind TRI"],
-    ["EBOOT", "0x089ca530", "0x089ca534", "bgm_mode7_fallback", "spot33_bgmfallback.py", "BGM-mode jump table entry 12 -> 0x0888b608 (identical case-1 body)"],
-    ["EBOOT", "0x089cb86c", "0x089cb870", "start_preset_table", "spot33_save.py", "0x089CB7E8[33] = preset 250"],
-    ["EBOOT", "0x089cf3d4", "0x089cf3d8", "scenario_names", "spot33_ownername.py", "0x089CF350[33]"],
-    ["EBOOT", "0x089d1fb4", "0x089d2084", "item_code_hooks", "spot33_exitems.py", "SCALE code in the dead jump table (52 words)"],
-    ["EBOOT", "0x089d7d98", "0x089d7dac", "unlock_table", "eboot_plain.py, spot33_outfits.py, spot33_catalog.py, spot33_newtag.py", "row 22 -> owner 33"],
-    ["OVL_MENU_APP", "0x089dec04", "0x089dec08", "title_call", "spot33_vsvoices.py", "sltiu bound 0x22 -> 0x23"],
-    ["OVL_MENU_APP", "0x089decd0", "0x089decd4", "title_call", "spot33_vsvoices.py", "DDD table base"],
-    ["OVL_MENU_APP", "0x089e0504", "0x089e06f4", "title_call", "spot33_vsvoices.py", "new DDD table + packed strings"],
-    ["OVL_MENU_APP", "0x089e07d8", "0x089e0860", "title_call", "spot33_vsvoices.py", "day table (days 25 / 29 -> index 34)"],
-    ["OVL_MENU_APP", "0x089e0938", "0x089e09c0", "title_call", "spot33_vsvoices.py", "SQE[34] + rest of the strings"],
-    ["OVL_MENU_APP", "0x08a1d7f8", "0x08a1d818", "network_name_hook", "spot33_ownername.py", "FUN_08a1d7f8 owner 33 -> name 63"],
-    ["OVL_MENU_APP", "0x08a23538", "0x08a23700", "char_panel_sprites", "spot33_charpanel.py", "Artifacts part 53 texture"],
-    ["OVL_MENU_APP", "0x08a36db0", "0x08a36dec", "jukebox_gate_code", "spot33_jukeboxgate.py", "FUN_08a36d1c Museum music list gate: flag-1372 override skipped for flags 1263..1270 (RR-08)"],
-    ["OVL_MENU_APP", "0x08a36f20", "0x08a36f44", "jukebox_list_code", "spot33_jukebox.py", "FUN_08a36ee8 character list cap 0x21 -> 0x22 + memset 0x42 -> 0x44"],
-    ["OVL_MENU_APP", "0x08a36f7c", "0x08a36fb8", "jukebox_gate_code", "spot33_jukeboxgate.py", "FUN_08a36ee8 Jukebox character gate: override skipped for flag 925 (Sora)"],
-    ["OVL_MENU_APP", "0x08a37078", "0x08a3709c", "jukebox_list_code", "spot33_jukebox.py", "FUN_08a37024 row list obj+0x752 -> 0x754 (memset base), cap 0x200 -> 0x1FF, memset 0x400 -> 0x3FE"],
-    ["OVL_MENU_APP", "0x08a370d8", "0x08a37114", "jukebox_gate_code", "spot33_jukeboxgate.py", "FUN_08a37024 Jukebox voice-row gate: override skipped for flag 888 (Encounter Voice - Sora)"],
-    ["OVL_MENU_APP", "0x08a37128", "0x08a3712c", "jukebox_list_code", "spot33_jukebox.py", "FUN_08a37024 sh row index obj+0x752 -> 0x754"],
-    ["OVL_MENU_APP", "0x08a37ca0", "0x08a37ca4", "jukebox_list_code", "spot33_jukebox.py", "row label lhu obj+0x752 -> 0x754"],
-    ["OVL_MENU_APP", "0x08a38444", "0x08a38448", "jukebox_list_code", "spot33_jukebox.py", "FUN_08a382bc play lhu obj+0x752 -> 0x754"],
-    ["OVL_MENU_APP", "0x08a3200c", "0x08a32028", "museum_viewer_code", "spot33_viewer.py", "FUN_08a3200c record 34 -> owner 33 (RR-09)"],
-    ["OVL_MENU_APP", "0x08a32284", "0x08a32300", "museum_viewer_code", "spot33_viewer.py", "FUN_08a32284 compacted loop + tail (RR-09)"],
-    ["OVL_MENU_APP", "0x08a3d8f4", "0x08a3d8f8", "records_list", "spot33_museum.py", "ori a1,zero,23 -> 33"],
-    ["OVL_MENU_APP", "0x08a40720", "0x08a407b0", "records_icons", "spot33_museum.py", "0x08A40720[33] = 0x4060"],
-    ["OVL_MENU_APP", "0x08a54044", "0x08a54098", "oq_slot_code", "spot33_oqslot.py", "FUN_08a53f58 OQ slot face: face-table direct load; entry >= 64 = owner-33 icon handle (RR-18)"],
-    ["OVL_MENU_APP", "0x08a54564", "0x08a54568", "oq_slot_tables", "spot33_oqslot.py", "0x08A544E0 + 33*4 slot full-name entry (122 = Sora)"],
-    ["OVL_MENU_APP", "0x08a62530", "0x08a625c8", "oq_slot_code", "spot33_oqslot.py", "FUN_08a62530 OQ handle list builder: + 39th handle (Sora icon) -> face-table word 0x08A546BC"],
-    ["OVL_MENU_APP", "0x08a637bc", "0x08a637c0", "oq_slot_tables", "spot33_oqslot.py", "pair 39 after the 38 (layout, picture) pairs = (0x660E, 25897)"],
-    ["OVL_MENU_APP", "0x08a6b3d4", "0x08a6b3d8", "oq_slot_tables", "spot33_oqslot.py", "word 0x08A6B3D4 (upper half 0x08A6B3D6 = 0x08A6B394 + 33*2) party picker banner (face_r 26028; was Feral Chaos 25814)"],
-    ["OVL_MENU_APP", "0x08a6cb94", "0x08a6cb9c", "oq_slot_tables", "spot33_oqslot.py", "words 0x08A6CB94-9B (row 0x08A6CB96 = 0x08A6CAD0 + 33*6) party row (face_r 26028, face 26063, name 25929)"],
-    ["OVL_MENU_APP", "0x08a864d0", "0x08a86660", "qb_grid_rows", "roster_patch.py", "QB grid row (qb-row 33 33 12 6)"],
-    ["OVL_MENU_APP", "0x08a8d130", "0x08a8d1b0", "menu_picture_remaps", "spot33_menuart.py", "Quick Battle party"],
-    ["OVL_MENU_APP", "0x08aa4500", "0x08aa4590", "setup_banner_remap", "spot33_qbpics.py", "SETUP_PATCH FUN_08aa44ac"],
-    ["OVL_MENU_APP", "0x08aa6190", "0x08aa6284", "setup_banner_remap", "spot33_qbpics.py", "SETUP_PATCH FUN_08aa6148"],
-    ["OVL_MENU_APP", "0x08aac364", "0x08aacea4", "menu_picture_remaps", "spot33_menuart.py", "Untold Tale / party setting pictures"],
-    ["OVL_MENU_APP", "0x08aeb130", "0x08aeb300", "char_panel_sprites", "spot33_charpanel.py", "Customization part 57 texture"],
-    ["OVL_MENU_APP", "0x08af8ed8", "0x08af8edc", "item_code_hooks", "spot33_exitems.py", "MENU_FIX"],
-    ["OVL_MENU_APP", "0x08af9004", "0x08af9008", "item_code_hooks", "spot33_exitems.py", "MENU_FIX"],
-    ["OVL_MENU_APP", "0x08aff218", "0x08aff3a0", "char_panel_sprites", "spot33_charpanel.py", "FUN_08aff218 sprite words"],
-    ["OVL_MENU_APP", "0x08b0119c", "0x08b01218", "select_panel_list", "roster_patch.py", "select list entry 30 (32 -> 33)"],
-    ["OVL_MENU_APP", "0x08b1b5b8", "0x08b1b700", "char_panel_sprites", "spot33_charpanel.py", "Shop part 68 texture"],
-    ["OVL_MENU_APP", "0x08b23f28", "0x08b24300", "ex_mode_page", "spot33_exitems.py", "EX Mode page row 22 (Chaos -> Sora)"],
-    ["OVL_MENU_APP", "0x08b263a0", "0x08b26418", "menu_picture_remaps", "spot33_menuart.py", "Level Adjust face / name"],
-    ["OVL_MENU_APP", "0x08b2ab64", "0x08b2ab7c", "menu_picture_remaps", "spot33_menuart.py", "Level Adjust"],
-    ["OVL_MENU_APP", "0x08b2c520", "0x08b2c634", "menu_picture_remaps", "spot33_menuart.py", "party member slots FUN_08b2c330 (owner 33 -> 246)"],
-    ["OVL_MENU_APP", "0x08b2dba4", "0x08b2dbc4", "menu_picture_remaps", "spot33_menuart.py", "party arrange"],
-    ["OVL_MENU_APP", "0x08b30be0", "0x08b30c44", "menu_picture_remaps", "spot33_menuart.py", "Original Quest"],
-    ["OVL_MENU_APP", "0x08b41800", "0x08b41804", "labyrinth_face", "spot33_menuart.py", "0x08B4173C + 33*6 (icon 0x102D)"],
-    ["OVL_MENU_APP", "0x08b5803c", "0x08b58040", "menu_name_keys", "spot33_names.py", "0x08B57FBC[32] = sev120 name key"],
-    ["OVL_BATTLE_APP", "0x089dd46c", "0x089dd4c0", "battle_overlay_cave", "spot33_reflect.py", "ELF header: segment sizes grow with the cave"],
-    ["OVL_BATTLE_APP", "0x08a39e04", "0x08a39e08", "burst_controller", "spot33_reflect.py", "variant 1: 33 -> TRI"],
-    ["OVL_BATTLE_APP", "0x08a39ecc", "0x08a39ed0", "burst_controller", "spot33_reflect.py", "bar fill voice"],
-    ["OVL_BATTLE_APP", "0x08a3a048", "0x08a3a04c", "burst_controller", "spot33_reflect.py", "prompt text"],
-    ["OVL_BATTLE_APP", "0x08a3b1bc", "0x08a3b1c0", "burst_controller", "spot33_reflect.py", "vtable vt+0x5c"],
-    ["OVL_BATTLE_APP", "0x08a3fca4", "0x08a3fca8", "burst_controller", "spot33_reflect.py", "grounded exit"],
-    ["OVL_BATTLE_APP", "0x08ada22c", "0x08ada230", "reflect_guard", "spot33_reflect.py", "hook 3"],
-    ["OVL_BATTLE_APP", "0x08adaaac", "0x08adaab0", "reflect_guard", "spot33_reflect.py", ""],
-    ["OVL_BATTLE_APP", "0x08adb32c", "0x08adb330", "reflect_guard", "spot33_reflect.py", ""],
-    ["OVL_BATTLE_APP", "0x08ae6ed4", "0x08ae6ed8", "item_battle_effects", "spot33_reflect.py", "EE_HIT"],
-    ["OVL_BATTLE_APP", "0x08aec160", "0x08aec164", "item_battle_effects", "spot33_reflect.py", "Crown Pendant drain (HELM)"],
-    ["OVL_BATTLE_APP", "0x08b2d380", "0x08b2d388", "exrun_hook", "spot33_exspeed.py", "EX run hook"],
-    ["OVL_BATTLE_APP", "0x08b62f70", "0x08b63170", "battle_overlay_cave", "spot33_reflect.py", "cave (file grows): reflect / TRI / EX_SND code"]
+    [
+      "EBOOT",
+      "0x088079ac",
+      "0x088079b0",
+      "item_code_hooks",
+      "spot33_exitems.py",
+      "SHIELD hook"
+    ],
+    [
+      "EBOOT",
+      "0x08808b74",
+      "0x08808b78",
+      "reflect_guard",
+      "spot33_reflect.py",
+      "C4"
+    ],
+    [
+      "EBOOT",
+      "0x0880a384",
+      "0x0880a38c",
+      "reflect_guard",
+      "spot33_reflect.py",
+      "hook 1"
+    ],
+    [
+      "EBOOT",
+      "0x0880a408",
+      "0x0880a40c",
+      "reflect_guard",
+      "spot33_reflect.py",
+      "C2"
+    ],
+    [
+      "EBOOT",
+      "0x08860df8",
+      "0x08860e00",
+      "menu_clock",
+      "spot33_menuclock.py",
+      "FUN_08860df8 boot clock read -> a jump to 0x08860E3C (333 setter)"
+    ],
+    [
+      "EBOOT",
+      "0x08860e90",
+      "0x08860e98",
+      "menu_clock",
+      "spot33_menuclock.py",
+      "FUN_08860e78 menu clock constants a0/a1 222 -> 333"
+    ],
+    [
+      "EBOOT",
+      "0x08860ea0",
+      "0x08860ea4",
+      "menu_clock",
+      "spot33_menuclock.py",
+      "FUN_08860e78 menu clock constant a2 111 -> 166"
+    ],
+    [
+      "EBOOT",
+      "0x0888b61c",
+      "0x0888b674",
+      "bgm_mode7_fallback",
+      "spot33_bgmfallback.py",
+      "FUN_0888b544 case 7 (Labyrinth BGM) re-encoded + owner-33 empty-pool check (RR-08 mode 7)"
+    ],
+    [
+      "EBOOT",
+      "0x0888b6a4",
+      "0x0888b6b4",
+      "bgm_mode7_fallback",
+      "spot33_bgmfallback.py",
+      "fallback tail in case 0xC words -> mode-0/4 picker at 0x0888b5b0"
+    ],
+    [
+      "EBOOT",
+      "0x088b1cf0",
+      "0x088b1cf4",
+      "ablt_cap",
+      "spot33_ablt_cap.py",
+      "constant 0x328 -> 0x340 (a1)"
+    ],
+    [
+      "EBOOT",
+      "0x088b8778",
+      "0x088b877c",
+      "item_code_hooks",
+      "spot33_exitems.py",
+      "NEWGAME"
+    ],
+    [
+      "EBOOT",
+      "0x088b8fd0",
+      "0x088b8fd8",
+      "item_code_hooks",
+      "spot33_exitems.py",
+      "ENSURE"
+    ],
+    [
+      "EBOOT",
+      "0x088be63c",
+      "0x088be644",
+      "item_code_hooks",
+      "spot33_exitems.py",
+      "STASH"
+    ],
+    [
+      "EBOOT",
+      "0x088be96c",
+      "0x088be970",
+      "item_code_hooks",
+      "spot33_exitems.py",
+      "SCALE"
+    ],
+    [
+      "EBOOT",
+      "0x088c132c",
+      "0x088c1330",
+      "item_code_hooks",
+      "spot33_exitems.py",
+      "ROWMASK"
+    ],
+    [
+      "EBOOT",
+      "0x088c1364",
+      "0x088c1368",
+      "item_code_hooks",
+      "spot33_exitems.py",
+      "ROWMASK"
+    ],
+    [
+      "EBOOT",
+      "0x088c1afc",
+      "0x088c1b00",
+      "item_code_hooks",
+      "spot33_exitems.py",
+      "ELIG"
+    ],
+    [
+      "EBOOT",
+      "0x088cb164",
+      "0x088cb200",
+      "save_record_hooks",
+      "spot33_save.py",
+      "FUN_088cb164 owner -> record slot"
+    ],
+    [
+      "EBOOT",
+      "0x088cb2c0",
+      "0x088cb398",
+      "save_record_hooks",
+      "spot33_savefix.py",
+      "SORA_REC helper in dead FUN_088cb2c0 (25-card migration, one-time catch-up)"
+    ],
+    [
+      "EBOOT",
+      "0x088cb3b4",
+      "0x088cb410",
+      "save_record_hooks",
+      "spot33_save.py",
+      "FUN_088cb3b4 owner -> record slot"
+    ],
+    [
+      "EBOOT",
+      "0x088d56a4",
+      "0x088d56ac",
+      "item_code_hooks",
+      "spot33_exitems.py",
+      "PICID3"
+    ],
+    [
+      "EBOOT",
+      "0x088d56d8",
+      "0x088d56e0",
+      "item_code_hooks",
+      "spot33_exitems.py",
+      "PICID3"
+    ],
+    [
+      "EBOOT",
+      "0x088d5714",
+      "0x088d571c",
+      "item_code_hooks",
+      "spot33_exitems.py",
+      "PICID0"
+    ],
+    [
+      "EBOOT",
+      "0x088d5c70",
+      "0x088d5cb4",
+      "assist_drop_words",
+      "spot33_assistdup.py",
+      "FUN_088d5ac8 DLC-Aerith owner-33 append skips when owner 33 is already listed (RR-14)"
+    ],
+    [
+      "EBOOT",
+      "0x088d6254",
+      "0x088d6280",
+      "name_index_eboot",
+      "spot33_ownername.py",
+      "FUN_088d6254 owner 33 -> name 63"
+    ],
+    [
+      "EBOOT",
+      "0x088f523c",
+      "0x088f5240",
+      "save_record_hooks",
+      "spot33_save.py",
+      "friend-card / record limit"
+    ],
+    [
+      "EBOOT",
+      "0x088f52a0",
+      "0x088f52a4",
+      "save_record_hooks",
+      "spot33_save.py",
+      "friend-card / record limit"
+    ],
+    [
+      "EBOOT",
+      "0x088f6c04",
+      "0x088f6c08",
+      "assist_drop_words",
+      "spot33_assist.py",
+      ""
+    ],
+    [
+      "EBOOT",
+      "0x088f9ca4",
+      "0x088f9ca8",
+      "assist_drop_words",
+      "spot33_assist.py",
+      ""
+    ],
+    [
+      "EBOOT",
+      "0x08929060",
+      "0x08929064",
+      "assist_drop_words",
+      "spot33_assist.py",
+      ""
+    ],
+    [
+      "EBOOT",
+      "0x089293dc",
+      "0x08929430",
+      "save_record_hooks",
+      "spot33_oqrecord.py",
+      "FUN_089293dc Original Quest has-record: owner 33 -> 1 (RR-18)"
+    ],
+    [
+      "EBOOT",
+      "0x089a8b24",
+      "0x089a8b94",
+      "exrun_hook",
+      "spot33_exspeed.py",
+      "EXRUN body in the dead function 0x089a8b14"
+    ],
+    [
+      "EBOOT",
+      "0x089a8b94",
+      "0x089a8de4",
+      "item_code_hooks",
+      "spot33_exitems.py",
+      "EXITEMS body in the dead function"
+    ],
+    [
+      "EBOOT",
+      "0x089a8de4",
+      "0x089a8f0c",
+      "item_battle_effects",
+      "spot33_reflect.py",
+      "EE_B + state (EXITEMS battle effects)"
+    ],
+    [
+      "EBOOT",
+      "0x089c1c8c",
+      "0x089c2510",
+      "burst_controller",
+      "spot33_reflect.py",
+      "TRI (Trinity controller) in the dead controller body; EE_A / EE_PROJ item effects live behind TRI"
+    ],
+    [
+      "EBOOT",
+      "0x089ca530",
+      "0x089ca534",
+      "bgm_mode7_fallback",
+      "spot33_bgmfallback.py",
+      "BGM-mode jump table entry 12 -> 0x0888b608 (identical case-1 body)"
+    ],
+    [
+      "EBOOT",
+      "0x089cb86c",
+      "0x089cb870",
+      "start_preset_table",
+      "spot33_save.py",
+      "0x089CB7E8[33] = preset 250"
+    ],
+    [
+      "EBOOT",
+      "0x089cf3d4",
+      "0x089cf3d8",
+      "scenario_names",
+      "spot33_ownername.py",
+      "0x089CF350[33]"
+    ],
+    [
+      "EBOOT",
+      "0x089d1fb4",
+      "0x089d2084",
+      "item_code_hooks",
+      "spot33_exitems.py",
+      "SCALE code in the dead jump table (52 words)"
+    ],
+    [
+      "EBOOT",
+      "0x089d7d98",
+      "0x089d7dac",
+      "unlock_table",
+      "eboot_plain.py, spot33_outfits.py, spot33_catalog.py, spot33_newtag.py",
+      "row 22 -> owner 33"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x089dec04",
+      "0x089dec08",
+      "title_call",
+      "spot33_vsvoices.py",
+      "sltiu bound 0x22 -> 0x23"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x089decd0",
+      "0x089decd4",
+      "title_call",
+      "spot33_vsvoices.py",
+      "DDD table base"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x089e0504",
+      "0x089e06f4",
+      "title_call",
+      "spot33_vsvoices.py",
+      "new DDD table + packed strings"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x089e07d8",
+      "0x089e0860",
+      "title_call",
+      "spot33_vsvoices.py",
+      "day table (days 25 / 29 -> index 34)"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x089e0938",
+      "0x089e09c0",
+      "title_call",
+      "spot33_vsvoices.py",
+      "SQE[34] + rest of the strings"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08a1d7f8",
+      "0x08a1d83c",
+      "network_name_hook",
+      "spot33_ownername.py, p23_names.py",
+      "FUN_08a1d7f8 owner 33 -> name 63 (R4: first 8 words); P2.3 generic C2 rewrites all 17 words (widened 2026-10-20, notes/phase2/P2.3-names.md)"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08a23538",
+      "0x08a23700",
+      "char_panel_sprites",
+      "spot33_charpanel.py",
+      "Artifacts part 53 texture"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08a36db0",
+      "0x08a36dec",
+      "jukebox_gate_code",
+      "spot33_jukeboxgate.py",
+      "FUN_08a36d1c Museum music list gate: flag-1372 override skipped for flags 1263..1270 (RR-08)"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08a36f20",
+      "0x08a36f44",
+      "jukebox_list_code",
+      "spot33_jukebox.py",
+      "FUN_08a36ee8 character list cap 0x21 -> 0x22 + memset 0x42 -> 0x44"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08a36f7c",
+      "0x08a36fb8",
+      "jukebox_gate_code",
+      "spot33_jukeboxgate.py",
+      "FUN_08a36ee8 Jukebox character gate: override skipped for flag 925 (Sora)"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08a37078",
+      "0x08a3709c",
+      "jukebox_list_code",
+      "spot33_jukebox.py",
+      "FUN_08a37024 row list obj+0x752 -> 0x754 (memset base), cap 0x200 -> 0x1FF, memset 0x400 -> 0x3FE"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08a370d8",
+      "0x08a37114",
+      "jukebox_gate_code",
+      "spot33_jukeboxgate.py",
+      "FUN_08a37024 Jukebox voice-row gate: override skipped for flag 888 (Encounter Voice - Sora)"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08a37128",
+      "0x08a3712c",
+      "jukebox_list_code",
+      "spot33_jukebox.py",
+      "FUN_08a37024 sh row index obj+0x752 -> 0x754"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08a37ca0",
+      "0x08a37ca4",
+      "jukebox_list_code",
+      "spot33_jukebox.py",
+      "row label lhu obj+0x752 -> 0x754"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08a38444",
+      "0x08a38448",
+      "jukebox_list_code",
+      "spot33_jukebox.py",
+      "FUN_08a382bc play lhu obj+0x752 -> 0x754"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08a3200c",
+      "0x08a32028",
+      "museum_viewer_code",
+      "spot33_viewer.py",
+      "FUN_08a3200c record 34 -> owner 33 (RR-09)"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08a32284",
+      "0x08a32300",
+      "museum_viewer_code",
+      "spot33_viewer.py",
+      "FUN_08a32284 compacted loop + tail (RR-09)"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08a3d8f4",
+      "0x08a3d8f8",
+      "records_list",
+      "spot33_museum.py",
+      "constant 23 -> 33 (a1)"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08a40720",
+      "0x08a407b0",
+      "records_icons",
+      "spot33_museum.py",
+      "0x08A40720[33] = 0x4060"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08a54044",
+      "0x08a54098",
+      "oq_slot_code",
+      "spot33_oqslot.py",
+      "FUN_08a53f58 OQ slot face: face-table direct load; entry >= 64 = owner-33 icon handle (RR-18)"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08a54564",
+      "0x08a54568",
+      "oq_slot_tables",
+      "spot33_oqslot.py",
+      "0x08A544E0 + 33*4 slot full-name entry (122 = Sora)"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08a62530",
+      "0x08a625c8",
+      "oq_slot_code",
+      "spot33_oqslot.py",
+      "FUN_08a62530 OQ handle list builder: + 39th handle (Sora icon) -> face-table word 0x08A546BC"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08a637bc",
+      "0x08a637c0",
+      "oq_slot_tables",
+      "spot33_oqslot.py",
+      "pair 39 after the 38 (layout, picture) pairs = (0x660E, 25897)"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08a6b3d4",
+      "0x08a6b3d8",
+      "oq_slot_tables",
+      "spot33_oqslot.py",
+      "word 0x08A6B3D4 (upper half 0x08A6B3D6 = 0x08A6B394 + 33*2) party picker banner (face_r 26028; was Feral Chaos 25814)"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08a6cb94",
+      "0x08a6cb9c",
+      "oq_slot_tables",
+      "spot33_oqslot.py",
+      "words 0x08A6CB94-9B (row 0x08A6CB96 = 0x08A6CAD0 + 33*6) party row (face_r 26028, face 26063, name 25929)"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08a864d0",
+      "0x08a86660",
+      "qb_grid_rows",
+      "roster_patch.py",
+      "QB grid row (qb-row 33 33 12 6)"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08a8d130",
+      "0x08a8d1b0",
+      "menu_picture_remaps",
+      "spot33_menuart.py",
+      "Quick Battle party"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08aa4500",
+      "0x08aa4590",
+      "setup_banner_remap",
+      "spot33_qbpics.py",
+      "SETUP_PATCH FUN_08aa44ac"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08aa6190",
+      "0x08aa6284",
+      "setup_banner_remap",
+      "spot33_qbpics.py",
+      "SETUP_PATCH FUN_08aa6148"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08aac364",
+      "0x08aacea4",
+      "menu_picture_remaps",
+      "spot33_menuart.py",
+      "Untold Tale / party setting pictures"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08aeb130",
+      "0x08aeb300",
+      "char_panel_sprites",
+      "spot33_charpanel.py",
+      "Customization part 57 texture"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08af8ed8",
+      "0x08af8edc",
+      "item_code_hooks",
+      "spot33_exitems.py",
+      "MENU_FIX"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08af9004",
+      "0x08af9008",
+      "item_code_hooks",
+      "spot33_exitems.py",
+      "MENU_FIX"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08aff218",
+      "0x08aff3a0",
+      "char_panel_sprites",
+      "spot33_charpanel.py",
+      "FUN_08aff218 sprite words"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08b0119c",
+      "0x08b01218",
+      "select_panel_list",
+      "roster_patch.py",
+      "select list entry 30 (32 -> 33)"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08b1b5b8",
+      "0x08b1b700",
+      "char_panel_sprites",
+      "spot33_charpanel.py",
+      "Shop part 68 texture"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08b23f28",
+      "0x08b24300",
+      "ex_mode_page",
+      "spot33_exitems.py",
+      "EX Mode page row 22 (Chaos -> Sora)"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08b263a0",
+      "0x08b26418",
+      "menu_picture_remaps",
+      "spot33_menuart.py",
+      "Level Adjust face / name"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08b2ab64",
+      "0x08b2ab7c",
+      "menu_picture_remaps",
+      "spot33_menuart.py",
+      "Level Adjust"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08b2c520",
+      "0x08b2c634",
+      "menu_picture_remaps",
+      "spot33_menuart.py",
+      "party member slots FUN_08b2c330 (owner 33 -> 246)"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08b2dba4",
+      "0x08b2dbc4",
+      "menu_picture_remaps",
+      "spot33_menuart.py",
+      "party arrange"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08b30be0",
+      "0x08b30c44",
+      "menu_picture_remaps",
+      "spot33_menuart.py",
+      "Original Quest"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08b41800",
+      "0x08b41804",
+      "labyrinth_face",
+      "spot33_menuart.py",
+      "0x08B4173C + 33*6 (icon 0x102D)"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08b5803c",
+      "0x08b58040",
+      "menu_name_keys",
+      "spot33_names.py",
+      "0x08B57FBC[32] = sev120 name key"
+    ],
+    [
+      "OVL_BATTLE_APP",
+      "0x089dd46c",
+      "0x089dd4c0",
+      "battle_overlay_cave",
+      "spot33_reflect.py",
+      "ELF header: segment sizes grow with the cave"
+    ],
+    [
+      "OVL_BATTLE_APP",
+      "0x08a39e04",
+      "0x08a39e08",
+      "burst_controller",
+      "spot33_reflect.py",
+      "variant 1: 33 -> TRI"
+    ],
+    [
+      "OVL_BATTLE_APP",
+      "0x08a39ecc",
+      "0x08a39ed0",
+      "burst_controller",
+      "spot33_reflect.py",
+      "bar fill voice"
+    ],
+    [
+      "OVL_BATTLE_APP",
+      "0x08a3a048",
+      "0x08a3a04c",
+      "burst_controller",
+      "spot33_reflect.py",
+      "prompt text"
+    ],
+    [
+      "OVL_BATTLE_APP",
+      "0x08a3b1bc",
+      "0x08a3b1c0",
+      "burst_controller",
+      "spot33_reflect.py",
+      "vtable vt+0x5c"
+    ],
+    [
+      "OVL_BATTLE_APP",
+      "0x08a3fca4",
+      "0x08a3fca8",
+      "burst_controller",
+      "spot33_reflect.py",
+      "grounded exit"
+    ],
+    [
+      "OVL_BATTLE_APP",
+      "0x08ada22c",
+      "0x08ada230",
+      "reflect_guard",
+      "spot33_reflect.py",
+      "hook 3"
+    ],
+    [
+      "OVL_BATTLE_APP",
+      "0x08adaaac",
+      "0x08adaab0",
+      "reflect_guard",
+      "spot33_reflect.py",
+      ""
+    ],
+    [
+      "OVL_BATTLE_APP",
+      "0x08adb32c",
+      "0x08adb330",
+      "reflect_guard",
+      "spot33_reflect.py",
+      ""
+    ],
+    [
+      "OVL_BATTLE_APP",
+      "0x08ae6ed4",
+      "0x08ae6ed8",
+      "item_battle_effects",
+      "spot33_reflect.py",
+      "EE_HIT"
+    ],
+    [
+      "OVL_BATTLE_APP",
+      "0x08aec160",
+      "0x08aec164",
+      "item_battle_effects",
+      "spot33_reflect.py",
+      "Crown Pendant drain (HELM)"
+    ],
+    [
+      "OVL_BATTLE_APP",
+      "0x08afb7f0",
+      "0x08afb7f8",
+      "opp_info_name",
+      "spot33_oppinfo.py",
+      "0x08AFB6E8 + 33*8 owner-33 row (name, manikin name) -1,-1 -> 63,63 = Sora (Opponent Info, RR-22 #5)"
+    ],
+    [
+      "OVL_BATTLE_APP",
+      "0x08b2d380",
+      "0x08b2d388",
+      "exrun_hook",
+      "spot33_exspeed.py",
+      "EX run hook"
+    ],
+    [
+      "OVL_BATTLE_APP",
+      "0x08b62f70",
+      "0x08b63170",
+      "battle_overlay_cave",
+      "spot33_reflect.py",
+      "cave (file grows): reflect / TRI / EX_SND code"
+    ],
+    [
+      "EBOOT",
+      "0x089a8b24",
+      "0x089a8b94",
+      "stub_table",
+      "p24_stubs.py",
+      "P2.4 (appended last: extraction still files these words under exrun_hook): XSTB header 0x089a8b24 + REG block + REG_ROW 0x089a8b60 (step 0 pilot / step 1 v2)"
+    ],
+    [
+      "EBOOT",
+      "0x089c1c9c",
+      "0x089c2508",
+      "stub_table",
+      "p24_stubs.py",
+      "P2.4 step 1 (appended last: extraction still files these words under burst_controller): XSTB v2 table block = abi_hash 0x089c1c9c, FN_PTR[32] 0x089c1ca0, STUB[32] 0x089c1d20, fallbacks 0x089c1f20 (TRI range freed)"
+    ],
+    [
+      "OVL_BATTLE_APP",
+      "0x08a39e04",
+      "0x08a39e08",
+      "stub_hooks",
+      "p24_stubs.py",
+      "S0 TRI_DISPATCH: jal STUB_0"
+    ],
+    [
+      "OVL_BATTLE_APP",
+      "0x08a39ecc",
+      "0x08a39ed0",
+      "stub_hooks",
+      "p24_stubs.py",
+      "S1 TRI_BAR_VOICE: jal STUB_1"
+    ],
+    [
+      "OVL_BATTLE_APP",
+      "0x08a3a048",
+      "0x08a3a04c",
+      "stub_hooks",
+      "p24_stubs.py",
+      "S2 TRI_PROMPT: jal STUB_2"
+    ],
+    [
+      "OVL_BATTLE_APP",
+      "0x08a3b1bc",
+      "0x08a3b1c0",
+      "stub_hooks",
+      "p24_stubs.py",
+      "S4 TRI_VT5C: vtable word = &STUB_4"
+    ],
+    [
+      "OVL_BATTLE_APP",
+      "0x08a3fca4",
+      "0x08a3fca8",
+      "stub_hooks",
+      "p24_stubs.py",
+      "S3 TRI_EXIT: jal STUB_3"
+    ],
+    [
+      "OVL_BATTLE_APP",
+      "0x08ae6ed4",
+      "0x08ae6ed8",
+      "stub_hooks",
+      "p24_stubs.py",
+      "S5 EE_HIT: jal STUB_5"
+    ],
+    [
+      "OVL_BATTLE_APP",
+      "0x08b2d380",
+      "0x08b2d388",
+      "stub_hooks",
+      "p24_stubs.py",
+      "S7 EXRUN: jal STUB_7 (step 0: STUB_0)"
+    ],
+    [
+      "OVL_BATTLE_APP",
+      "0x08b6301c",
+      "0x08b63020",
+      "stub_hooks",
+      "p24_stubs.py",
+      "cave C2 -> temporary stub 29 EE_GUARD (until P2.4 step 2)"
+    ],
+    [
+      "OVL_BATTLE_APP",
+      "0x08b63044",
+      "0x08b63048",
+      "stub_hooks",
+      "p24_stubs.py",
+      "cave C2 -> temporary stub 31 TRI_HPROW (until P2.4 step 2)"
+    ],
+    [
+      "OVL_BATTLE_APP",
+      "0x08b630e8",
+      "0x08b630ec",
+      "stub_hooks",
+      "p24_stubs.py",
+      "cave C7 -> temporary stub 30 EE_PROJ (until P2.4 step 2)"
+    ],
+    [
+      "EBOOT",
+      "0x0880a384",
+      "0x0880a388",
+      "stub_hooks",
+      "p24_stubs.py",
+      "P2.4 step 2 (layout v2r; appended last: extraction still files it under reflect_guard): S8 REFLECT_C1 j STUB_8 (R4: j cave C1)"
+    ],
+    [
+      "EBOOT",
+      "0x0880a408",
+      "0x0880a40c",
+      "stub_hooks",
+      "p24_stubs.py",
+      "P2.4 step 2: S9 REFLECT_C2 jal STUB_9 (R4: jal cave C2)"
+    ],
+    [
+      "EBOOT",
+      "0x08808b74",
+      "0x08808b78",
+      "stub_hooks",
+      "p24_stubs.py",
+      "P2.4 step 2: S11 REFLECT_C4 jal STUB_11 (fallback-only stub; R4: jal cave C4)"
+    ],
+    [
+      "OVL_BATTLE_APP",
+      "0x08ada22c",
+      "0x08ada230",
+      "stub_hooks",
+      "p24_stubs.py",
+      "P2.4 step 2: S10 REFLECT_C3 jal STUB_10 (R4: jal cave C3)"
+    ],
+    [
+      "OVL_BATTLE_APP",
+      "0x08adb32c",
+      "0x08adb330",
+      "stub_hooks",
+      "p24_stubs.py",
+      "P2.4 step 2: S12 REFLECT_C7 outcome-table word 7 = &STUB_12 (R4: cave C7)"
+    ],
+    [
+      "OVL_BATTLE_APP",
+      "0x08aec160",
+      "0x08aec164",
+      "stub_hooks",
+      "p24_stubs.py",
+      "P2.4 step 2: S6 CROWN_DRAIN (HELM) jal STUB_6 (R4: jal cave HELM)"
+    ],
+    [
+      "EBOOT",
+      "0x088079ac",
+      "0x088079b0",
+      "stub_hooks",
+      "p24_stubs.py",
+      "P2.4 step 3 (layout v2s; appended last: extraction still files it under item_code_hooks): S20 ITEM_SHIELD jal STUB_20 (R4: jal EXITEMS SHIELD 0x089a8d24)"
+    ],
+    [
+      "EBOOT",
+      "0x089a8d24",
+      "0x089a8d80",
+      "p24_freed",
+      "p24_stubs.py",
+      "P2.4 step 3 (appended last: extraction still files it under item_code_hooks): SHIELD body (23 words) back to the clean dead-function words"
+    ],
+    [
+      "EBOOT",
+      "0x089a8de4",
+      "0x089a8f0c",
+      "p24_freed",
+      "p24_stubs.py",
+      "P2.4 step 3 (appended last: extraction still files it under item_battle_effects): EE_B (EE_HAS / EE_PIDX / EE_GIVE, 49 words) + 13 clean + EE state (12 words) back to the clean dead-function words"
+    ],
+    [
+      "EBOOT",
+      "0x088b8fd0",
+      "0x088b8fd4",
+      "stub_hooks",
+      "p24_stubs.py",
+      "P2.4 step 4 (layout v2i; appended last: extraction still files it under item_code_hooks): S13 ITEM_ENSURE j STUB_13 (R4: a jump to EXITEMS ENSURE 0x089a8b94; the delay word, the stack adjust -16, is R4's)"
+    ],
+    [
+      "EBOOT",
+      "0x088b8778",
+      "0x088b877c",
+      "stub_hooks",
+      "p24_stubs.py",
+      "P2.4 step 4 (layout v2i; appended last: extraction still files it under item_code_hooks): S14 ITEM_NEWGAME jal STUB_14 (R4: jal NEWGAME_GIVE 0x089a8c0c)"
+    ],
+    [
+      "EBOOT",
+      "0x088c1afc",
+      "0x088c1b00",
+      "stub_hooks",
+      "p24_stubs.py",
+      "P2.4 step 4 (layout v2i; appended last: extraction still files it under item_code_hooks): S15 ITEM_ELIG jal STUB_15 (R4: jal ELIG_MASK 0x089a8c54)"
+    ],
+    [
+      "EBOOT",
+      "0x088c132c",
+      "0x088c1330",
+      "stub_hooks",
+      "p24_stubs.py",
+      "P2.4 step 4 (layout v2i; appended last: extraction still files it under item_code_hooks): S16 ITEM_ROWMASK jal STUB_16 (R4: jal ROWMASK 0x089a8c9c)"
+    ],
+    [
+      "EBOOT",
+      "0x088c1364",
+      "0x088c1368",
+      "stub_hooks",
+      "p24_stubs.py",
+      "P2.4 step 4 (layout v2i; appended last: extraction still files it under item_code_hooks): S16 ITEM_ROWMASK jal STUB_16 (R4: jal ROWMASK 0x089a8c9c)"
+    ],
+    [
+      "EBOOT",
+      "0x088d56a4",
+      "0x088d56a8",
+      "stub_hooks",
+      "p24_stubs.py",
+      "P2.4 step 4 (layout v2i; appended last: extraction still files it under item_code_hooks): S18 ITEM_PICID3 jal STUB_18 (R4: jal PICID3 0x089a8d88; nop after = R4's)"
+    ],
+    [
+      "EBOOT",
+      "0x088d56d8",
+      "0x088d56dc",
+      "stub_hooks",
+      "p24_stubs.py",
+      "P2.4 step 4 (layout v2i; appended last: extraction still files it under item_code_hooks): S18 ITEM_PICID3 jal STUB_18 (R4: jal PICID3 0x089a8d88)"
+    ],
+    [
+      "EBOOT",
+      "0x088d5714",
+      "0x088d5718",
+      "stub_hooks",
+      "p24_stubs.py",
+      "P2.4 step 4 (layout v2i; appended last: extraction still files it under item_code_hooks): S19 ITEM_PICID0 jal STUB_19 (R4: jal PICID0 0x089a8d80)"
+    ],
+    [
+      "EBOOT",
+      "0x088be63c",
+      "0x088be640",
+      "stub_hooks",
+      "p24_stubs.py",
+      "P2.4 step 4 (layout v2i; appended last: extraction still files it under item_code_hooks): S21 ITEM_STASH j STUB_21 (R4: a jump to STASH 0x089d1fb4; the delay word, the stack adjust -0x230, is R4's)"
+    ],
+    [
+      "EBOOT",
+      "0x088be96c",
+      "0x088be970",
+      "stub_hooks",
+      "p24_stubs.py",
+      "P2.4 step 4 (layout v2i; appended last: extraction still files it under item_code_hooks): S22 ITEM_SCALE jal STUB_22 (R4: jal SCALE 0x089d1fc4)"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08af8ed8",
+      "0x08af8edc",
+      "stub_hooks",
+      "p24_stubs.py",
+      "P2.4 step 4 (layout v2i; appended last: extraction still files it under item_code_hooks): S17 ITEM_MENU (MENU_FIX) jal STUB_17 (R4: jal MENU_FIX 0x089a8cc4)"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08af9004",
+      "0x08af9008",
+      "stub_hooks",
+      "p24_stubs.py",
+      "P2.4 step 4 (layout v2i; appended last: extraction still files it under item_code_hooks): S17 ITEM_MENU (MENU_FIX) jal STUB_17 (R4: jal MENU_FIX 0x089a8cc4)"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08aff32c",
+      "0x08aff330",
+      "stub_hooks",
+      "p24_stubs.py",
+      "P2.4 step 4 (layout v2i; appended last: extraction still files it under item_code_hooks): S24 PANEL_LIT jal STUB_24 (R4: jal PANEL_LIT 0x089a8dc4)"
+    ],
+    [
+      "EBOOT",
+      "0x089a8b94",
+      "0x089a8d24",
+      "p24_freed_items",
+      "p24_stubs.py",
+      "P2.4 step 4 (layout v2i; appended last: extraction still files it under item_code_hooks): R4 EXITEMS ENSURE / NEWGAME_GIVE / ELIG_MASK / ROWMASK / MENU_FIX (100 words) back to the clean dead-function words"
+    ],
+    [
+      "EBOOT",
+      "0x089a8d80",
+      "0x089a8de4",
+      "p24_freed_items",
+      "p24_stubs.py",
+      "P2.4 step 4 (layout v2i; appended last: extraction still files it under item_code_hooks): R4 EXITEMS PICID0 / PICID3 / PANEL_LIT (25 words) back to the clean dead-function words"
+    ],
+    [
+      "EBOOT",
+      "0x089d1fb4",
+      "0x089d2084",
+      "p24_freed_items",
+      "p24_stubs.py",
+      "P2.4 step 4 (layout v2i; appended last: extraction still files it under item_code_hooks): R4 STASH / SCALE / SCR / TAB in the dead jump table (52 words) back to the clean words (= the dead function's own switch table)"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08a8d138",
+      "0x08a8d148",
+      "p23_pictures",
+      "p23_lookups.py",
+      "P2.3 (appended last): C3 story FUN_08a8d0d8 face_r 0x08A8D138"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08a8d190",
+      "0x08a8d1a0",
+      "p23_pictures",
+      "p23_lookups.py",
+      "P2.3 (appended last): C3 story FUN_08a8d0d8 name 0x08A8D190"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08aac364",
+      "0x08aac374",
+      "p23_pictures",
+      "p23_lookups.py",
+      "P2.3 (appended last): C3 free-battle party module 0x08AAC364"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08aac49c",
+      "0x08aac4ac",
+      "p23_pictures",
+      "p23_lookups.py",
+      "P2.3 (appended last): C3 free-battle party module 0x08AAC49C"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08aaccdc",
+      "0x08aaccec",
+      "p23_pictures",
+      "p23_lookups.py",
+      "P2.3 (appended last): C3 free-battle party module 0x08AACCDC"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08aace8c",
+      "0x08aace9c",
+      "p23_pictures",
+      "p23_lookups.py",
+      "P2.3 (appended last): C3 free-battle party module 0x08AACE8C"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08b263a0",
+      "0x08b263b0",
+      "p23_pictures",
+      "p23_lookups.py",
+      "P2.3 (appended last): C3 Level Adjust face 0x08B263A0"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08b26400",
+      "0x08b26410",
+      "p23_pictures",
+      "p23_lookups.py",
+      "P2.3 (appended last): C3 Level Adjust name 0x08B26400"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08b2dba4",
+      "0x08b2dbb4",
+      "p23_pictures",
+      "p23_lookups.py",
+      "P2.3 (appended last): C3 party select / arrange 0x08B2DBA4"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08b30be0",
+      "0x08b30bf0",
+      "p23_pictures",
+      "p23_lookups.py",
+      "P2.3 (appended last): C3 Original Quest grid face 0x08B30BE0"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08b30c24",
+      "0x08b30c34",
+      "p23_pictures",
+      "p23_lookups.py",
+      "P2.3 (appended last): C3 Original Quest grid name 0x08B30C24"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08b2ab64",
+      "0x08b2ab74",
+      "p23_pictures",
+      "p23_lookups.py",
+      "P2.3 (appended last): C3 party list FUN_08b2aa04 0x08B2AB64"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08b2c520",
+      "0x08b2c550",
+      "p23_pictures",
+      "p23_lookups.py",
+      "P2.3 (appended last): C3+C4 party slots FUN_08b2c330"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08b2c5a4",
+      "0x08b2c5b4",
+      "p23_pictures",
+      "p23_lookups.py",
+      "P2.3 (appended last): C3+C4 party slots FUN_08b2c330"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08b2c5b8",
+      "0x08b2c610",
+      "p23_pictures",
+      "p23_lookups.py",
+      "P2.3 (appended last): C3+C4 party slots FUN_08b2c330"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08b2c614",
+      "0x08b2c618",
+      "p23_pictures",
+      "p23_lookups.py",
+      "P2.3 (appended last): C3+C4 party slots FUN_08b2c330"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08b2c61c",
+      "0x08b2c634",
+      "p23_pictures",
+      "p23_lookups.py",
+      "P2.3 (appended last): C3+C4 party slots FUN_08b2c330"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08aa4500",
+      "0x08aa4540",
+      "p23_pictures",
+      "p23_lookups.py",
+      "P2.3 (appended last): C5 setup banner frame row (player) FUN_08aa44ac"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08aa4580",
+      "0x08aa45bc",
+      "p23_pictures",
+      "p23_lookups.py",
+      "P2.3 (appended last): C5 setup banner picture (player) FUN_08aa44ac"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08aa45c0",
+      "0x08aa45c4",
+      "p23_pictures",
+      "p23_lookups.py",
+      "P2.3 (appended last): C5 setup banner picture (player) FUN_08aa44ac"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08aa61d8",
+      "0x08aa61fc",
+      "p23_pictures",
+      "p23_lookups.py",
+      "P2.3 (appended last): C5 setup banner frame row (CPU) FUN_08aa6148"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08aa6278",
+      "0x08aa62b4",
+      "p23_pictures",
+      "p23_lookups.py",
+      "P2.3 (appended last): C5 setup banner picture (CPU) FUN_08aa6148"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08aa62b8",
+      "0x08aa62bc",
+      "p23_pictures",
+      "p23_lookups.py",
+      "P2.3 (appended last): C5 setup banner picture (CPU) FUN_08aa6148"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08aff2e4",
+      "0x08aff2f0",
+      "p23_pictures",
+      "p23_lookups.py",
+      "P2.3 (appended last): C9 Characters panel FUN_08aff218 sprite owner"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08aff310",
+      "0x08aff314",
+      "p23_pictures",
+      "p23_lookups.py",
+      "P2.3 (appended last): C9 Characters panel FUN_08aff218 sprite owner"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08aff318",
+      "0x08aff31c",
+      "p23_pictures",
+      "p23_lookups.py",
+      "P2.3 (appended last): C9 Characters panel FUN_08aff218 sprite owner"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08aff398",
+      "0x08aff39c",
+      "p23_pictures",
+      "p23_lookups.py",
+      "P2.3 (appended last): C9 Characters panel hide path (clean lw 4(a0), t9 = sprite owner)"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08a3200c",
+      "0x08a32028",
+      "p23_museum",
+      "p23_lookups.py",
+      "P2.3 (appended last): C6 Museum viewer FUN_08a3200c record -> owner"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08a32288",
+      "0x08a322f8",
+      "p23_museum",
+      "p23_lookups.py",
+      "P2.3 (appended last): C6 Museum viewer FUN_08a32284 back to clean"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08a322fc",
+      "0x08a32300",
+      "p23_museum",
+      "p23_lookups.py",
+      "P2.3 (appended last): C6 Museum viewer FUN_08a32284 back to clean"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08a3f578",
+      "0x08a3f57c",
+      "p23_museum",
+      "p23_lookups.py",
+      "P2.3 (appended last): D4 Records icon FUN_08a3f518 base 0x08A40724 -> REC_ICON + 4"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08a3f580",
+      "0x08a3f584",
+      "p23_museum",
+      "p23_lookups.py",
+      "P2.3 (appended last): D4 Records icon FUN_08a3f518 base 0x08A40724 -> REC_ICON + 4"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08a3d8f0",
+      "0x08a3d8f8",
+      "p23_museum",
+      "p23_lookups.py",
+      "P2.3 (appended last): C8 Records list 6th append (owner from REC_APPEND)"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08a62530",
+      "0x08a62534",
+      "p23_oqface",
+      "p23_lookups.py",
+      "P2.3 (appended last): C7 OQ handle builder FUN_08a62530 back to clean"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08a62538",
+      "0x08a625c8",
+      "p23_oqface",
+      "p23_lookups.py",
+      "P2.3 (appended last): C7 OQ handle builder FUN_08a62530 back to clean"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08a636bc",
+      "0x08a636c0",
+      "p23_oqface",
+      "p23_lookups.py",
+      "P2.3 (appended last): C7 OQ scene vtable 0x08A63680 +0x3C -> OQ_BUILD (EBOOT)"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08a36ddc",
+      "0x08a36de4",
+      "p23_flags",
+      "p23_lookups.py",
+      "P2.3 (appended last): C10 Jukebox gate FUN_08a36d1c music records (R4: 1263..1270)"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08a36fa8",
+      "0x08a36fb0",
+      "p23_flags",
+      "p23_lookups.py",
+      "P2.3 (appended last): C10 Jukebox gate FUN_08a36ee8 voice characters (R4: 925)"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08a37104",
+      "0x08a3710c",
+      "p23_flags",
+      "p23_lookups.py",
+      "P2.3 (appended last): C10 Jukebox gate FUN_08a37024 voice rows (R4: 888)"
+    ],
+    [
+      "EBOOT",
+      "0x0888b61c",
+      "0x0888b63c",
+      "p23_flags",
+      "p23_lookups.py",
+      "P2.3 (appended last): BGM case 7 back to clean, tail -> BGM_FB"
+    ],
+    [
+      "EBOOT",
+      "0x0888b640",
+      "0x0888b674",
+      "p23_flags",
+      "p23_lookups.py",
+      "P2.3 (appended last): BGM case 7 back to clean, tail -> BGM_FB"
+    ],
+    [
+      "EBOOT",
+      "0x0888b6a4",
+      "0x0888b6b4",
+      "p23_flags",
+      "p23_lookups.py",
+      "P2.3 (appended last): BGM case 0xC back to clean (R4 tail)"
+    ],
+    [
+      "EBOOT",
+      "0x089ca530",
+      "0x089ca534",
+      "p23_flags",
+      "p23_lookups.py",
+      "P2.3 (appended last): BGM jump-table entry 12 back to clean"
+    ],
+    [
+      "EBOOT",
+      "0x089a8b94",
+      "0x089a8f0c",
+      "p23_oxt",
+      "p23_lookups.py",
+      "P2.3 (appended last): P2.3 OXT block (appended last: extraction still files these words under item_code_hooks / item_battle_effects): header 0x089a8b94, tables, KEY_POOL, helpers FLAGPKG / BGM_FB / OQ_BUILD / REC_HELP (notes/phase2/P2.3-home.md)"
+    ],
+    [
+      "EBOOT",
+      "0x088cb180",
+      "0x088cb1b0",
+      "p25_saves",
+      "p25_saves.py",
+      "P2.5: GET_RECORD FUN_088cb164 -> PKG_REC"
+    ],
+    [
+      "EBOOT",
+      "0x088cb2c4",
+      "0x088cb398",
+      "p25_saves",
+      "p25_saves.py",
+      "P2.5: FUN_088cb2c0 (R4 SORA_REC) back to clean"
+    ],
+    [
+      "EBOOT",
+      "0x089293e4",
+      "0x0892942c",
+      "p25_saves",
+      "p25_saves.py",
+      "P2.5: OQ has-record FUN_089293dc -> REC_MARK"
+    ],
+    [
+      "EBOOT",
+      "0x089c2340",
+      "0x089c2508",
+      "p25_saves",
+      "p25_saves.py",
+      "P2.5 SRC1 block (TRI-range tail after the XSTB v2 fallbacks; also inside stub_table's TRI range): header + REC_CAP, REC_MARK u8[36], REC_FLAGS u8[36], PKG_REC (notes/phase2/P2.5-saves.md)"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08a85ecc",
+      "0x08a85ed0",
+      "p27_grid",
+      "p27_grid.py",
+      "P2.7: getter FUN_08a85ecc -> GRD1 rows"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08a85ed4",
+      "0x08a85ed8",
+      "p27_grid",
+      "p27_grid.py",
+      "P2.7: getter FUN_08a85ecc -> GRD1 rows"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08a8522c",
+      "0x08a85230",
+      "p27_grid",
+      "p27_grid.py",
+      "P2.7: builder 0x08a8522c -> j GRID_CAP (34-entry cap)"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08a85230",
+      "0x08a85234",
+      "p27_grid",
+      "p27_grid.py",
+      "P2.7: builder 0x08a8522c -> j GRID_CAP (34-entry cap)"
+    ],
+    [
+      "EBOOT",
+      "0x089c2140",
+      "0x089c2340",
+      "p27_grid",
+      "p27_grid.py / p27_words.py",
+      "P2.7 GRD1 block (TRI-range tail below SRC1; also inside stub_table's TRI range): header + QB / select-grid rows (installer data, rowgen qb_grid_rows moved_rows) + GRID_CAP (notes/phase2/P2.7-capacity.md)"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08a7f30c",
+      "0x08a7f310",
+      "qb_grid_bounds",
+      "p27_words.py (rowgen D9b)",
+      "P2.7: QB / select-grid row bound FUN_08a7f2b4 (installer value = grid rows)"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08a8019c",
+      "0x08a801a0",
+      "qb_grid_bounds",
+      "p27_words.py (rowgen D9b)",
+      "P2.7: QB / select-grid row bound FUN_08a80130 (installer value = grid rows)"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08a85100",
+      "0x08a85104",
+      "qb_grid_bounds",
+      "p27_words.py (rowgen D9b)",
+      "P2.7: QB / select-grid builder row loop bound (32 vanilla, rows when a row is appended)"
+    ],
+    [
+      "EBOOT",
+      "0x088cc1f0",
+      "0x088cc1f4",
+      "uicn_alloc",
+      "p27_words.py (rowgen D14)",
+      "P2.7: uicn chunk heap buffer size (FUN_088cc1d0; installer value, floor 0xD24)"
+    ],
+    [
+      "EBOOT",
+      "0x089a8d7c",
+      "0x089a8d8c",
+      "key_pool",
+      "p27_words.py (rowgen D5b) / p23_lookups.py",
+      "P2.7: KEY_POOL strings of new name keys (OXT block; also inside p23_oxt)"
+    ],
+    [
+      "EBOOT",
+      "0x088d5c14",
+      "0x088d5c1c",
+      "visibility_gate",
+      "p29_gate.py",
+      "P2.9 / E6: FUN_088d5ac8 list walker: the 'skip a locked row when a1 is 0' branch -> jal GATE_A / nop"
+    ],
+    [
+      "EBOOT",
+      "0x088d5dd8",
+      "0x088d5de0",
+      "visibility_gate",
+      "p29_gate.py",
+      "P2.9 / E6: FUN_088d5ce8 mask walker: the 'skip when t0 is 0' branch -> jal GATE_B / nop"
+    ],
+    [
+      "EBOOT",
+      "0x089d1fb4",
+      "0x089d2034",
+      "visibility_gate",
+      "p29_gate.py",
+      "P2.9 / E6: GATE_A + GATE_B (32 words) in the dead jump table (the last 20 words stay clean)"
+    ],
+    [
+      "EBOOT",
+      "0x088cec3c",
+      "0x088cec84",
+      "picture_pool_splice",
+      "p214_pool.py",
+      "P2.14: FUN_088ce968 menu-manager ring stores (18 words): + splice of engine 2.7.0's extra picture objects (POOL_HEAD 0x089A8B4C / POOL_LAST 0x089A8B50)"
+    ],
+    [
+      "EBOOT",
+      "0x088a3a9c",
+      "0x088a3aa0",
+      "p3_tables",
+      "p33_tables.py",
+      "P3.3: T9 FUN_088A3A94 voice-file keys (the \"< 35\" loop stays: P3.7) lui"
+    ],
+    [
+      "EBOOT",
+      "0x088a3ab0",
+      "0x088a3ab4",
+      "p3_tables",
+      "p33_tables.py",
+      "P3.3: T9 FUN_088A3A94 voice-file keys (the \"< 35\" loop stays: P3.7) use"
+    ],
+    [
+      "EBOOT",
+      "0x088b97d0",
+      "0x088b97d4",
+      "p3_tables",
+      "p33_tables.py",
+      "P3.3: T8 FUN_088B97D0 start preset lui"
+    ],
+    [
+      "EBOOT",
+      "0x088b97d8",
+      "0x088b97dc",
+      "p3_tables",
+      "p33_tables.py",
+      "P3.3: T8 FUN_088B97D0 start preset use"
+    ],
+    [
+      "EBOOT",
+      "0x088d6254",
+      "0x088d625c",
+      "p3_tables",
+      "p33_tables.py",
+      "P3.3: name function FUN_088D6254 -> NAMEH (bound 64, T7 slot)"
+    ],
+    [
+      "EBOOT",
+      "0x08911db0",
+      "0x08911db4",
+      "p3_tables",
+      "p33_tables.py",
+      "P3.3: T7 FUN_08911D68 scenario name lui"
+    ],
+    [
+      "EBOOT",
+      "0x08911dbc",
+      "0x08911dc0",
+      "p3_tables",
+      "p33_tables.py",
+      "P3.3: T7 FUN_08911D68 scenario name use"
+    ],
+    [
+      "EBOOT",
+      "0x089293fc",
+      "0x08929400",
+      "p3_tables",
+      "p33_tables.py",
+      "P3.3: OQ has-record FUN_089293DC (REC_MARK64)"
+    ],
+    [
+      "EBOOT",
+      "0x089a8e38",
+      "0x089a8e84",
+      "p3_tables",
+      "p33_tables.py",
+      "P3.3: OQ_BUILD (OQ list + face slot)"
+    ],
+    [
+      "EBOOT",
+      "0x089a8e90",
+      "0x089a8eb4",
+      "p3_tables",
+      "p33_tables.py",
+      "P3.3: OQ_BUILD (OQ list + face slot)"
+    ],
+    [
+      "EBOOT",
+      "0x089a8ebc",
+      "0x089a8f00",
+      "p3_tables",
+      "p33_tables.py",
+      "P3.3: NAMEH (OXT spare)"
+    ],
+    [
+      "EBOOT",
+      "0x089c2028",
+      "0x089c2094",
+      "p3_tables",
+      "p33_tables.py",
+      "P3.3: OTP1 header + slot defaults"
+    ],
+    [
+      "EBOOT",
+      "0x089c2390",
+      "0x089c2394",
+      "p3_tables",
+      "p33_tables.py",
+      "P3.3: PKG_REC (REC_MARK64 / REC_FLAGS64, bound 64)"
+    ],
+    [
+      "EBOOT",
+      "0x089c23a0",
+      "0x089c23a4",
+      "p3_tables",
+      "p33_tables.py",
+      "P3.3: PKG_REC (REC_MARK64 / REC_FLAGS64, bound 64)"
+    ],
+    [
+      "EBOOT",
+      "0x089c2454",
+      "0x089c2458",
+      "p3_tables",
+      "p33_tables.py",
+      "P3.3: PKG_REC (REC_MARK64 / REC_FLAGS64, bound 64)"
+    ],
+    [
+      "EBOOT",
+      "0x089c24bc",
+      "0x089c24c0",
+      "p3_tables",
+      "p33_tables.py",
+      "P3.3: PKG_REC (REC_MARK64 / REC_FLAGS64, bound 64)"
+    ],
+    [
+      "OVL_BATTLE_APP",
+      "0x08af6d00",
+      "0x08af6d04",
+      "p3_tables",
+      "p33_tables.py",
+      "P3.3: T11 battle name keys lui"
+    ],
+    [
+      "OVL_BATTLE_APP",
+      "0x08af6d18",
+      "0x08af6d1c",
+      "p3_tables",
+      "p33_tables.py",
+      "P3.3: T11 battle name keys use"
+    ],
+    [
+      "OVL_BATTLE_APP",
+      "0x08af90f0",
+      "0x08af90f8",
+      "p3_tables",
+      "p33_tables.py",
+      "P3.3: T12 Opponent Info names (1) lui"
+    ],
+    [
+      "OVL_BATTLE_APP",
+      "0x08af9db0",
+      "0x08af9db4",
+      "p3_tables",
+      "p33_tables.py",
+      "P3.3: T12 Opponent Info names (2) lui"
+    ],
+    [
+      "OVL_BATTLE_APP",
+      "0x08af9db8",
+      "0x08af9dbc",
+      "p3_tables",
+      "p33_tables.py",
+      "P3.3: T12 Opponent Info names (2) use"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x089e9f18",
+      "0x089e9f1c",
+      "p3_tables",
+      "p33_tables.py",
+      "P3.3: T10A menu name keys A lui"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x089e9f20",
+      "0x089e9f24",
+      "p3_tables",
+      "p33_tables.py",
+      "P3.3: T10A menu name keys A use"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x089ea528",
+      "0x089ea52c",
+      "p3_tables",
+      "p33_tables.py",
+      "P3.3: T10B menu name keys B lui"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x089ea530",
+      "0x089ea534",
+      "p3_tables",
+      "p33_tables.py",
+      "P3.3: T10B menu name keys B use"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08a32010",
+      "0x08a32014",
+      "p3_tables",
+      "p33_tables.py",
+      "P3.3: VIEW Museum viewer FUN_08A3200C (P2.3 OXT) lui"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08a32018",
+      "0x08a3201c",
+      "p3_tables",
+      "p33_tables.py",
+      "P3.3: VIEW Museum viewer FUN_08A3200C (P2.3 OXT) use"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08a3f578",
+      "0x08a3f57c",
+      "p3_tables",
+      "p33_tables.py",
+      "P3.3: REC_ICON Records icon FUN_08A3F518 (base from the slot, -4 load -> 0)"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08a3f580",
+      "0x08a3f584",
+      "p3_tables",
+      "p33_tables.py",
+      "P3.3: REC_ICON Records icon FUN_08A3F518 (base from the slot, -4 load -> 0)"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08a3f588",
+      "0x08a3f58c",
+      "p3_tables",
+      "p33_tables.py",
+      "P3.3: REC_ICON Records icon FUN_08A3F518 (base from the slot, -4 load -> 0)"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08a54060",
+      "0x08a54070",
+      "p3_tables",
+      "p33_tables.py",
+      "P3.3: T14F OQ face reader FUN_08A53F58 (a3 = &face[o], a1 = face[o])"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08a541f4",
+      "0x08a541f8",
+      "p3_tables",
+      "p33_tables.py",
+      "P3.3: T14N OQ full name lui"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08a541fc",
+      "0x08a54200",
+      "p3_tables",
+      "p33_tables.py",
+      "P3.3: T14N OQ full name use"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08a6ab10",
+      "0x08a6ab14",
+      "p3_tables",
+      "p33_tables.py",
+      "P3.3: T14B OQ banner / picker lui"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08a6ab18",
+      "0x08a6ab1c",
+      "p3_tables",
+      "p33_tables.py",
+      "P3.3: T14B OQ banner / picker use"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08a6bf50",
+      "0x08a6bf54",
+      "p3_tables",
+      "p33_tables.py",
+      "P3.3: T14P OQ party row (1) lui"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08a6bf58",
+      "0x08a6bf5c",
+      "p3_tables",
+      "p33_tables.py",
+      "P3.3: T14P OQ party row (1) use"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08a6c0a8",
+      "0x08a6c0ac",
+      "p3_tables",
+      "p33_tables.py",
+      "P3.3: T14P OQ party row (2) lui"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08a6c0b0",
+      "0x08a6c0b4",
+      "p3_tables",
+      "p33_tables.py",
+      "P3.3: T14P OQ party row (2) use"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08a8d138",
+      "0x08a8d148",
+      "p3_tables",
+      "p33_tables.py",
+      "P3.3: PIC remap 0x08A8D138 (s1)"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08a8d190",
+      "0x08a8d1a0",
+      "p3_tables",
+      "p33_tables.py",
+      "P3.3: PIC remap 0x08A8D190 (s1)"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08aa4504",
+      "0x08aa4540",
+      "p3_tables",
+      "p33_tables.py",
+      "P3.3: SETUP_OFF setup banner frame row (player) FUN_08AA44AC"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08aa4580",
+      "0x08aa4590",
+      "p3_tables",
+      "p33_tables.py",
+      "P3.3: PIC setup banner picture (player)"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08aa61dc",
+      "0x08aa61f8",
+      "p3_tables",
+      "p33_tables.py",
+      "P3.3: SETUP_OFF setup banner frame row (CPU) FUN_08AA6148"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08aa6278",
+      "0x08aa6288",
+      "p3_tables",
+      "p33_tables.py",
+      "P3.3: PIC setup banner picture (CPU)"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08aac364",
+      "0x08aac374",
+      "p3_tables",
+      "p33_tables.py",
+      "P3.3: PIC remap 0x08AAC364 (s1)"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08aac49c",
+      "0x08aac4ac",
+      "p3_tables",
+      "p33_tables.py",
+      "P3.3: PIC remap 0x08AAC49C (a0)"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08aaccdc",
+      "0x08aaccec",
+      "p3_tables",
+      "p33_tables.py",
+      "P3.3: PIC remap 0x08AACCDC (s0)"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08aace8c",
+      "0x08aace9c",
+      "p3_tables",
+      "p33_tables.py",
+      "P3.3: PIC remap 0x08AACE8C (a1)"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08b263a0",
+      "0x08b263b0",
+      "p3_tables",
+      "p33_tables.py",
+      "P3.3: PIC remap 0x08B263A0 (s0)"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08b26400",
+      "0x08b26410",
+      "p3_tables",
+      "p33_tables.py",
+      "P3.3: PIC remap 0x08B26400 (s0)"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08b2ab64",
+      "0x08b2ab74",
+      "p3_tables",
+      "p33_tables.py",
+      "P3.3: PIC party list FUN_08B2AA04 0x08B2AB64"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08b2c520",
+      "0x08b2c530",
+      "p3_tables",
+      "p33_tables.py",
+      "P3.3: PIC party slots FUN_08B2C330 s6"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08b2c604",
+      "0x08b2c618",
+      "p3_tables",
+      "p33_tables.py",
+      "P3.3: PARTY_FRAME party slots (andi a3 dropped: a3 is already andi-ed at 0x08B2C5FC)"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08b2c628",
+      "0x08b2c62c",
+      "p3_tables",
+      "p33_tables.py",
+      "P3.3: PARTY_FRAME party slots (andi a3 dropped: a3 is already andi-ed at 0x08B2C5FC)"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08b2dba4",
+      "0x08b2dbb4",
+      "p3_tables",
+      "p33_tables.py",
+      "P3.3: PIC remap 0x08B2DBA4 (s4)"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08b30be0",
+      "0x08b30bf0",
+      "p3_tables",
+      "p33_tables.py",
+      "P3.3: PIC remap 0x08B30BE0 (s1)"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08b30c24",
+      "0x08b30c34",
+      "p3_tables",
+      "p33_tables.py",
+      "P3.3: PIC remap 0x08B30C24 (s1)"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08b3b9c4",
+      "0x08b3b9cc",
+      "p3_tables",
+      "p33_tables.py",
+      "P3.3: T13 Labyrinth face (1, kept on the stack) lui"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08b414d4",
+      "0x08b414d8",
+      "p3_tables",
+      "p33_tables.py",
+      "P3.3: T13 Labyrinth face (2) lui"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08b414e4",
+      "0x08b414e8",
+      "p3_tables",
+      "p33_tables.py",
+      "P3.3: T13 Labyrinth face (2) use"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08b4e410",
+      "0x08b4e418",
+      "p3_tables",
+      "p33_tables.py",
+      "P3.3: T7 menu scenario name (1) lui"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08b4e67c",
+      "0x08b4e680",
+      "p3_tables",
+      "p33_tables.py",
+      "P3.3: T7 menu scenario name (2) lui"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08b4e688",
+      "0x08b4e68c",
+      "p3_tables",
+      "p33_tables.py",
+      "P3.3: T7 menu scenario name (2) use"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08b55af4",
+      "0x08b55af8",
+      "p3_tables",
+      "p33_tables.py",
+      "P3.3: T10C menu name keys C (addiu s6,a3) lui"
+    ],
+    [
+      "OVL_MENU_APP",
+      "0x08b55b00",
+      "0x08b55b04",
+      "p3_tables",
+      "p33_tables.py",
+      "P3.3: T10C menu name keys C (addiu s6,a3) use"
+    ],
+    [
+      "EBOOT",
+      "0x089c2094",
+      "0x089c2120",
+      "p3_roster_data",
+      "p33_tables.py",
+      "P3.3 installer data (engine 2.8.0): OQ_LIST (OQ face pairs of owners 33, 34 + 0), REC_MARK64, REC_FLAGS64"
+    ]
   ]
 }

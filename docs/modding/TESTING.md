@@ -14,12 +14,9 @@ module in the current folder cannot break the import). All tools below open disc
 otherwise.
 
 > **What you can run from this repository.** Section 0 needs no game files and runs from a fresh clone. Sections
-> 2-7 describe the project's full check ladder. Several of its tools (the acceptance kit under `tools/qa/`, the
-> engine v2 host tests and step builders, `rowgen.py`, `owner_scan.py`, the registry sources under
-> `tools/dlc/registry/`) are in the private working project and **not published here yet**:
-> [list](../REPRODUCIBILITY.md#phase-2-tools-not-in-this-snapshot). Published and usable with your own disc:
-> `tools/pkg/equiv.py`, `install.py`, `extract.py`, `validate.py`, `pkgapply.py`, `make_release.py`,
-> `tools/pkg/engine/install_engine.py`, `find_status.py`, `launch_isolated.sh` and `test/run_host_test.py`.
+> 1-7 describe the project's full check ladder. Its tools are in this repository, but most of them need your own
+> clean disc, a built test disc, the project's packages (`packages/`, not published) or an emulator. Read a tool's
+> header before you run it.
 
 ## 0. Checks that need no game files
 
@@ -41,6 +38,9 @@ python3 tools/repository/check_source.py
 cargo test --locked --manifest-path tools/installer/Cargo.toml
 bash tools/installer/tests/run_synthetic.sh "$(mktemp -d)"
 python3 -I tools/pkg/engine/find_status.py --selftest
+python3 -I tools/dlc/registry.py selftest
+python3 -I tools/qa/acceptance/engine_disc.py --selftest
+python3 -I tools/qa/acceptance/stack_rule.py --selftest
 ```
 
 The synthetic suite makes its own tiny test files and checks VCDIFF round trips, that the input is never changed,
@@ -80,8 +80,9 @@ python3 -I tools/qa/acceptance/run_static.py --disc DISC.iso --profile p25-saves
 ```
 
 - Profiles live in `tools/qa/acceptance/profiles/`: `oracle-r4`, `p23-flags`, `p24-items`, `p24-step1`,
-  `p25-saves`, `p28-sorac`. A new kind of disc (for example Sora + a second fighter) gets a new profile file; the
-  runner has no Sora default.
+  `p25-saves`, `p28-sorac`, `p29-gate`, `p29-test34`, `p29-roster` (engine 2.6.0 + Sora + the test fighter),
+  `p214-pool` (engine 2.7.0), `p215-shared` (+ CPU AI, assist, PP Catalog rows). A new kind of disc gets a new
+  profile file; the runner has no Sora default.
 - Output: `report.md`, `report.json` and one log per tool (each log starts with the exact command), by default in
   `dumps/acceptance/<disc>-<sha8>-<profile>/`. Exit 0 = PASS, 1 = FAIL.
 - `--with-verify` adds the slow package check (`pkgapply.py verify`, about 15 minutes). `--selftest` checks the
@@ -95,6 +96,7 @@ What it runs (items A0-A16), and the tool behind each, if you want one alone:
 | A1 | every per-fighter table in `system.bin` has a row for each package owner (a missing row crashed the Vita once) | `python3 -I tools/qa/owner_rows.py DISC --owners 33,34` |
 | A2 | packages are valid | `python3 -I tools/pkg/validate.py --strict PKG ...` |
 | A3 | registry sources are valid against the disc | `python3 -I tools/dlc/registry.py validate tools/dlc/registry/sora.json --disc DISC` |
+| A4 | no number taken twice or used by the game (flags, model ids, save slot, sound banks) | `python3 -I tools/pkg/allocate.py check packages/engine packages/sora-C PKG ...` (not yet called by the runner) |
 | A5 | equivalence with the oracle | `python3 -I tools/pkg/equiv.py ORACLE DISC --expect-engine --allow-site ID ... --expect-words N --json OUT.json` |
 | A6 | no owner-33 constant left in the code (the owner-33 compares and other owner numbers in the code) | `python3 -I tools/pkg/owner_scan.py --disc DISC --budget 0,0` |
 | A7 | every owner → name map has each package owner | `python3 -I tools/qa/owner_names.py DISC --owners 33,34` |
@@ -116,6 +118,27 @@ Code differences are listed as words with their address and the code-site id fro
 - `--allow-shrink IMAGE:0xLO-0xHI`: a code image may get shorter there (declared, never silent).
 - `--expect-words N`: FAIL unless exactly N allowed words differ. This keeps old discs tight when an id grows.
 - Exit 0 = IDENTICAL. A full run takes about 7 minutes on a fast disk.
+
+### Tools that read a disc's files: call `comb_patch.enable_extra_idx()` (layout B / C)
+On a layout B or C disc the fighter's files are listed in our `EXTRA.IDX`; the game's own file list
+(`PACKAGE_INFO.BIN`) stays vanilla. A tool that looks files up through `PACKAGE_INFO.BIN` only sees the **vanilla**
+files there. P2.8 found this on the engine + Sora disc (2026-10-22): `owner_rows.py`, `registry.py validate --disc`
+and `static_checks.py` reported "owner 33 missing", while `equiv.py` (which reads `EXTRA.IDX` first, like the game)
+said IDENTICAL.
+
+The fix is opt-in. A tool that reads files through `tools/scripts/comb_patch.py` calls `enable_extra_idx()` once,
+after `use_iso()`:
+
+```
+import comb_patch
+comb_patch.use_iso(iso)
+comb_patch.enable_extra_idx()     # EXTRA.IDX first when it is active on this disc (valid EXTRA.IDX + EXTRA.PRX)
+```
+
+It is off by default, so the build scripts that use `comb_patch` behave as before, and the output on a layout A disc
+does not change. **Done since 2026-10-22:** `tools/qa/owner_rows.py`, `tools/dlc/registry.py validate --disc`,
+`tools/qa/static_checks.py`. **Any other tool that reads a disc's PACKAGE files must call it too** before it is used
+on a layout B / C disc. Story: [P2.8-build.md](../../notes/phase2/P2.8-build.md) §5.
 
 ## 3. The 16-byte stack rule
 
@@ -144,18 +167,32 @@ python3 -I tools/pkg/engine/test/run_host_test_v2.py    # engine v2: status case
 python3 -I tools/pkg/engine/test/run_p23_test.py        # P2.3 lookup blocks, owner by owner
 python3 -I tools/pkg/engine/test/run_p25_test.py        # P2.5 save records (25 friend cards, migration)
 python3 -I tools/pkg/engine/test/run_p27_test.py        # P2.7 installer words + the grid cap
+python3 -I tools/pkg/engine/test/run_p29_test.py        # P2.9 visibility gate on the game's real list code
+python3 -I tools/pkg/engine/test/run_p29b_test.py       # P2.9b roster id (engine 2.6.0)
+python3 -I tools/pkg/engine/test/run_p214_test.py       # P2.14 picture pool (engine 2.7.0) on the game's real menu code
 ```
 
+`run_host_test_v2.py` imports `p24_stubs.py`, which is not public yet (see
+[REPRODUCIBILITY.md](../REPRODUCIBILITY.md#phase-2-tools)); here it stops with a missing-module error.
+`run_p23_test.py`, `run_p25_test.py`, `run_p27_test.py` and `run_p214_test.py` read the game's words they check from
+your clean disc (and the P2.3 oracle disc where their header names it).
+
 Each takes an optional reference ISO (read-only; the default is named in its header). Planted bugs inside the
-tests prove the test can fail. Selftests without a disc:
+tests prove the test can fail. Selftests (no emulator; some read the clean disc or `packages/`, see below):
 
 ```
 python3 -I tools/dlc/registry.py selftest
 python3 -I tools/pkg/rowgen.py selftest
-python3 -I tools/pkg/engine/p24_stubs.py --selftest
+python3 -I tools/pkg/engine/p24_stubs.py --selftest    # not public yet (REPRODUCIBILITY.md, Phase 2 tools)
 python3 -I tools/pkg/engine/find_status.py --selftest
 python3 -I tools/qa/acceptance/engine_disc.py --selftest
+python3 -I tools/pkg/allocate.py selftest               # the allocator: planted mistakes + broken copies of itself
+python3 -I tools/pkg/p215_shared.py selftest            # the shared-table codecs (CPU AI, assist, PP Catalog)
 ```
+
+Of these, `registry.py`, `find_status.py` and `engine_disc.py` need no game files at all (section 0); `rowgen.py`,
+`p24_stubs.py` (not public yet, see [REPRODUCIBILITY.md](../REPRODUCIBILITY.md#phase-2-tools)) and `p215_shared.py`
+read the clean disc or its plain EBOOT, and `allocate.py` reads the packages (2026-10-23).
 
 ## 5. PPSSPP: a throw-away profile, strict mode
 
@@ -180,6 +217,7 @@ flatpak run --env=STRICT=1 --env=PORT=41337 --command=sh org.ppsspp.PPSSPP "$PWD
   Vita crashes on them. Use it for every smoke test.
 - `PORT=n`: the debugger port of this instance (default 41336). Two people or helpers at once need two ports.
 - `CPUCORE=2` runs the IR interpreter instead of the JIT (useful to tell a JIT problem from a real one).
+- `MUTE=1`: every PPSSPP volume of the temporary profile at 0 (no menu beeps while a helper tests).
 - `python3 -I tools/pkg/engine/find_status.py PORT` reads the engine's status block from the running game: file
   index state, registry state, stub state, calls per stub.
 
@@ -192,7 +230,12 @@ problems show up late. Use **copies** of saves, never your own.
 Habits that saved time:
 - One emulator instance per person; kill only the process you started (by its PID).
 - **Every test battle: set CPU strength Minimal and the stage Order's Sanctuary explicitly**, and check the setup
-  screenshot before the battle. A restart resets them.
+  screenshot before the battle. A restart resets them. Two exceptions (Mat, 2026-10-22): a Labyrinth battle uses the
+  card's own battle (the Labyrinth picks stage and opponent), a Friend Card ghost battle uses Order's Sanctuary and
+  the ghost's own strength.
+- **Assist in battle: L + ○** (Bravery attack) or **L + □** (HP attack). R + ○ is the summon, not the assist.
+- `python3 -I tools/qa/acceptance/flags_rt.py PORT --registry sora,testfighter` prints every flag of those fighters
+  (bought / seen / viewed) from the running game; `--diff A.json B.json` shows what a purchase changed.
 - Put a vanilla fighter on the same screen as a control for every menu check.
 - Remove every breakpoint when done; a forgotten one looks like a frozen game.
 - Compare the busy time per frame with the oracle for menus that build long lists (the Shop list calls one item hook
@@ -214,9 +257,12 @@ refused by the real firmware.
 | disc | command |
 |---|---|
 | engine + Sora, layout C (from the clean dump) | `python3 -I tools/pkg/install.py dumps/ULUS10566.iso OUT.iso packages/engine packages/sora-C --layout C` |
-| Phase 2 step discs (from a copy of the oracle) | `tools/pkg/engine/build_p27.sh [OUT.iso] [REGISTRY ...]`; also `build_p23.sh STEP [OUT]`, `build_p25.sh` (arguments in each script's header; each refuses to overwrite) |
+| engine + Sora + a second fighter | `python3 -I tools/pkg/install.py dumps/ULUS10566.iso OUT.iso packages/engine packages/sora-C packages/testfighter-2 --layout C` (any order gives the same disc) |
+| the same on engine 2.7.0 (bigger menu picture pool) | replace `packages/engine` by `packages/engine-2.7.0` |
+| Phase 2 step discs (from a copy of the oracle) | `tools/pkg/engine/build_p27.sh [OUT.iso] [REGISTRY ...]`; also `build_p23.sh STEP [OUT]`, `build_p25.sh` (arguments in each script's header; each refuses to overwrite; they call `p24_stubs.py`, which is not public yet, see [REPRODUCIBILITY.md](../REPRODUCIBILITY.md#phase-2-tools)) |
 | the release-style disc (layout B) | `python3 -I tools/pkg/install.py dumps/ULUS10566.iso OUT.iso packages/sora --layout B` |
 | a player patch from a finished disc | `python3 -I tools/pkg/make_release.py dumps/ULUS10566.iso DISC.iso OUT_DIR --version X.Y` |
+| a fighter-pack release (format 3, built, not released) | `python3 -I tools/pkg/make_pack_release.py dumps/ULUS10566.iso OUT_DIR --engine packages/engine --pack packages/sora-C --version 1.1` (`--dry` = plan only); check with `sorapatch-cli OUT_DIR dumps/ULUS10566.iso --out-dir SCRATCH --packs sora` |
 
 A package still reproduces its reference disc:
 `python3 -I tools/pkg/pkgapply.py verify dumps/ULUS10566.iso dumps/ULUS10566-P2-oracle-R4.iso packages/sora-R4`.
@@ -231,7 +277,8 @@ versions. Use `equiv.py` instead of requiring whole-ISO equality after a layout 
   ([REPRODUCIBILITY.md](../REPRODUCIBILITY.md)).
 - There is no pinned dependency environment yet.
 - A real PSP hasn't been tested.
-- The Phase 2 engine is tested step by step against the oracle; Sora as package #1 on the engine (P2.8) is in
-  progress, and no second fighter has been installed yet (P2.9).
+- The Phase 2 engine is tested step by step against the oracle. Sora as package #1 on the engine (P2.8) and a
+  throw-away test fighter next to him (P2.9, P2.15) work in the emulator; release 1.1 (2026-10-25) is the
+  engine disc players get (engine 2.7.0 + Sora), and it passed the PS Vita check (P2.12).
 
 Current release status and known issues: [ROADMAP.md](../ROADMAP.md).

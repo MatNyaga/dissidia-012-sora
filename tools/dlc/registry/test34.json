@@ -1,0 +1,262 @@
+{
+  "format": "registry-source v1 (P2.2)",
+  "package": "test34",
+  "placeholder": true,
+  "note": "SYNTHETIC P2.9 placeholder: a Cloud-based test fighter at owner 34 (Cosmos's unused number). No own behaviours (vanilla EX Burst controller via chrp, no EX speed, no items), so it needs no owner-specific code: the proof target of P2.9. Pictures/names do not exist on any disc yet (placeholder=true turns those disc checks into warnings). Values follow the owner-33 patterns (+1).",
+  "row": {
+    "owner": [
+      34,
+      "owner 34 = org800 (Cosmos's number), notes/dlc-phase0.md P0.4"
+    ],
+    "features": [
+      [
+        "PKG_FLAGS",
+        "RECORD_SLOT"
+      ],
+      "no behaviour modules; OQ_FACE left out: the OQ face-handle list has room for one extra pair only (P2.1 finding -> P2.7)"
+    ],
+    "panel_tex": [
+      [
+        0,
+        0,
+        0
+      ],
+      "TBD in P2.7 (Characters panel has no free cell after Sora)"
+    ],
+    "panel_sprite": [
+      0,
+      "TBD in P2.7"
+    ],
+    "name_index": [
+      64,
+      "next after Sora's 63"
+    ],
+    "record_slot": [
+      23,
+      "slot INDEX 23 = the 24th friend card's space; rule slot = 57 - owner (PHASE2-PLAN P2.5, Mat OK 2026-10-19, rule DECIDED 2026-10-20)"
+    ],
+    "museum_record": [
+      35,
+      "next after Sora's 34"
+    ],
+    "pic_slot": [
+      246,
+      "next after Sora's 245"
+    ],
+    "pic_slot_party": [
+      247,
+      "owner-form of 246"
+    ],
+    "party_frame": [
+      14,
+      "012 newcomers' frame (same as Sora)"
+    ],
+    "setup_frame": [
+      12,
+      "Cloud's setup frame row (placeholder is Cloud-based)"
+    ],
+    "oq_name": [
+      123,
+      "next after Sora's 122"
+    ],
+    "oq_face_pic": [
+      25898,
+      "OQ icon base 0x6434 + 246"
+    ],
+    "oq_face_layout": [
+      26126,
+      "owner-icon layout 0x660E"
+    ],
+    "oq_banner": [
+      26029,
+      "OQ face_r base 0x64B7 + 246"
+    ],
+    "oq_row": [
+      [
+        26029,
+        26064,
+        25930
+      ],
+      "OQ face_r / face / name bases + 246"
+    ],
+    "burst_ctl": [
+      255,
+      "0xFF = chrp choice (a vanilla controller, no module code)"
+    ],
+    "ex_run_mult": [
+      0.0,
+      "off"
+    ],
+    "key": [
+      "tst034",
+      "placeholder key"
+    ],
+    "params": {
+      "layout": "none"
+    }
+  },
+  "items": {
+    "owned": [
+      [],
+      "none"
+    ],
+    "fx": []
+  },
+  "flags": [
+    {
+      "flag": 3200,
+      "use": "unlock purchase",
+      "gate": true,
+      "src": "P2.6 package pool 3200-3455, package #2 block 3200-3207 (was 1285, outside the pool: notes/phase2/P2.9-testfighter.md §6, fixed 2026-10-20)"
+    },
+    {
+      "flag": 889,
+      "use": "Encounter Voice purchase",
+      "gate": true,
+      "src": "free (888 = Sora)"
+    },
+    {
+      "flag": 2094,
+      "use": "catalog NEW tag",
+      "src": "free (2093 = Sora)"
+    },
+    {
+      "flag": 3634,
+      "use": "select-grid SEEN flag (3600 + owner)",
+      "src": "spot33_newtag pattern"
+    },
+    {
+      "flag": 3201,
+      "use": "Museum Character File viewed",
+      "src": "own unlock block 3200-3207 (2026-10-22, Mat: the Museum-viewed pool 3686-3720 is closed; was 3686 = flag_map.json first free after 3681)"
+    }
+  ],
+  "install": {
+    "objentry_ids": [
+      [
+        1335,
+        1336,
+        1337
+      ],
+      "free ids < 1338 (Cosmos rule; id_spaces.json free range 1335-1337). Was 1300-1302 = vanilla P_*_3P_PUB rows (notes/phase2/P2.9-testfighter.md §6, fixed 2026-10-20)"
+    ],
+    "uicn": [
+      [],
+      "none"
+    ],
+    "title_call_index": [
+      35,
+      "next after Sora's 34; P2.7: informational, the installer derives the index (34 + position among the roster packages with install.title_call)"
+    ],
+    "title_call": [
+      {
+        "sqe": "title_cl_SQE",
+        "ddd": "title_cl_DDD",
+        "days": [
+          26
+        ]
+      },
+      "PLACEHOLDER (never released): Cloud's vanilla title-call files, day 26 (Kefka keeps 16) = one of the 2 free vanilla second days (26, 31); a real fighter ships its own title_<xx>_SQE/DDD.at3 files"
+    ],
+    "_rowgen": "fields below added 2026-10-20 by the P2.3 rowgen helper (P2.3 Q9); PLACEHOLDER values (owner-33 pattern + 1); rowgen refuses the tables with no free row for owner 34",
+    "manikin_name": [
+      64,
+      "= name_index (default)"
+    ],
+    "start_preset": [
+      -1,
+      "no preset: eqpm buffer full (notes/phase2/P2.5-P2.7-saves-capacity.md B#2 (a)); -1 = vanilla no-default path"
+    ],
+    "labyrinth_icon": [
+      4142,
+      "placeholder: next menu_pk_dungeon_gim_0 entry after Sora's 4141"
+    ],
+    "records_icon": [
+      16481,
+      "placeholder: next menu_pk_collection_gim_0 entry after Sora's 16480 (table has no row 34: P2.7)"
+    ],
+    "unlock_row": [
+      "append",
+      "last free row (new -1 at 0x089D7E74), notes/phase2/P2.9-testfighter.md"
+    ],
+    "unlock_flag": [
+      3200,
+      "flags list (P2.6 pool)"
+    ],
+    "costume_flags": [
+      [
+        1,
+        1
+      ],
+      "notes/phase2/P2.9-testfighter.md: (34, 3200, 1, 1, 3634)"
+    ],
+    "seen_flag": [
+      3634,
+      "flags list (3600 + owner)"
+    ],
+    "qb_row": [
+      "append",
+      "no free grid row: P0.5 relocation (P2.7)"
+    ],
+    "qb_logo": [
+      149,
+      "placeholder: next after Sora's 148"
+    ],
+    "char_number": [
+      34,
+      "= owner (blurb text id)"
+    ],
+    "select_panel_pos": [
+      "append",
+      "no free list entry: P2.7 / Phase 3"
+    ],
+    "ex_page_row": [
+      "append",
+      "no free EX Mode page row: P2.7"
+    ],
+    "ex_page_texts": [
+      [
+        86,
+        -1,
+        23,
+        68,
+        87,
+        88,
+        89,
+        86,
+        -1,
+        23,
+        68,
+        87,
+        88,
+        89
+      ],
+      "placeholder: next texts after Sora's 82..85"
+    ],
+    "grwp_copy_owner": [
+      13,
+      "Cloud's row (placeholder is Cloud-based; P2.9 recipe: mandatory)"
+    ],
+    "ablt_rows": [
+      17,
+      "Cloud copy: 17 rows (notes/phase2/P2.5-P2.7-saves-capacity.md B#5)"
+    ],
+    "jukebox_group": [
+      false,
+      "no Jukebox entry (character list full at 34: P2.5-P2.7 B#6a)"
+    ],
+    "records_append": [
+      false,
+      "placeholder: owner 34 is not in the Records list (known limit, Mat Q-M1; Records growth = P2.7)"
+    ],
+    "_p25": "fields below added 2026-10-21 by the P2.5 save-records helper (tools/pkg/engine/patches/p25_saves.py SRC1 block)",
+    "record_mark": [
+      1,
+      "first catch-up version of the test fighter's record (any 1..255; bump when its chrl table changes)"
+    ],
+    "record_legacy": [
+      false,
+      "new package: a record must carry its marker to count as valid during the friend-card migration"
+    ]
+  }
+}

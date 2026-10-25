@@ -1,0 +1,222 @@
+{
+  "build": "extra/p32/extra_v2_p32.prx = extra/p32/{extra,v2,beh}_p32.c + stub_abi_p32.h (Makefile.v2.p32; bash tools/pkg/engine/extra/p32/build.sh) = the frozen engine 2.8.1 (extra/p31/) + grid page 2: the OTP1 slot HOOKS (menu hook table: grid init / frame / random / mark wrappers, builder row range) and the GRID rows copy (notes/phase3/P3.5-grid-page2.md). Stub list unchanged.",
+  "disc_path": "PSP_GAME/USRDIR/DATA/MODULE/EXTRA.PRX",
+  "grid": {
+    "grid_slot": 21,
+    "hooks_slot": 22,
+    "status": "+0x1A0 grid_state, +0x1A4 grid_inits, +0x1A8 grid_flips, +0x1AC grid_info"
+  },
+  "loader_patch": "patches/engine-loader.json",
+  "module_name": "ExtraEngine",
+  "name": "EXTRA.PRX",
+  "owner_tables": {
+    "directory": "0x089C2028 OTP1",
+    "frange_max": 64,
+    "status": "+0x190 otab_state, +0x194 otab_slots, +0x198 otab_bytes, +0x19C otab_addr"
+  },
+  "picture_pool": {
+    "extra_objects": 256,
+    "hook_words": "0x088CEC3C-0x088CEC83 (FUN_088CE968)",
+    "pool_head": "0x089A8B4C",
+    "pool_last": "0x089A8B50",
+    "status": "+0x180 pool_state, +0x184 pool_extra, +0x188 pool_nodes, +0x18C pool_bytes"
+  },
+  "registry": "PSP_GAME/USRDIR/DATA/EXTRA.REG (tools/dlc/registry.py build; header 0x50 = roster_id + stub_abi_hash + the OTB1 owner-tables section from the layout-C installer)",
+  "sections": {
+    ".bss": {
+      "offset": "0x6550",
+      "size": 4608
+    },
+    ".data": {
+      "offset": "0x6510",
+      "size": 52
+    },
+    ".lib.ent": {
+      "offset": "0x6058",
+      "size": 32
+    },
+    ".lib.ent.btm": {
+      "offset": "0x6078",
+      "size": 4
+    },
+    ".lib.ent.top": {
+      "offset": "0x6054",
+      "size": 4
+    },
+    ".lib.stub": {
+      "offset": "0x6080",
+      "size": 60
+    },
+    ".lib.stub.btm": {
+      "offset": "0x60BC",
+      "size": 4
+    },
+    ".lib.stub.top": {
+      "offset": "0x607C",
+      "size": 4
+    },
+    ".rodata": {
+      "offset": "0x6198",
+      "size": 608
+    },
+    ".rodata.sceModuleInfo": {
+      "offset": "0x60C0",
+      "size": 52
+    },
+    ".rodata.sceNid": {
+      "offset": "0x6168",
+      "size": 48
+    },
+    ".rodata.sceResident": {
+      "offset": "0x60F4",
+      "size": 116
+    },
+    ".sceStub.text": {
+      "offset": "0x5FF4",
+      "size": 96
+    },
+    ".text": {
+      "offset": "0x0",
+      "size": 24564
+    }
+  },
+  "sha256": "ddc2222be63e45781dc437b18e36542016d4fc0224ac24b54e3ae0ea3680e66c",
+  "size": 34374,
+  "status_block": {
+    "layout": 2,
+    "offset": "0x7350",
+    "signature": "u32 \"XTRA\" at a 16-aligned address A with u32 at A+8 == A; A+0x7C ~\"XTRA\", A+0xBC \"XTR2\"",
+    "size": "0x1B0",
+    "symbol": "g_extra"
+  },
+  "stub_table": {
+    "abi_hash": "0x2F2EAE84",
+    "count": 32,
+    "fallbacks": "0x089C1F20-0x089C2028",
+    "fnptr_base": "0x089C1CA0",
+    "header": "0x089A8B24",
+    "stub_base": "0x089C1D20",
+    "stubs": {
+      "0": "TRI_DISPATCH (BURST_MODULE; B:0x08A39E04)",
+      "1": "TRI_BAR_VOICE (BURST_MODULE; B:0x08A39ECC)",
+      "10": "REFLECT_C3 (REFLECT_GUARD; B:0x08ADA22C)",
+      "11": "REFLECT_C4 (REFLECT_GUARD; E:0x08808B74)",
+      "12": "REFLECT_C7 (REFLECT_GUARD; B:0x08ADB32C(data))",
+      "13": "ITEM_ENSURE (ITEM_OWNER; E:0x088B8FD0(j))",
+      "14": "ITEM_NEWGAME (ITEM_OWNER; E:0x088B8778)",
+      "15": "ITEM_ELIG (ITEM_OWNER; E:0x088C1AFC)",
+      "16": "ITEM_ROWMASK (ITEM_OWNER; E:0x088C132C, E:0x088C1364)",
+      "17": "ITEM_MENU (ITEM_OWNER; M:0x08AF9004, M:0x08AF8ED8)",
+      "18": "ITEM_PICID3 (AUX_EXPAGE; E:0x088D56A4, E:0x088D56D8)",
+      "19": "ITEM_PICID0 (AUX_EXPAGE; E:0x088D5714)",
+      "2": "TRI_PROMPT (BURST_MODULE; B:0x08A3A048)",
+      "20": "ITEM_SHIELD (ITEM_EFFECTS; E:0x088079AC)",
+      "21": "ITEM_STASH (ITEM_SCALING; E:0x088BE63C(j))",
+      "22": "ITEM_SCALE (ITEM_SCALING; E:0x088BE96C)",
+      "24": "PANEL_LIT (ITEM_OWNER; M:0x08AFF32C)",
+      "3": "TRI_EXIT (BURST_MODULE; B:0x08A3FCA4)",
+      "4": "TRI_VT5C (BURST_MODULE; B:0x08A3B1BC(data))",
+      "5": "EE_HIT (ITEM_EFFECTS; B:0x08AE6ED4)",
+      "6": "CROWN_DRAIN (ITEM_EFFECTS; B:0x08AEC160)",
+      "7": "EXRUN (EX_RUN; B:0x08B2D380)",
+      "8": "REFLECT_C1 (REFLECT_GUARD; E:0x0880A384(j))",
+      "9": "REFLECT_C2 (REFLECT_GUARD|ITEM_EFFECTS; E:0x0880A408)"
+    },
+    "version": 2,
+    "writer": "tools/pkg/engine/p24_stubs.py --layout v2i"
+  },
+  "symbols_from_module_base": {
+    "beh_c1": "0x55A8",
+    "beh_c2": "0x55D4",
+    "beh_c3": "0x56F8",
+    "beh_c7": "0x5748",
+    "beh_ee_guard": "0x53DC",
+    "beh_ee_hit": "0x51DC",
+    "beh_ee_proj": "0x5590",
+    "beh_exrun": "0x5D5C",
+    "beh_helm": "0x57E8",
+    "beh_hprow": "0x5328",
+    "beh_item_elig": "0x5A68",
+    "beh_item_ensure": "0x594C",
+    "beh_item_menufix": "0x5AF4",
+    "beh_item_newgame": "0x59E8",
+    "beh_item_rowmask": "0x5AB8",
+    "beh_item_scale": "0x5C80",
+    "beh_panel_lit": "0x5C0C",
+    "beh_picid": "0x5B78",
+    "beh_shield": "0x5880",
+    "beh_tri_bar": "0x4FF0",
+    "beh_tri_dispatch": "0x4C68",
+    "beh_tri_exit": "0x5114",
+    "beh_tri_prompt": "0x5084",
+    "beh_tri_vt5c": "0x50CC",
+    "extra_feature": "0x190C",
+    "extra_find_row": "0x167C",
+    "extra_get_api": "0x4BD8",
+    "g_api": "0x6514",
+    "g_c2_owners": "0x6D10",
+    "g_ee": "0x6D28",
+    "g_ee_state": "0x6CDC",
+    "g_eeguard_owners": "0x6D1C",
+    "g_eehit_owners": "0x6D20",
+    "g_ens_lim": "0x66C4",
+    "g_ens_max": "0x66C8",
+    "g_expage": "0x6638",
+    "g_expage_owners": "0x66B8",
+    "g_exrun_owners": "0x7310",
+    "g_extra": "0x7350",
+    "g_feat_owners": "0x7314",
+    "g_fr_n": "0x7184",
+    "g_franges": "0x7190",
+    "g_fx": "0x6ADC",
+    "g_helm_owners": "0x6D14",
+    "g_item_lo": "0x6AD4",
+    "g_item_n": "0x6AD0",
+    "g_item_own": "0x69D0",
+    "g_item_start": "0x68D0",
+    "g_itemown_owners": "0x66C0",
+    "g_reflect_owners": "0x6D18",
+    "g_reg_dense": "0x7344",
+    "g_reg_slots": "0x7340",
+    "g_scale": "0x6558",
+    "g_scale_n": "0x6554",
+    "g_scale_owners": "0x66B4",
+    "g_scale_rec": "0x6550",
+    "g_shield_owners": "0x6D0C",
+    "g_start_ids": "0x66D0",
+    "g_start_n": "0x66CC",
+    "g_start_owners": "0x66BC",
+    "g_tri": "0x6F94",
+    "g_tri_owners": "0x6D24",
+    "g_vanilla": "0x7290",
+    "module_info": "0x60C0",
+    "module_start": "0x2768",
+    "module_stop": "0x5E1C",
+    "wrap_c1": "0xC5C",
+    "wrap_c2": "0xA10",
+    "wrap_c3": "0xAD8",
+    "wrap_c7": "0xD2C",
+    "wrap_ee_hit": "0x954",
+    "wrap_elig": "0x1514",
+    "wrap_ensure": "0xF60",
+    "wrap_exrun": "0xEF4",
+    "wrap_helm": "0xD80",
+    "wrap_menufix": "0x159C",
+    "wrap_newgame": "0x145C",
+    "wrap_panel_lit": "0x1374",
+    "wrap_picid0": "0x1290",
+    "wrap_picid3": "0x11AC",
+    "wrap_rowmask": "0x10C8",
+    "wrap_scale": "0x102C",
+    "wrap_shield": "0xBA4",
+    "wrap_stash": "0x1004",
+    "wrap_tri_bar": "0x62C",
+    "wrap_tri_dispatch": "0x564",
+    "wrap_tri_exit": "0x7B8",
+    "wrap_tri_prompt": "0x6F8",
+    "wrap_tri_vt5c": "0x88C",
+    "xidx_find": "0x4BE4",
+    "xidx_tramp": "0x0"
+  },
+  "version": "2.8.2"
+}

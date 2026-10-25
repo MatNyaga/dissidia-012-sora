@@ -520,3 +520,111 @@ tools/dlc/owner_tables.json.
    the tested disc (layoutc.py verify) before writing an ISO. Two table facts found on the way: eqpm presets are sorted
    by preset id (Sora's row is inserted at 34), and collection_param sec8 puts a fighter's row at owner − 1 before the
    last clean row — a second fighter's rows must line up with these rules (positional.v1 refuses a gap).
+24. **A menu scene can hold only about 270 pictures at once** (P2.9, 2026-10-22, notes/phase2/P2.9-build.md §3).
+   Every non-empty picture of every pack a menu scene loads takes one object from a fixed pool (menu object
+   constructor FUN_088D11C8: 270 objects; empty pool = NULL write = crash, PC 0x088DE140). Free objects measured with
+   Sora installed: Quick Battle grid **2**, Original Quest editor ~6, Story Mode top 32, main menu 247. A second fighter
+   that adds its own grid pictures crashes Quick Battle: either reuse vanilla pictures (registry
+   `install.picture_owner`, done for the test fighter) or enlarge the pool first (engine task before fighter #2).
+   **Update 2026-10-22 (P2.14, notes/phase2/P2.14-picture-pool.md): DONE in engine 2.7.0** — the pool is one ring of
+   {object, next} nodes in the static menu manager, rebuilt once at boot (FUN_088CE968) after EXTRA.PRX starts; the
+   module chains 256 more objects and 16 EBOOT words splice them in (526 objects; Quick Battle with 12 more fighters
+   ≈ 340). Three scenes (Artifacts 730, Museum + Theater 480, multiplayer lobby 430) bring their own pools. The
+   remaining picture limit is the per-scene FILE buffer (Quick Battle's free_battle gim_3 has 98,976 B left = one
+   more Sora-sized set): place pictures in packs with room, grow a buffer word only when needed (Phase 3 P3.9).
+25. **Ability ids carry the owner** (P2.9): id = owner << 8 | index (Cloud 0x0Dxx, Sora 0x21xx, owner 34 0x22xx), and a
+   start preset names abilities by index in its own owner's list. A fighter made from another fighter's rows must
+   remap the ids in ablt links, amas, chrl and use a preset with its own owner byte (Chaos's unreferenced preset 78 for
+   owner 34) — otherwise its fresh record learns nothing.
+26. **Name game bytes, do not carry them** (P2.9): a package can take files (`produce: clean_copy`) and row bytes
+   (`raw_from` / `old_from` + own `set` bytes) from the player's clean disc at install time, sha-guarded
+   (PACKAGE-FORMAT §16.2). The owner-34 test fighter is 55 KB of own data on top of 8 MB of Cloud copies made on the
+   player's machine.
+27. **Owner numbers past 34 are refused per missing engine feature, not by one constant; per-owner id rules must
+   skip what the game already uses** (Phase 3 P3.2, 2026-10-23, notes/phase3/P3.2-owner-range.md). registry.py /
+   allocate.py know OWNER_MAX = 45 and list, for an owner 35+, each Phase 3 engine feature the roster's engine lacks
+   with the task that adds it (`[Phase 3 P3.x]`); an engine version that has a feature lifts its line by itself
+   (ENGINE_PHASE3). Arithmetic rules ("3146 + owner − 33", "210000 + 1000 × (owner − 24)") were only checked for the
+   owners in use: past them they hit game ids (FEP 3153-3155 at owners 40-42; sound banks in the blocks of owners 44-47,
+   54-55, found by scanning a wider window). Rule shape that keeps numbers fixed per owner AND safe: "the k-th FREE id
+   from the old base" (identical for the owners already out, skips game ids), and refuse anything outside the scanned
+   window as unproven.
+28. **Grow a fixed table by giving its readers a pointer, not by moving the table; the disc default must be the old
+   address** (Phase 3 P3.3, 2026-10-23, notes/phase3/P3.3-tables64.md). ~20 per-owner tables (game and engine) ended at
+   owner 34 / 35, often with other live data right after them. Each reader's two address-building words became a load from an EBOOT
+   pointer slot (same two words); slots hold the old addresses on the disc, the engine module writes 64-row copies
+   built by the installer (EXTRA.REG section, rows 0..n-1 copied from the installed image so nothing changes for the
+   owners the disc already serves). Lessons: overlay tables cannot be copied by the module at boot (the overlay is
+   not loaded) - the installer must provide the whole table; a reader with no spare word gets a tiny shared helper
+   that is called only where the function saves its return address; a generic function whose bound changes (owner < 35 -> < 64)
+   must keep the old bound while its slot is at the default, or a module-missing disc stops being vanilla; prove each
+   site in an emulator against the old words for every owner, twice (slots at defaults; slots on copies vs the old
+   code on in-place 64-row tables) - the copy-on-write test memory caught a nested-copy bug in the test itself.
+29. **Before replacing game code that "might overflow", plant the overflow in a test and see whether it can happen**
+   (Phase 3 P3.4, 2026-10-23, notes/phase3/P3.4-unlock-list.md). The plan wanted the 35-entry list walker moved into
+   the module; the host test's planted "row counter" bug was NOT caught, which showed the vanilla walker already
+   caps at its caller's N rows and its one extra entry is never asked for together with a full list. Only the table
+   had to move. Second lesson: a table the game LOADS at run time (chrp, copied from system.bin into a static buffer)
+   can grow through the same pointer slot when the loader is rewritten to copy to the slot's address and to clamp
+   to the old size when the slot is at its default - check at run time that the load happens after the module start
+   (it does: the static buffer stays zero). Third: owner-sorted grids (chrp, binary search) take new rows as adds
+   "at owner - 1" appended in owner order; keying by the owner keeps the result independent of which packages are
+   installed.
+30. **Hook shared game code once, through a table with the game's own functions as its default** (Phase 3 P3.5,
+   2026-10-23, notes/phase3/P3.5-grid-page2.md). All five select-grid scenes share one grid code; page 2 needed new
+   behaviour at init, every frame, the random pick and the mark function. Each `jal X` became `jal T_X`, a 4-word
+   menu trampoline that jumps through entry k of a table reached by one EBOOT pointer slot; the slot's disc default
+   is a copy of the vanilla targets in dead menu space, so a disc without the engine runs exactly the old code, and
+   no stub or stub ABI changed. Keep row numbers global (page 2 = rows 34..) so only the builder's loop range is
+   page-aware. Probe the pad at run time before trusting a mask table (the menu pad object had other bits than the
+   raw buttons, and "pressed" stays true for more than one frame: track your own rising edge). Re-check every
+   assumption about layout (a short row starts at column 3) on screen.
+31. **A fighter's menu picture can be swapped in the draw node, not by re-creating the sprite** (Phase 3 P3.6,
+   2026-10-23, notes/phase3/P3.6-panel-page.md). The Characters panel's 32 face sprites are part sprites; each one's
+   draw node (+0x24) holds the picture object at +0x10, and every picture of the scene's pack is already loaded. A
+   page = look the wanted picture up by group / id (the manager's own finder adds a reference), store it in the node,
+   and on the way back release it and put the face's own picture back (never release the original). Also: count the
+   EBOOT words before planning a new pointer slot - the Phase 3 directory filled the last free TRI-tail word at 27
+   entries, so the next slot (objentry) needs a layout move first.
+32. **One hook with a vanilla default beats many redirects** (Phase 3 P3.8, 2026-10-23): eight places compute "where
+   are fighter N's statistics". Instead of eight branches, each now calls one function through a directory entry
+   whose disc value is the game's own arithmetic (base + owner x stride + k x stride, 9 words), so a disc without the
+   engine program behaves exactly like before for every owner, and the program replaces only that one entry. Two
+   traps found by the host tests: the MIPS assembler here silently wraps an `addiu` immediate outside -0x8000..0x7FFF
+   (-0x821C became +0x7DE4: test every address helper against the registry for all owners), and a "k" argument that
+   only some callers fill must not be range-checked for the others (the battle rows pass a2 = anything).
+33. **A list that ends exactly at a struct's own pointer grows by moving it past the end** (Records, Jukebox,
+   2026-10-23): when a fixed array sits right before the scene's self-pointer (loaded hundreds of times), make the
+   allocation bigger and put the array after the pointer: only the base constants, the size words and the loop bounds
+   change (44 / 11 words), no code moves. Check for stack copies of the same list (the Records sort kept 32 x 16 B on
+   its stack and would overwrite its saved registers with more entries).
+34. **Every installer number that mirrors a save layout needs its own end-to-end check** (P3.8, 2026-10-23): the host
+   tests computed the packed save's friend-card cap themselves and passed, but the installer still wrote the old
+   owners <= 34 cap, so on the real disc a live friend card overlapped the new fighters' statistics. Only the strict
+   run with a real save showed it (card count 23 instead of 22). Rule: a test that builds an installer value must read
+   it from the installed image (run_p33_test part 3 now checks REC_CAP), never recompute it.
+35. **Every count the module checks needs a host case at the real maximum** (S3, 2026-10-24): the 2.8.9 owner-table
+   section reached 33 records (32 directory slots + the strings record) and the module's "at most 32 per section"
+   check refused the WHOLE section, so on the disc every table fell back to vanilla and every package fighter was
+   hidden (safe, but nothing worked). The host tests only built sections without stages (28 records). Fix: module cap
+   48 (2.8.9), the installer refuses a section bigger than the engine's cap (clean error), and run_p33_test builds a
+   full stage install (every slot that can have a record) for every layout. Rule: when a directory grows, re-check
+   every per-section / per-list limit against "all entries used at once".
+36. **The same text often lives in several text packs** (S2.1, 2026-10-24): stage names are one 75-entry group copied
+   into 8 packs (chara_select #1, creation_room #2, dungeon #1, loading #3, md_list #3, story_mode #11, update_list #1,
+   worldmap #6); each screen loads its own pack. A new name written to only 2 of them showed as an empty line in the
+   Original Quest editor. Rule: before adding a text, scan every text pack for the group (same count, same entry at a
+   known id) and write all copies; check one screen per pack at runtime when possible.
+37. **Unreferenced library functions are the cleanest EBOOT room** (2.8.10, 2026-10-24): when every spare word is
+   used, scan the clean images for functions nothing references (no jal / j, no data word, no lui+addiu / lui+ori
+   pair, no branch into them) - the savedata helper leftovers at 0x0886F3C0..0x08870098 gave 54 + 45 + 38 words.
+   Prove it at runtime too: a breakpoint on the function start that never fires through boot, menus and battles.
+38. **Copied test fighters must be made against the exact roster they will be installed with** (2.9.0 candidate,
+   2026-10-24): the owner-35/36 copies were made next to Sora + testfighter and took the owner-34 assist objentry
+   rows 1256-1258; the Riku test package (owner 34) uses the same rows, so the full-mix disc refused the pair. Rule:
+   make_copyfighter --roster lists every package of the target disc (a frozen snapshot for packages still changing).
+39. **A fighter's battle behaviours are switched on in its registry row, not in engine code** (Riku, 2026-10-25):
+   Sora's R4 patches tested owner 33 (IS_SORA_EX); since engine 2.2.0 the module asks the EXTRA.REG row (feature
+   REFLECT_GUARD + params behaviours-v1 + behaviours.ee). Before asking for an engine change for owner 34+, check
+   the row's features against Sora's; the fix for Riku's melee / HP reflect was 3 registry fields.
+   owner_tables.json reflect_guard index_base updated.

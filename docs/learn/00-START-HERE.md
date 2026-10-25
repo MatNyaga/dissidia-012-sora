@@ -13,8 +13,8 @@ there is a short modding layer: [modding/OVERVIEW.md](../modding/OVERVIEW.md).
 > log `HANDOFF.md`, the `codex/` folder (how the two AI helpers share work), `docs/CURRENT-BUILD.md`, the morning
 > summaries, the Phase 0/1 plans and their notes (`notes/dlc-phase0.md`, `notes/dlc-phase1.md`), the decompiled
 > listings and test discs under `dumps/`. Those are private working files, not in this repository; their findings
-> are in these chapters, the [roadmap](../ROADMAP.md) and [notes/](../../notes/README.md). Tools that are not
-> published yet: [list](../REPRODUCIBILITY.md#phase-2-tools-not-in-this-snapshot).
+> are in these chapters, the [roadmap](../ROADMAP.md) and [notes/](../../notes/README.md). What the Phase 2
+> tools need: [list](../REPRODUCIBILITY.md#phase-2-tools).
 
 ---
 

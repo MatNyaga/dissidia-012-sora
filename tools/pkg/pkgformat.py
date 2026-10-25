@@ -19,8 +19,9 @@ import sys
 
 FORMAT = 'dissidia012-package'
 FORMAT_MAJOR = 1
-FORMAT_MINOR = 0
+FORMAT_MINOR = 1                                 # 1.1 (P2.8): identity-keyed codecs, registry.json, layout C
 TOP_DIRS = ('files', 'rows', 'patches')
+TOP_FILES_11 = ('registry.json',)               # format 1.1: the package's registry source (manifest 'registry')
 
 
 def canon_bytes(obj):

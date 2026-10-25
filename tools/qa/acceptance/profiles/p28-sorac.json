@@ -1,0 +1,78 @@
+{
+ "name": "p28-sorac",
+ "what": "P2.8 E3 = Sora as package #1 on the engine package, installer layout C from the CLEAN dump: install.py CLEAN OUT packages/engine-2.5.0 packages/sora-C --layout C (notes/phase2/P2.8-build.md). Code images = P27-capacity exactly (13 allow-site ids incl. p27_grid, 1217 words vs the oracle); Sora files through EXTRA.IDX (vanilla PACKAGE_INFO); module + EXTRA.REG = the frozen flags recipe (engine 2.5.0 4e546662..., EXTRA.REG 74eeaa85...)",
+ "ref": "dumps/ULUS10566-P2-oracle-R4.iso",
+ "disc_sha256": "eb5fb0449a3cb598e8ca175bf8e3d9cf6cf5f93a8d704e80d6bfbcb7ad519751",
+ "owners": [
+  33
+ ],
+ "registry": [
+  "sora"
+ ],
+ "objentry_owners": [
+  34
+ ],
+ "sora_checks": true,
+ "rowgen": true,
+ "equiv": {
+  "expect_engine": true,
+  "allow_site": [
+   "stub_table",
+   "stub_hooks",
+   "name_index_eboot",
+   "network_name_hook",
+   "p24_freed",
+   "p24_freed_items",
+   "p23_oxt",
+   "p23_pictures",
+   "p23_museum",
+   "p23_oqface",
+   "p23_flags",
+   "p25_saves",
+   "p27_grid"
+  ],
+  "allow_shrink": [
+   "OVL_BATTLE_APP:0x08b62f70-0x08b63170"
+  ],
+  "allowed_words": 1217,
+  "controls": [
+   "p27_grid"
+  ]
+ },
+ "owner_scan": {
+  "xori_max": 0,
+  "xori_expected": [],
+  "hits_max": 0,
+  "why": "P2.7/P2.8: xori 0, other owner / package immediates 0, allowed 3 (= P27-capacity)"
+ },
+ "owner_names": {
+  "no_by_code": true
+ },
+ "freed": null,
+ "freed_na": "the freed EBOOT block holds the P2.3 OXT tables now (not free code)",
+ "engine": {
+  "module": "tools/pkg/engine/extra/flags/extra_v2_flags.prx",
+  "reg": "tools/pkg/engine/extra/flags/EXTRA.REG",
+  "layout": "v2i",
+  "names": true,
+  "p23_upto": "flags"
+ },
+ "package": {
+  "dirs": [
+   "packages/engine-2.5.0",
+   "packages/sora-C"
+  ],
+  "clean": "dumps/ULUS10566.iso",
+  "reference": "dumps/ULUS10566-P27-capacity.iso",
+  "note": "format 1.1: pkgapply.py verify does not read 1.1 rows; the 1.1 proof is tools/pkg/layoutc.py verify CLEAN P27 packages/engine-2.5.0 packages/sora-C (REPRODUCES, P2.8-build §2)"
+ },
+ "tree_checks": [
+  "host_v1",
+  "host_v2",
+  "host_p23",
+  "host_p25",
+  "host_p27",
+  "selftests"
+ ],
+ "known": {}
+}

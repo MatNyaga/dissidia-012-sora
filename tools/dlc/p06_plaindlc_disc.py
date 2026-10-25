@@ -10,9 +10,9 @@ treated as missing. A plain file has no EDAT/PGD header, so the real NP-DRM driv
 already accepts a plain file; this patch is what a real PSP needs.)
 
 7 EBOOT words, plain-only (a real EDAT would then be read raw = garbage; keep EDATs off the stick with this disc):
-  open flags  FUN_0886453c (sync open, vtable +0xC4)   0x08864570 lui s3,0x4000 -> lui s3,0  (flags 0x40000001 -> 1)
-              FUN_0886465c (async open, vtable +0xDC)  0x088646A4 lui s6,0x4000 -> lui s6,0  (same; next word adds 1)
-  key setup   jal sceNpDrmEdataSetupKey -> move v0,zero (= "setup OK"; the delay-slot word then runs as a plain
+  open flags  FUN_0886453c (sync open, vtable +0xC4)   0x08864570 the flags' high half 0x4000 -> 0  (0x40000001 -> 1)
+              FUN_0886465c (async open, vtable +0xDC)  0x088646A4 the same (the next word adds the 1)
+  key setup   the call of sceNpDrmEdataSetupKey -> v0 = 0 (= "setup OK"; the delay-slot word then runs as a plain
               instruction, it only loads a0) at
               0x08861DA0 FUN_08861d7c  DLC list loader (obj/bgm/bgm-text open callback)
               0x08863A9C FUN_08863a4c  async read-by-name open callback (only when the DRM byte +0x149 == 1)
@@ -24,7 +24,7 @@ already accepts a plain file; this patch is what a real PSP needs.)
   python3 -I tools/dlc/p06_plaindlc_disc.py [--dry] [--no-sha] [SRC] [OUT]
      SRC default dumps/ULUS10566-test338-voicesloud.iso, OUT default dumps/ULUS10566-p06-plaindlc.iso
 Guards: refuses OUT == SRC, OUT == dumps/ULUS10566.iso or an OUT not named ULUS10566-p06*; SRC must hold the vanilla
-words + context (asserted word by word); an existing OUT must be a p06 disc (vanilla or patched words) or it is not
+words + context (checked by sha256; the game's words are not in this file); an existing OUT must be a p06 disc (vanilla or patched words) or it is not
 touched; copies SRC -> OUT (cp --reflink=auto) only when OUT is missing; --dry writes nothing. Re-runnable.
 """
 import hashlib
@@ -38,31 +38,24 @@ ROOT = os.path.abspath(os.path.join(HERE, '../..'))
 SECTOR = 0x800
 EBOOT_SECTOR = 560
 MOVE_V0_ZERO = 0x00001025
-JAL_SETUPKEY = 0x0E271754                     # jal 0x089C5D50 (sceNpDrmEdataSetupKey stub)
+SETUPKEY_STUB = 0x089C5D50                    # sceNpDrmEdataSetupKey import stub
+JAL_SETUPKEY = 3 << 26 | (SETUPKEY_STUB >> 2) & 0x3FFFFFF   # a call of that stub
 
-# va: (vanilla word, patched word)
+# va: our patched word (the vanilla words are checked by sha256, little-endian u32 in address order; not published)
 PATCH = {
-    0x08864570: (0x3C134000, 0x3C130000),     # lui s3,0x4000 -> lui s3,0   (FUN_0886453c open flags)
-    0x088646A4: (0x3C164000, 0x3C160000),     # lui s6,0x4000 -> lui s6,0   (FUN_0886465c open flags)
-    0x08861DA0: (JAL_SETUPKEY, MOVE_V0_ZERO),
-    0x08863A9C: (JAL_SETUPKEY, MOVE_V0_ZERO),
-    0x08863F88: (JAL_SETUPKEY, MOVE_V0_ZERO),
-    0x0889FE38: (JAL_SETUPKEY, MOVE_V0_ZERO),
-    0x088A0204: (JAL_SETUPKEY, MOVE_V0_ZERO),
+    0x08864570: 0x3C130000,
+    0x088646A4: 0x3C160000,
+    0x08861DA0: MOVE_V0_ZERO,
+    0x08863A9C: MOVE_V0_ZERO,
+    0x08863F88: MOVE_V0_ZERO,
+    0x0889FE38: MOVE_V0_ZERO,
+    0x088A0204: MOVE_V0_ZERO,
 }
-# unchanged neighbours that must match (structure guard)
-CONTEXT = {
-    0x08864568: 0x16920003, 0x0886456C: 0x00A08025, 0x08864574: 0x26730001,   # bne s4,s2 / move s0,a1 / addiu s3,s3,1
-    0x0886458C: 0x0E2717AA,                                                   # jal sceIoOpen 0x089C5EA8
-    0x0886469C: 0x16F50003, 0x088646A0: 0x00E08025, 0x088646A8: 0x26D60001,   # bne s7,s5 / move s0,a3 / addiu s6,s6,1
-    0x088646C0: 0x0E271794,                                                   # jal sceIoOpenAsync 0x089C5E50
-    0x08861DA4: 0x8E040004, 0x08861DA8: 0x0440000E,                           # lw a0,4(s0) / bltz v0
-    0x08863AA0: 0x8E24001C, 0x08863AA4: 0x04410002,                           # lw a0,28(s1) / bgez v0
-    0x08863F8C: 0x02802025, 0x08863F90: 0x0441000A,                           # move a0,s4 / bgez v0
-    0x0889FE3C: 0x8C846C3C, 0x0889FE40: 0x0441000A,                           # lw a0,0x6c3c(a0) / bgez v0
-    0x088A0208: 0x00000000, 0x088A020C: 0x04410009,                           # nop / bgez v0
-    0x08862664: 0x0E271756,                                                   # jal SetLicenseeKey (kept)
-}
+PATCH_OLD_SHA256 = '9342eb929b2a240b5dd5e7b2370d65d365ef4860674dd238c8bc2599bb0651d7'
+SETUPKEY_SITES = (0x08861DA0, 0x08863A9C, 0x08863F88, 0x0889FE38, 0x088A0204)   # the 5 calls of the stub
+# unchanged neighbours that must match (structure guard), checked by sha256
+CONTEXT_VAS = (0x08861DA4, 0x08861DA8, 0x08862664, 0x08863AA0, 0x08863AA4, 0x08863F8C, 0x08863F90, 0x08864568, 0x0886456C, 0x08864574, 0x0886458C, 0x0886469C, 0x088646A0, 0x088646A8, 0x088646C0, 0x0889FE3C, 0x0889FE40, 0x088A0208, 0x088A020C)
+CONTEXT_SHA256 = 'd3f7eca9f6ca52f4bda2bd94ead156358e4765e4719f5ef4dd012a85e658c50c'
 
 
 def eboot_off(va):
@@ -74,17 +67,21 @@ def word(f, va):
     return struct.unpack('<I', f.read(4))[0]
 
 
+def sha_words(ws):
+    """sha256 of u32 words (little-endian, in the given order): how the game's own words are checked here."""
+    return hashlib.sha256(struct.pack('<%dI' % len(ws), *ws)).hexdigest()
+
+
 def disc_state(f):
     """'vanilla' | 'patched' | None (anything else)."""
     f.seek(EBOOT_SECTOR * SECTOR)
     if f.read(4) != b'\x7fELF':
         return None
-    if any(word(f, va) != w for va, w in CONTEXT.items()):
+    if sha_words([word(f, va) for va in CONTEXT_VAS]) != CONTEXT_SHA256:
         return None
-    cur = [word(f, va) for va in PATCH]
-    if cur == [v[0] for v in PATCH.values()]:
+    if sha_words([word(f, va) for va in sorted(PATCH)]) == PATCH_OLD_SHA256:
         return 'vanilla'
-    if cur == [v[1] for v in PATCH.values()]:
+    if [word(f, va) for va in PATCH] == list(PATCH.values()):
         return 'patched'
     return None
 
@@ -117,7 +114,9 @@ def main():
         if disc_state(f) != 'vanilla':
             sys.exit('source %s: DLC open/key-setup words are not the expected vanilla ones' % src)
         calls = setupkey_calls(f)
-    assert calls == sorted(va for va, (old, _) in PATCH.items() if old == JAL_SETUPKEY), [hex(c) for c in calls]
+    assert calls == sorted(SETUPKEY_SITES), [hex(c) for c in calls]
+    with open(src, 'rb') as f:
+        olds = {va: word(f, va) for va in PATCH}
     print('source %s: vanilla; SetupKey calls %s' % (src, ' '.join('0x%08X' % c for c in calls)))
     if os.path.exists(out):
         with open(out, 'rb') as f:
@@ -132,15 +131,15 @@ def main():
         subprocess.run(['cp', '--reflink=auto', src, out], check=True)
         print('copied %s -> %s' % (src, out))
         st = 'vanilla'
-    for va, (old, new) in PATCH.items():
-        print('  0x%08X  %08X -> %08X%s' % (va, old, new, '  (already)' if st == 'patched' else ''))
+    for va, new in PATCH.items():
+        print('  0x%08X  %08X -> %08X%s' % (va, olds[va], new, '  (already)' if st == 'patched' else ''))
     if dry:
         print('[dry] nothing written')
         return
     if st != 'patched':
         with open(out, 'r+b') as f:
             assert disc_state(f) == 'vanilla'
-            for va, (_, new) in PATCH.items():
+            for va, new in PATCH.items():
                 f.seek(eboot_off(va))
                 f.write(struct.pack('<I', new))
     with open(out, 'rb') as f:

@@ -1,7 +1,9 @@
 # Patch app: screens and texts (P1.10b + P1.10c)
 
 Written 2026-10-18 by Claude (P1.10 helper). **Status: shipped in release 1.0 (2026-10-20)**; the maintained source
-is <https://github.com/MatNyaga/sora-fan-patch>. Mat approved the look and the texts before release. Tech side: [INSTALLER-TECH.md](INSTALLER-TECH.md). Mock: open
+is <https://github.com/MatNyaga/sora-fan-patch>. Mat approved the look and the texts before release. **Phase 2, P2.11 (decision b): built locally
+2026-10-22, not released**: one installer with a fighter-pack checklist (engine + the packs the player ticks, all
+from the player's clean ISO); screens and texts in §3.6. Tech side: [INSTALLER-TECH.md](INSTALLER-TECH.md). Mock: open
 `tools/installer/mock/index.html` in a browser (every screen side by side + a clickable demo).
 
 Mat's brief: *"No trademark at all, we just want something user friendly to even the most tech illiterate person
@@ -120,6 +122,27 @@ Default button: **[Choose another file]**. Space/permission problems also get **
 4. Then open the new file in PPSSPP, or copy it to the ISO folder of your PSP's memory stick.
 [Got it]
 
+### 3.6 Fighter-pack checklist (pack release, P2.11; [notes/phase2/P2.11-delivery.md](../notes/phase2/P2.11-delivery.md) §5)
+Only for a pack release (release.json format 3); a one-patch release shows the 1.0 screens unchanged.
+- Welcome: title **Add {names} to your game** (the ticked fighters: "Sora", "Sora and X"; none ticked: **Add fighters
+  to your game**), line *This makes a new copy of your game with the fighters you tick. Your own game file stays
+  exactly as it is.* Box **Fighters to add**: one row per fighter (checkbox, name, one-line blurb), all ticked at the
+  start; note *Each fighter uses one Friend Card space in your save.* Nothing ticked → *Tick at least one fighter
+  first.* (drop area dimmed); a mix the release does not offer → *This mix of fighters isn't available. Please tick a
+  different mix.* The engine is never a row (always included).
+- Working: step 2 pill **Add fighters**, title **Adding {names}…**. Done: **Done! {names} is ready.** / **Done!
+  {names} are ready.**, file name of that mix.
+- Problems (new codes): `already_has` ★ *This file already has {names}!* — *It's already fan patch {version} with
+  {names}. You can play it right away. For a different mix of fighters, choose your original game file.*;
+  `older_has` *This file has an older fan patch ({version})* — *Please choose your original game file, the one
+  without any fighters added. We'll build the new version from it.*; `no_pack` *Pick at least one fighter*;
+  `pack_mix` *This mix of fighters isn't available*.
+- Mock: `mock/index.html` / `app/ui/index.html?packs=1` (Sora), `?packs=2` (Sora + an example row, mock only),
+  `?packs=0` (the 1.0 look).
+- **Decided by Mat 2026-10-22:** show the "Fighters to add" box even with only Sora (as built); keep the name "Sora
+  Fan Patch" / "Sora for Dissidia 012" until a second real pack exists (then a neutral name, e.g. §6 option 2); the
+  first pack release is 1.1, so its file is `Dissidia 012 + Sora (fan patch 1.1).iso`.
+
 ## 4. Output file
 - Name from the release manifest; proposed **`Dissidia 012 + Sora (fan patch 1.0).iso`** (works on Windows, macOS,
   Linux and the PSP memory stick). The game's own title on the XMB comes from inside the disc anyway.
@@ -137,7 +160,8 @@ Default button: **[Choose another file]**. Space/permission problems also get **
 - `prefers-reduced-motion` turns off the twinkle and slide-in; `prefers-contrast: more` strengthens lines and text.
 
 ## 6. Look (P1.10c)
-- **Name options** (plain text, no logo; Mat picks):
+- **Name options** (plain text, no logo; Mat picks). Shipped in 1.0: the app is "Sora Fan Patch", the release page
+  title is "Sora for Dissidia 012 — fan patch" (option 1).
   1. **Sora for Dissidia 012**: fan patch *(used in the mock; says exactly what it is)*
   2. **Open Sky**: Sora fan patch for Dissidia 012 *(our own project name, "sora" = sky; can carry future fighters)*
   3. ~~Duodecim Plus~~ *(too close to the game's own title; not recommended)*
@@ -158,4 +182,4 @@ fallback. Candidates after EN: ES, FR, PT-BR, DE, IT, JA. The CLI check covers e
 The open points of the draft were settled before release 1.0: Mat approved the look and the texts, the app ships as
 **Sora Fan Patch**, the output name is the one in §4, and version 1 ships unsigned with first-start instructions
 ([INSTALLER-TECH.md](INSTALLER-TECH.md#6-first-start-of-an-unsigned-app)). A later version for more fighters (one app
-with a fighter-pack checklist, Phase 2 decision P2.11) is planned, not built.
+with a fighter-pack checklist, Phase 2 decision P2.11) is built locally (2026-10-22, §3.6), not released.

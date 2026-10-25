@@ -1,0 +1,40 @@
+{
+  "format_version": "1.0",
+  "key_fields": [
+    "owner",
+    "idx"
+  ],
+  "note": "DUMMY: real ablt rows are larger; row_size here is invented for the example",
+  "row_size": 8,
+  "rows": [
+    {
+      "fields": {
+        "idx": 0,
+        "kind": 1,
+        "owner": 34
+      },
+      "key": {
+        "idx": 0,
+        "owner": 34
+      },
+      "ns": "pkg:main.bin!system.bin!ablt",
+      "op": "add",
+      "raw": "2200000001000000"
+    },
+    {
+      "fields": {
+        "idx": 1,
+        "kind": 2,
+        "owner": 34
+      },
+      "key": {
+        "idx": 1,
+        "owner": 34
+      },
+      "ns": "pkg:main.bin!system.bin!ablt",
+      "op": "add",
+      "raw": "2201000002000000"
+    }
+  ],
+  "table": "ablt_rows"
+}

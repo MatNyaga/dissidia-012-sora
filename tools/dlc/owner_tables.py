@@ -35,10 +35,20 @@ def load(path):
     return d
 
 
+def target(t):
+    """phase2_target; entries added after Phase 2 (e.g. the F10 stage tables) have none"""
+    return t.get('phase2_target') or '(none)'
+
+
+def sora(t):
+    """sora_today ({scripts, what}); entries without one = nothing done for Sora"""
+    return t.get('sora_today') or {'scripts': [], 'what': ''}
+
+
 def keep(t, a):
     if a.kind and t['kind'] != a.kind:
         return False
-    if a.target and a.target.lower() not in t['phase2_target'].lower():
+    if a.target and a.target.lower() not in target(t).lower():
         return False
     if a.category and t['category'] != a.category:
         return False
@@ -47,7 +57,7 @@ def keep(t, a):
 
 def status(t, owner):
     types = t['new_fighter']['type']
-    if owner == 33 and t['sora_today']['scripts']:
+    if owner == 33 and sora(t)['scripts']:
         return 'SORA'
     mx = t.get('owner_max_data_only')
     if mx is not None and owner > mx:
@@ -83,10 +93,10 @@ def checklist(d, a):
             continue
         print('\n== %s (%d)' % (st, len(grp)))
         for t in grp:
-            print('  [%s] %s  <%s, %s>' % (st, t['name'], t['kind'], t['phase2_target']))
+            print('  [%s] %s  <%s, %s>' % (st, t['name'], t['kind'], target(t)))
             print('        where : %s' % t['where'])
             if st == 'SORA':
-                print('        today : %s  (%s)' % (t['sora_today']['what'], ', '.join(t['sora_today']['scripts'])))
+                print('        today : %s  (%s)' % (sora(t)['what'], ', '.join(sora(t)['scripts'])))
             else:
                 print('        needs : %s' % t['new_fighter']['needs'])
             cap = t['capacity']
@@ -105,24 +115,24 @@ def checklist(d, a):
 def summary(d, a):
     T = [t for t in d['tables'] if keep(t, a)]
     print('%d entries in %s' % (len(T), os.path.relpath(a.json)))
-    for title, key in (('kind', lambda t: [t['kind']]), ('phase2_target', lambda t: [t['phase2_target']]),
+    for title, key in (('kind', lambda t: [t['kind']]), ('phase2_target', lambda t: [target(t)]),
                        ('category', lambda t: [t['category']]), ('new_fighter.type', lambda t: t['new_fighter']['type'] or ['(nothing)'])):
         c = collections.Counter(v for t in T for v in key(t))
         print('\nby %s:' % title)
         for k, n in c.most_common():
             print('  %4d  %s' % (n, k))
-    m = collections.Counter((t['kind'], t['phase2_target']) for t in T)
+    m = collections.Counter((t['kind'], target(t)) for t in T)
     print('\nkind x target:')
     for (k, tg), n in sorted(m.items()):
         print('  %4d  %-10s -> %s' % (n, k, tg))
-    scripts = sorted({s.split(' ')[0] for t in T for s in t['sora_today']['scripts']})
+    scripts = sorted({s.split(' ')[0] for t in T for s in sora(t)['scripts']})
     print('\nscripts referenced: %d' % len(scripts))
 
 
 def listing(d, a):
     for t in d['tables']:
         if keep(t, a):
-            print('%-26s %-10s %-24s %s' % (t['id'], t['kind'], t['phase2_target'], t['where'][:90]))
+            print('%-26s %-10s %-24s %s' % (t['id'], t['kind'], target(t), t['where'][:90]))
 
 
 def show(d, ident):

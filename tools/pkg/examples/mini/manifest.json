@@ -1,0 +1,295 @@
+{
+  "allocations": {
+    "ablt_index": [
+      {
+        "ids": [
+          [
+            0,
+            1
+          ]
+        ]
+      }
+    ],
+    "code_cave": [
+      {
+        "ids": [
+          [
+            144346880,
+            144346887
+          ]
+        ],
+        "note": "dummy cave",
+        "ns": "EBOOT"
+      }
+    ],
+    "fep_id": [
+      {
+        "ids": [
+          340
+        ],
+        "role": "fighter"
+      },
+      {
+        "ids": [
+          341
+        ],
+        "role": "assist"
+      }
+    ],
+    "item_id": [
+      {
+        "ids": [
+          682
+        ],
+        "role": "weapon"
+      }
+    ],
+    "objentry_id": [
+      {
+        "ids": [
+          [
+            1300,
+            1302
+          ]
+        ],
+        "role": "costumes"
+      },
+      {
+        "ids": [
+          1303
+        ],
+        "role": "assist"
+      }
+    ],
+    "picture_number": [
+      {
+        "ids": [
+          [
+            28929,
+            28930
+          ]
+        ],
+        "ns": "menu/menu_pk_free_battle_gim_3.bin"
+      }
+    ],
+    "save_flag": [
+      {
+        "ids": [
+          3000
+        ],
+        "role": "unlock"
+      },
+      {
+        "ids": [
+          3001
+        ],
+        "role": "viewed"
+      }
+    ],
+    "sound_bank": [
+      {
+        "ids": [
+          219200
+        ],
+        "role": "snd"
+      },
+      {
+        "ids": [
+          219300
+        ],
+        "role": "voice"
+      }
+    ],
+    "subtitle": [
+      {
+        "ids": [
+          [
+            1200,
+            1201
+          ]
+        ]
+      }
+    ],
+    "texture_key_prefix": [
+      {
+        "values": [
+          "tst"
+        ]
+      }
+    ],
+    "voice_line": [
+      {
+        "ids": [
+          [
+            1200,
+            1201
+          ]
+        ]
+      }
+    ]
+  },
+  "base": {
+    "serial": "ULUS10566"
+  },
+  "display_names": {
+    "EN": "Mini (dummy)",
+    "FR": "Mini (factice)"
+  },
+  "distribution": "never-publish-raw",
+  "features": {
+    "burst_controller": {
+      "enabled": true,
+      "kind": "behaviour",
+      "params": {
+        "controller": "vanilla",
+        "id": 3
+      },
+      "table": "burst_controller"
+    },
+    "ex_run_speed": {
+      "enabled": true,
+      "kind": "behaviour",
+      "params": {
+        "mult": 1.1
+      },
+      "table": "exrun_hook",
+      "transitional_patches": [
+        "exrun_hook"
+      ]
+    },
+    "item_effects": {
+      "enabled": true,
+      "kind": "behaviour",
+      "params": {
+        "items": [
+          {
+            "effect": "ex_gain",
+            "item": 682,
+            "value": 2
+          }
+        ]
+      },
+      "table": "item_battle_effects"
+    },
+    "name_index": {
+      "enabled": true,
+      "kind": "lookup",
+      "params": {
+        "index": 64
+      },
+      "table": "name_index_eboot"
+    },
+    "reflect_guard": {
+      "enabled": false,
+      "kind": "behaviour",
+      "table": "reflect_guard"
+    }
+  },
+  "files": [
+    {
+      "action": "add",
+      "origin": "own",
+      "path": "PSP_GAME/USRDIR/DATA/BGM/TST340_A.AT3",
+      "sha256": "c519188792973802c3733195807b0c7926b984f2e470f3455768c3aeb73e52da",
+      "size": 89,
+      "table": "bgm_files",
+      "target": "iso"
+    },
+    {
+      "action": "replace",
+      "note": "DUMMY replace example (path is fictional)",
+      "origin": "derived",
+      "path": "chara_image/p_tst340_dummy.gim",
+      "sha256": "9e4c0e6cf6eeb36530790667d875554116fca385432e935c5fdf155c053079cc",
+      "size": 82,
+      "table": "fighter_files",
+      "target": "package",
+      "tier": 1
+    },
+    {
+      "action": "add",
+      "origin": "derived",
+      "path": "obj/p_tst340.objx",
+      "sha256": "2e7a7f3e5023f99932e6c8f1c4c4a1f54a52d38c901fa9019cbb81637912bfa0",
+      "size": 69,
+      "table": "own_battle_file",
+      "target": "package",
+      "tier": 1
+    },
+    {
+      "action": "add",
+      "origin": "own",
+      "path": "voice/EN/battle/voice_P_TST340_00.scd",
+      "sha256": "46ab2b0be44cd577f3046fa3ec6e6971108aa41b3b300558fb8f3c8f4fbc4f40",
+      "size": 89,
+      "table": "fighter_files",
+      "target": "package",
+      "tier": 1
+    }
+  ],
+  "format": "dissidia012-package",
+  "format_version": "1.0",
+  "id": "mini",
+  "inventory": {
+    "files/iso/PSP_GAME/USRDIR/DATA/BGM/TST340_A.AT3": {
+      "sha256": "c519188792973802c3733195807b0c7926b984f2e470f3455768c3aeb73e52da",
+      "size": 89
+    },
+    "files/package/chara_image/p_tst340_dummy.gim": {
+      "sha256": "9e4c0e6cf6eeb36530790667d875554116fca385432e935c5fdf155c053079cc",
+      "size": 82
+    },
+    "files/package/obj/p_tst340.objx": {
+      "sha256": "2e7a7f3e5023f99932e6c8f1c4c4a1f54a52d38c901fa9019cbb81637912bfa0",
+      "size": 69
+    },
+    "files/package/voice/EN/battle/voice_P_TST340_00.scd": {
+      "sha256": "46ab2b0be44cd577f3046fa3ec6e6971108aa41b3b300558fb8f3c8f4fbc4f40",
+      "size": 89
+    },
+    "order.json": {
+      "sha256": "bc6f3974373611a2ee3d28db7f0b196bc06172db802e51fb2b44e0b0d094ee9d",
+      "size": 333
+    },
+    "patches/exrun_hook.json": {
+      "sha256": "139333d70d42728812898f8f4895a239ac8825cd3b0de1b91780e22da63c013a",
+      "size": 539
+    },
+    "rows/ablt_rows.json": {
+      "sha256": "4247e00df99bd287c16fa1ab3cad0ed047c59c56a1a70e6c5cd4e3092a56991d",
+      "size": 730
+    },
+    "rows/chrp.json": {
+      "sha256": "e0d7681ea7eb5bc5d55b7eae5a450a1f4e8396a44b6bf517bfe074824bc7e39c",
+      "size": 443
+    },
+    "rows/voice_subtitles.json": {
+      "sha256": "cd1f091b8c168a11f99b9ebb5230854aadd435dd7df1365aabc0fe657f909cd1",
+      "size": 614
+    },
+    "rows/vold_lists.json": {
+      "sha256": "c06d452a3c61e92941e0e42c5ba6e16e458323b732b48a8b4ad2a33247243282",
+      "size": 787
+    }
+  },
+  "key": "tst340",
+  "kind": "fighter",
+  "layouts": [
+    "A",
+    "B"
+  ],
+  "notes": "Hand-written DUMMY example for docs/PACKAGE-FORMAT.md. No game data; ids, words and bytes are invented.",
+  "owner": 34,
+  "package_sha256": "f0e0c1a8c6257dcfbcf6977257000b502dd50aba532465619dfcadc17aea6785",
+  "patches": [
+    "exrun_hook"
+  ],
+  "requires": [],
+  "rows": [
+    "ablt_rows",
+    "chrp",
+    "voice_subtitles",
+    "vold_lists"
+  ],
+  "version": "0.1.0"
+}

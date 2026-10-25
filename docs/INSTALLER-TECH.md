@@ -10,8 +10,9 @@ CLI, window and the GPL text (`tools/installer/LICENSE`) are there, but not the 
 repository for anything current. Screens and texts: [INSTALLER-UX.md](INSTALLER-UX.md).
 
 **Status.** Release 1.0 shipped with this app on 20 October 2026 (Windows, macOS, Linux). A version for more
-fighters is **planned, not built**: Phase 2 decision P2.11 is one app with a fighter-pack checklist, every pack
-installed from the player's own clean disc (see [ROADMAP.md](ROADMAP.md)).
+fighters is **built and proven locally (2026-10-22), not released**: Phase 2 decision P2.11 is one app with a
+fighter-pack checklist, every pack installed from the player's own clean disc (release.json format 3, §11; the next
+release will be 1.1; see [ROADMAP.md](ROADMAP.md)).
 
 ## 1. Design rules
 
@@ -182,3 +183,31 @@ Lessons from shipping 1.0 (more in [notes/release-1.0-lessons.md](../notes/relea
 - A hard kill mid-build once left a hidden temporary file that made the next run fail with "We can't save in this
   folder"; the app now removes only its own temporary files after 10 minutes without activity, and the window
   cancels and cleans up when closed mid-build.
+
+## 11. Format 3: pack release with a fighter-pack checklist (P2.11, built locally 2026-10-22, not released)
+Design, alternatives and proofs: [notes/phase2/P2.11-delivery.md](../notes/phase2/P2.11-delivery.md). Maker: `tools/pkg/make_pack_release.py` (formats 1/2
+stay with `make_release.py`). Player policy: [RELEASE-POLICY.md §11](RELEASE-POLICY.md#11-pack-releases-one-app-a-fighter-pack-checklist-p211).
+- **Folder:** `release.json` (format 3), `packs/engine.vcdiff`, `packs/<id>.vcdiff` (one per fighter pack),
+  `sets/<key>.vcdiff` (one per offered mix, key = sorted ids joined by `+`), `README.txt`.
+- **Decode:** V = the player's disc with the EBOOT decrypted in memory (format 2 `source`, unchanged). Pack data of the
+  engine = `decode(packs/engine.vcdiff, V)`, of fighter p = `decode(packs/p.vcdiff, V ++ engine data)` (in RAM;
+  size + sha256 = `blob`, else `E-SUM`). Result = `decode(sets/<key>.vcdiff, V ++ engine data ++ data of each ticked
+  pack in owner order)` through `ChainSource` (read only); sha256 (`E-HASH`) and then the roster id in EXTRA.REG +0x40
+  and EXTRA.IDX +0x20 (`E-ROSTER`) before the rename.
+- **API (core):** `Release::from_files` (any format), `fighter_packs`, `default_choice`, `target(choice)` →
+  `Target` (`no_pack`, `pack_mix`), `plan_output_for`, `build_for`, `read_roster_ids`; `check_input` →
+  `already_has` / `older_has` for format 3 (formats 1/2 unchanged: `already_patched` / `older_patch`).
+  CLI: `--packs a,b`, `RELEASE_DIR --list`. App: `release_info` adds `packs` + `sets`, `start(path, outDir, packs)`,
+  `build.rs` embeds `packs/` + `sets/` and refuses a `local_test` release unless `SORAPATCH_ALLOW_LOCAL_TEST=1`.
+- **Tests** (in the app's format-3 code, not in this repository's early copy of `tools/installer/`): `cargo test` (core 17 + 1 ignored), `tests/run_synthetic.sh` 22/22 (1.0 path), `tests/run_packs_synthetic.sh`
+  (format 3: both pack-data forms, every new problem code, damaged pack / wrong pack data / wrong roster id / missing
+  file / test pack refused, nothing left behind).
+- **Memory:** pack data of the ticked packs in RAM (Sora: 21 MB; CLI peak RSS 53 MB) + the decoder's window + 4 MiB cache.
+- **Proven (P2.11 note §8):** Sora release 12.8 MB (1.0: 14.7 MB) → 2d4485ea…e53e = install.py engine + sora-C; local
+  2-pack → 2645ef23…b952 = P29-roster; real app window B PASS; release 1.0 folder still → 36b6bc40…0cdd.
+- **CI:** the public build.yml must accept the format-3 zip (P2.11 note §9) before a pack release can be built there.
+- **Decided by Mat 2026-10-22 (P2.11 note §10):** the first pack release is version **1.1** (app version 1.1.0); the
+  title stays "Sora for Dissidia 012" / "Sora Fan Patch" until a second real pack exists; the checklist is shown even
+  with one row (as built); the P2.11 files go into the public repository by a **merge** when a pack release is planned,
+  pushed only with Mat's OK. The format-3 app code is not public yet; the release maker
+  (`tools/pkg/make_pack_release.py`) is in this repository.

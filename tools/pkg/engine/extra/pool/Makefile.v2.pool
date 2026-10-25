@@ -1,0 +1,40 @@
+# FROZEN 2026-10-22 (P2.14): engine 2.7.0 = the extra/roster/ 2.6.0 recipe + the bigger menu picture pool
+#   (pool_start in v2_pool.c; notes/phase2/P2.14-picture-pool.md). Build with
+#   bash tools/pkg/engine/extra/pool/build.sh   (copies extra_pool.c / v2_pool.c / beh_pool.c / stub_abi_pool.h /
+#   this file under their build names into dumps/scratch-p214/build-pool/).
+# (2.6.0 = P2.9b roster id, frozen in extra/roster/ with its own build.sh)
+# EXTRA.PRX engine v2 (Phase 2, P2.4 step 4): extra.c + v2.c + beh.c (+ stub_abi.h) with -DENGINE_V2 -> extra_v2.prx.
+# (step-3 shield module 2.3.0 frozen in shield/extra_v2_shield.prx with its sources)
+# (step-2 reflect module 2.2.0 frozen in reflect/extra_v2_reflect.prx with its sources)
+# (step-1 tri2 module 2.1.1 frozen in tri2/extra_v2_tri2.prx with its sources)
+# (step-0 pilot module frozen in pilot/extra_v2_pilot.prx; stub_abi.h = tools/pkg/engine/p24_stubs.py --gen-header)
+#   tools/dlc/pspenv.sh make -C tools/pkg/engine/extra            (builds v1 extra.prx AND this one)
+#   tools/dlc/pspenv.sh make -C tools/pkg/engine/extra -f Makefile.v2   (this one only)
+#   python3 -I tools/pkg/engine/make_manifest.py                  -> engine_v2.json
+# The disc file name stays DATA/MODULE/EXTRA.PRX (install_engine.py --engine v2).
+TARGET = extra_v2
+OBJS = extra_v2.o exports_v2.o
+
+INCDIR =
+CFLAGS = -Os -G0 -Wall -Wextra -fno-builtin -fno-pic -fno-tree-loop-distribute-patterns -DENGINE_V2
+ASFLAGS = $(CFLAGS)
+
+BUILD_PRX = 1
+PRX_EXPORTS = exports_v2.exp
+
+USE_KERNEL_LIBS = 0
+LDFLAGS = -nostartfiles -nostdlib
+LIBS = -lpspuser -lpspmodinfo
+
+EXTRA_TARGETS = extra_v2.layout
+EXTRA_CLEAN = extra_v2.layout exports_v2.c
+
+PSPSDK = $(shell psp-config --pspsdk-path)
+include $(PSPSDK)/lib/build.mak
+
+extra_v2.o: extra.c v2.c beh.c stub_abi.h
+	$(CC) $(CFLAGS) -c -o $@ extra.c
+
+extra_v2.layout: extra_v2.prx
+	psp-nm -n extra_v2.elf | grep -E ' (module_start|module_stop|module_info|g_extra|g_api|xidx_tramp|xidx_find|extra_get_api|extra_find_row|extra_feature|wrap_[a-z0-9_]+|beh_[a-z0-9_]+|g_vanilla|g_exrun_owners|g_reg_dense|g_reg_slots|g_feat_owners|g_tri|g_ee|g_ee_state|g_fx|g_tri_owners|g_eehit_owners|g_eeguard_owners|g_reflect_owners|g_helm_owners|g_c2_owners|g_shield_owners|g_item_lo|g_item_n|g_item_own|g_item_start|g_start_ids|g_start_n|g_ens_max|g_ens_lim|g_itemown_owners|g_start_owners|g_expage_owners|g_scale_owners|g_expage|g_scale|g_scale_n|g_scale_rec|g_franges|g_fr_n)$$' > $@
+	psp-size -A extra_v2.elf | grep -E '^\.(text|rodata|data|bss|sceStub\.text|lib\.ent|lib\.stub|rodata\.sceModuleInfo)' >> $@

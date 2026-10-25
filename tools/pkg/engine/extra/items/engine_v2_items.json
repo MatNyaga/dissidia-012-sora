@@ -1,0 +1,203 @@
+{
+  "build": "extra/extra_v2.prx = extra.c + v2.c + beh.c with -DENGINE_V2 (Makefile.v2); P2.4 step 4 (XSTB v2, STUBS_V2I: TRI S0-S4, EE_HIT S5, HELM S6, EXRUN S7, Reflect C1 S8 / C2 S9 / C3 S10 / C7 S12, C4 S11 = EBOOT fallback only, SHIELD S20 (Save the King), item ownership + menus S13 ENSURE / S14 NEWGAME / S15 ELIG / S16 ROWMASK / S17 MENU_FIX / S18-S19 PICID / S21 STASH / S22 SCALE / S24 PANEL_LIT; the battle-overlay cave, EBOOT EE_B, EXITEMS and the dead-jump-table SCALE are gone); game calls through 16-byte stack-aligning thunks (docs/ENGINE.md section 10). Step-1 module 2.1.1 frozen in extra/tri2/, step-2 module 2.2.0 in extra/reflect/, step-3 module 2.3.0 in extra/shield/ [FROZEN 2026-10-21 by the P2.3 lookups helper as extra/items/ = the P24-items module (engine 2.4.0); install_engine.py --engine v2-items]",
+  "disc_path": "PSP_GAME/USRDIR/DATA/MODULE/EXTRA.PRX",
+  "loader_patch": "patches/engine-loader.json",
+  "module_name": "ExtraEngine",
+  "name": "EXTRA.PRX",
+  "registry": "PSP_GAME/USRDIR/DATA/EXTRA.REG (tools/dlc/registry.py build)",
+  "sections": {
+    ".bss": {
+      "offset": "0x4BC0",
+      "size": 3744
+    },
+    ".data": {
+      "offset": "0x4B90",
+      "size": 48
+    },
+    ".lib.ent": {
+      "offset": "0x46F8",
+      "size": 32
+    },
+    ".lib.ent.btm": {
+      "offset": "0x4718",
+      "size": 4
+    },
+    ".lib.ent.top": {
+      "offset": "0x46F4",
+      "size": 4
+    },
+    ".lib.stub": {
+      "offset": "0x4720",
+      "size": 60
+    },
+    ".lib.stub.btm": {
+      "offset": "0x475C",
+      "size": 4
+    },
+    ".lib.stub.top": {
+      "offset": "0x471C",
+      "size": 4
+    },
+    ".rodata": {
+      "offset": "0x4838",
+      "size": 572
+    },
+    ".rodata.sceModuleInfo": {
+      "offset": "0x4760",
+      "size": 52
+    },
+    ".rodata.sceNid": {
+      "offset": "0x4808",
+      "size": 48
+    },
+    ".rodata.sceResident": {
+      "offset": "0x4794",
+      "size": 116
+    },
+    ".sceStub.text": {
+      "offset": "0x4694",
+      "size": 96
+    },
+    ".text": {
+      "offset": "0x0",
+      "size": 18068
+    }
+  },
+  "sha256": "69e02f65d8b9806ae3af71f45180bfe5670d1a7a59a70e88223a6367572f82ca",
+  "size": 26378,
+  "status_block": {
+    "layout": 2,
+    "offset": "0x58B0",
+    "signature": "u32 \"XTRA\" at a 16-aligned address A with u32 at A+8 == A; A+0x7C ~\"XTRA\", A+0xBC \"XTR2\"",
+    "size": "0x170",
+    "symbol": "g_extra"
+  },
+  "stub_table": {
+    "abi_hash": "0x2F2EAE84",
+    "count": 32,
+    "fallbacks": "0x089C1F20-0x089C2028",
+    "fnptr_base": "0x089C1CA0",
+    "header": "0x089A8B24",
+    "stub_base": "0x089C1D20",
+    "stubs": {
+      "0": "TRI_DISPATCH (BURST_MODULE; B:0x08A39E04)",
+      "1": "TRI_BAR_VOICE (BURST_MODULE; B:0x08A39ECC)",
+      "10": "REFLECT_C3 (REFLECT_GUARD; B:0x08ADA22C)",
+      "11": "REFLECT_C4 (REFLECT_GUARD; E:0x08808B74)",
+      "12": "REFLECT_C7 (REFLECT_GUARD; B:0x08ADB32C(data))",
+      "13": "ITEM_ENSURE (ITEM_OWNER; E:0x088B8FD0(j))",
+      "14": "ITEM_NEWGAME (ITEM_OWNER; E:0x088B8778)",
+      "15": "ITEM_ELIG (ITEM_OWNER; E:0x088C1AFC)",
+      "16": "ITEM_ROWMASK (ITEM_OWNER; E:0x088C132C, E:0x088C1364)",
+      "17": "ITEM_MENU (ITEM_OWNER; M:0x08AF9004, M:0x08AF8ED8)",
+      "18": "ITEM_PICID3 (AUX_EXPAGE; E:0x088D56A4, E:0x088D56D8)",
+      "19": "ITEM_PICID0 (AUX_EXPAGE; E:0x088D5714)",
+      "2": "TRI_PROMPT (BURST_MODULE; B:0x08A3A048)",
+      "20": "ITEM_SHIELD (ITEM_EFFECTS; E:0x088079AC)",
+      "21": "ITEM_STASH (ITEM_SCALING; E:0x088BE63C(j))",
+      "22": "ITEM_SCALE (ITEM_SCALING; E:0x088BE96C)",
+      "24": "PANEL_LIT (ITEM_OWNER; M:0x08AFF32C)",
+      "3": "TRI_EXIT (BURST_MODULE; B:0x08A3FCA4)",
+      "4": "TRI_VT5C (BURST_MODULE; B:0x08A3B1BC(data))",
+      "5": "EE_HIT (ITEM_EFFECTS; B:0x08AE6ED4)",
+      "6": "CROWN_DRAIN (ITEM_EFFECTS; B:0x08AEC160)",
+      "7": "EXRUN (EX_RUN; B:0x08B2D380)",
+      "8": "REFLECT_C1 (REFLECT_GUARD; E:0x0880A384(j))",
+      "9": "REFLECT_C2 (REFLECT_GUARD|ITEM_EFFECTS; E:0x0880A408)"
+    },
+    "version": 2,
+    "writer": "tools/pkg/engine/p24_stubs.py --layout v2i"
+  },
+  "symbols_from_module_base": {
+    "beh_c1": "0x3D30",
+    "beh_c2": "0x3D5C",
+    "beh_c3": "0x3E80",
+    "beh_c7": "0x3ED0",
+    "beh_ee_guard": "0x3B64",
+    "beh_ee_hit": "0x3964",
+    "beh_ee_proj": "0x3D18",
+    "beh_exrun": "0x44E4",
+    "beh_helm": "0x3F70",
+    "beh_hprow": "0x3AB0",
+    "beh_item_elig": "0x41F0",
+    "beh_item_ensure": "0x40D4",
+    "beh_item_menufix": "0x427C",
+    "beh_item_newgame": "0x4170",
+    "beh_item_rowmask": "0x4240",
+    "beh_item_scale": "0x4408",
+    "beh_panel_lit": "0x4394",
+    "beh_picid": "0x4300",
+    "beh_shield": "0x4008",
+    "beh_tri_bar": "0x3778",
+    "beh_tri_dispatch": "0x33F0",
+    "beh_tri_exit": "0x389C",
+    "beh_tri_prompt": "0x380C",
+    "beh_tri_vt5c": "0x3854",
+    "extra_feature": "0x1834",
+    "extra_find_row": "0x15A4",
+    "extra_get_api": "0x3360",
+    "g_api": "0x4B90",
+    "g_c2_owners": "0x5380",
+    "g_ee": "0x5398",
+    "g_ee_state": "0x534C",
+    "g_eeguard_owners": "0x538C",
+    "g_eehit_owners": "0x5390",
+    "g_ens_lim": "0x4D34",
+    "g_ens_max": "0x4D38",
+    "g_expage": "0x4CA8",
+    "g_expage_owners": "0x4D28",
+    "g_exrun_owners": "0x5874",
+    "g_extra": "0x58B0",
+    "g_feat_owners": "0x5878",
+    "g_fx": "0x514C",
+    "g_helm_owners": "0x5384",
+    "g_item_lo": "0x5144",
+    "g_item_n": "0x5140",
+    "g_item_own": "0x5040",
+    "g_item_start": "0x4F40",
+    "g_itemown_owners": "0x4D30",
+    "g_reflect_owners": "0x5388",
+    "g_reg_dense": "0x58A8",
+    "g_reg_slots": "0x58A4",
+    "g_scale": "0x4BC8",
+    "g_scale_n": "0x4BC4",
+    "g_scale_owners": "0x4D24",
+    "g_scale_rec": "0x4BC0",
+    "g_shield_owners": "0x537C",
+    "g_start_ids": "0x4D40",
+    "g_start_n": "0x4D3C",
+    "g_start_owners": "0x4D2C",
+    "g_tri": "0x5604",
+    "g_tri_owners": "0x5394",
+    "g_vanilla": "0x57F4",
+    "module_info": "0x4760",
+    "module_start": "0x196C",
+    "module_stop": "0x45A4",
+    "wrap_c1": "0xB84",
+    "wrap_c2": "0x938",
+    "wrap_c3": "0xA00",
+    "wrap_c7": "0xC54",
+    "wrap_ee_hit": "0x87C",
+    "wrap_elig": "0x143C",
+    "wrap_ensure": "0xE88",
+    "wrap_exrun": "0xE1C",
+    "wrap_helm": "0xCA8",
+    "wrap_menufix": "0x14C4",
+    "wrap_newgame": "0x1384",
+    "wrap_panel_lit": "0x129C",
+    "wrap_picid0": "0x11B8",
+    "wrap_picid3": "0x10D4",
+    "wrap_rowmask": "0xFF0",
+    "wrap_scale": "0xF54",
+    "wrap_shield": "0xACC",
+    "wrap_stash": "0xF2C",
+    "wrap_tri_bar": "0x554",
+    "wrap_tri_dispatch": "0x48C",
+    "wrap_tri_exit": "0x6E0",
+    "wrap_tri_prompt": "0x620",
+    "wrap_tri_vt5c": "0x7B4",
+    "xidx_find": "0x336C",
+    "xidx_tramp": "0x0"
+  },
+  "version": "2.4.0"
+}

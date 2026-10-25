@@ -1,0 +1,237 @@
+{
+  "format": "registry-source v1 (P2.2)",
+  "package": "testfighter",
+  "placeholder": false,
+  "note": "P2.9 test fighter (notes/phase2/P2.9-build.md): a copy of Cloud at owner 34 (Cosmos's spare number), key tst034, display name \"Test Fighter\". NEVER released (its files are Cloud's, copied from the player's own clean disc at install time). No own behaviours, no items, no title call, no assist, no PP Catalog item (unlock flag 3200 is set on a save copy for tests). Made from tools/dlc/registry/test34.json (the P2.7 host-test fixture, unchanged) with the P2.9 build values below.",
+  "row": {
+    "owner": [
+      34,
+      "owner 34 = org800 (Cosmos's number), notes/dlc-phase0.md P0.4"
+    ],
+    "features": [
+      [
+        "PKG_FLAGS",
+        "RECORD_SLOT"
+      ],
+      "no behaviour modules; OQ_FACE left out: the OQ face-handle list has room for one extra pair only (P2.1 finding -> P2.7)"
+    ],
+    "panel_tex": [
+      [
+        0,
+        0,
+        0
+      ],
+      "TBD in P2.7 (Characters panel has no free cell after Sora)"
+    ],
+    "panel_sprite": [
+      0,
+      "TBD in P2.7"
+    ],
+    "name_index": [
+      64,
+      "next after Sora's 63"
+    ],
+    "record_slot": [
+      23,
+      "slot INDEX 23 = the 24th friend card's space; rule slot = 57 - owner (PHASE2-PLAN P2.5, Mat OK 2026-10-19, rule DECIDED 2026-10-20)"
+    ],
+    "museum_record": [
+      35,
+      "next after Sora's 34"
+    ],
+    "pic_slot": [
+      12,
+      "P2.9: Cloud's own vanilla pictures (install.picture_owner 13): no picture is added to any menu pack (PIC_IDX vanilla = owner - 1)"
+    ],
+    "pic_slot_party": [
+      13,
+      "pic_slot + 1 (party slots read PIC_IDX + 1)"
+    ],
+    "party_frame": [
+      14,
+      "012 newcomers' frame (same as Sora)"
+    ],
+    "setup_frame": [
+      12,
+      "Cloud's setup frame row (placeholder is Cloud-based)"
+    ],
+    "oq_name": [
+      123,
+      "next after Sora's 122"
+    ],
+    "oq_face_pic": [
+      25664,
+      "OQ icon base 0x6434 + 12 (Cloud's)"
+    ],
+    "oq_face_layout": [
+      26126,
+      "owner-icon layout 0x660E"
+    ],
+    "oq_banner": [
+      25795,
+      "OQ face_r base 0x64B7 + 12 (Cloud's)"
+    ],
+    "oq_row": [
+      [
+        25795,
+        25830,
+        25696
+      ],
+      "OQ face_r / face / name bases + 12 (Cloud's)"
+    ],
+    "burst_ctl": [
+      255,
+      "0xFF = chrp choice (a vanilla controller, no module code)"
+    ],
+    "ex_run_mult": [
+      0.0,
+      "off"
+    ],
+    "key": [
+      "tst034",
+      "placeholder key"
+    ],
+    "params": {
+      "layout": "none"
+    }
+  },
+  "items": {
+    "owned": [
+      [],
+      "none"
+    ],
+    "fx": []
+  },
+  "flags": [
+    {
+      "flag": 3200,
+      "use": "unlock purchase",
+      "gate": true,
+      "src": "P2.6 package pool 3200-3455, package #2 block 3200-3207; no PP Catalog item (bytes.v1 update_list_param is Sora-only until it has an identity codec): set on a SAVE COPY for tests"
+    },
+    {
+      "flag": 3634,
+      "use": "select-grid SEEN flag (3600 + owner)",
+      "src": "spot33_newtag pattern"
+    }
+  ],
+  "install": {
+    "objentry_ids": [
+      [
+        1335,
+        1336,
+        1337
+      ],
+      "free ids < 1338 (Cosmos rule; id_spaces.json free range 1335-1337). Was 1300-1302 = vanilla P_*_3P_PUB rows (notes/phase2/P2.9-testfighter.md §6, fixed 2026-10-20)"
+    ],
+    "uicn": [
+      [],
+      "none"
+    ],
+    "_rowgen": "fields below added 2026-10-20 by the P2.3 rowgen helper (P2.3 Q9); PLACEHOLDER values (owner-33 pattern + 1); rowgen refuses the tables with no free row for owner 34",
+    "manikin_name": [
+      64,
+      "= name_index (default)"
+    ],
+    "start_preset": [
+      78,
+      "Chaos's unreferenced preset 78, rewritten by the package with Cloud's preset 7 and owner 34 (P2.7-capacity §3 #2). P2.9 runtime findings: -1 = no attacks on the fresh record; Cloud's own preset 7 = his 0x0Dxx ids (a preset names owner << 8 | index)"
+    ],
+    "labyrinth_icon": [
+      4118,
+      "Cloud's vanilla Labyrinth icon (menu 0x08B4173C[13] = 4118): reused, no new picture"
+    ],
+    "records_icon": [
+      16481,
+      "placeholder: next menu_pk_collection_gim_0 entry after Sora's 16480 (table has no row 34: P2.7)"
+    ],
+    "unlock_row": [
+      "append",
+      "last free row (new -1 at 0x089D7E74), notes/phase2/P2.9-testfighter.md"
+    ],
+    "unlock_flag": [
+      3200,
+      "flags list (P2.6 pool)"
+    ],
+    "costume_flags": [
+      [
+        1,
+        1
+      ],
+      "notes/phase2/P2.9-testfighter.md: (34, 3200, 1, 1, 3634)"
+    ],
+    "seen_flag": [
+      3634,
+      "flags list (3600 + owner)"
+    ],
+    "qb_row": [
+      "append",
+      "no free grid row: P0.5 relocation (P2.7)"
+    ],
+    "qb_logo": [
+      6,
+      "Cloud's vanilla series logo (logo number 6, exists in every pack): no new logo picture (149 would collide with Sora's party-arrange icon 38145 = 0x940C + 245)"
+    ],
+    "char_number": [
+      34,
+      "= owner (blurb text id)"
+    ],
+    "select_panel_pos": [
+      "append",
+      "no free list entry: P2.7 / Phase 3"
+    ],
+    "ex_page_row": [
+      "append",
+      "no free EX Mode page row: P2.7"
+    ],
+    "ex_page_texts": [
+      [
+        86,
+        -1,
+        23,
+        68,
+        87,
+        88,
+        89,
+        86,
+        -1,
+        23,
+        68,
+        87,
+        88,
+        89
+      ],
+      "placeholder: next texts after Sora's 82..85"
+    ],
+    "grwp_copy_owner": [
+      13,
+      "Cloud's row (placeholder is Cloud-based; P2.9 recipe: mandatory)"
+    ],
+    "ablt_rows": [
+      16,
+      "rows ADDED (Cloud's 17 rows 0x0D00-0x0D0E, 0x0D11, 0x0D12 as 0x2200..; 0x2200 replaces the clean owner-34 placeholder row, so 16 adds; rowgen ablt cap = rows + adds)"
+    ],
+    "jukebox_group": [
+      false,
+      "no Jukebox entry (character list full at 34: P2.5-P2.7 B#6a)"
+    ],
+    "records_append": [
+      false,
+      "placeholder: owner 34 is not in the Records list (known limit, Mat Q-M1; Records growth = P2.7)"
+    ],
+    "_p25": "fields below added 2026-10-21 by the P2.5 save-records helper (tools/pkg/engine/patches/p25_saves.py SRC1 block)",
+    "record_mark": [
+      1,
+      "first catch-up version of the test fighter's record (any 1..255; bump when its chrl table changes)"
+    ],
+    "record_legacy": [
+      false,
+      "new package: a record must carry its marker to count as valid during the friend-card migration"
+    ],
+    "_p29": "2026-10-22 P2.9 helper: title call left out (Mat: the test fighter may skip it); qb_logo / labyrinth_icon reuse Cloud's vanilla pictures; pictures = Cloud's (picture_owner 13, pic_slot 12)",
+    "picture_owner": [
+      13,
+      "reuse Cloud's menu pictures everywhere (FINDING 2026-10-22: a menu scene loads at most 270 pictures; the Quick Battle scene has 2 free with Sora, so the 5 copies the first build added crashed it)"
+    ]
+  }
+}

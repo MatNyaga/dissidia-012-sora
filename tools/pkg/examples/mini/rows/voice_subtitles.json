@@ -1,0 +1,30 @@
+{
+  "codec": "text.utf8",
+  "format_version": "1.0",
+  "key_fields": [
+    "line"
+  ],
+  "note": "DUMMY subtitle strings",
+  "row_size": null,
+  "rows": [
+    {
+      "key": {
+        "line": 1200
+      },
+      "ns": "pkg:field_lang.bin!battle_voice_name.bin",
+      "op": "add",
+      "raw": "44756d6d79206c696e65206f6e652e",
+      "text": "Dummy line one."
+    },
+    {
+      "key": {
+        "line": 1201
+      },
+      "ns": "pkg:field_lang.bin!battle_voice_name.bin",
+      "op": "add",
+      "raw": "44756d6d79206c696e652074776f2e",
+      "text": "Dummy line two."
+    }
+  ],
+  "table": "voice_subtitles"
+}

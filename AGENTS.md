@@ -8,8 +8,8 @@ it, read these first:
    the installer fit together.
 3. [docs/SETUP.md](docs/SETUP.md) and [docs/ASSETS.md](docs/ASSETS.md): what you need and what never goes in Git.
 4. [docs/modding/TESTING.md](docs/modding/TESTING.md): which checks run without game files, and the full ladder.
-5. [docs/REPRODUCIBILITY.md](docs/REPRODUCIBILITY.md): what is missing from this snapshot, including the
-   [Phase 2 tools not published yet](docs/REPRODUCIBILITY.md#phase-2-tools-not-in-this-snapshot).
+5. [docs/REPRODUCIBILITY.md](docs/REPRODUCIBILITY.md): what is missing from this snapshot, and which
+   [Phase 2 tools](docs/REPRODUCIBILITY.md#phase-2-tools) run without game files.
 
 Then, as needed: [docs/ROADMAP.md](docs/ROADMAP.md) (status), [docs/learn/GLOSSARY.md](docs/learn/GLOSSARY.md)
 (terms), [docs/modding/CONTRIBUTING.md](docs/modding/CONTRIBUTING.md) (naming and how to report a finding),

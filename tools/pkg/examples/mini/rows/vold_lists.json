@@ -1,0 +1,37 @@
+{
+  "format_version": "1.0",
+  "key_fields": [
+    "line"
+  ],
+  "note": "DUMMY rows appended to ANOTHER fighter's voice list; append order is in order.json",
+  "row_size": 24,
+  "rows": [
+    {
+      "fields": {
+        "cond": 2,
+        "line": 1200,
+        "vs_owner": 34
+      },
+      "key": {
+        "line": 1200
+      },
+      "ns": "pkg:voice/EN/voice_load_P_SEV100.bin",
+      "op": "add",
+      "raw": "04b000000000000000000000000000000000000000000000"
+    },
+    {
+      "fields": {
+        "cond": 2,
+        "line": 1201,
+        "vs_owner": 34
+      },
+      "key": {
+        "line": 1201
+      },
+      "ns": "pkg:voice/EN/voice_load_P_SEV100.bin",
+      "op": "add",
+      "raw": "04b100000000000000000000000000000000000000000000"
+    }
+  ],
+  "table": "vold_lists"
+}

@@ -7,15 +7,19 @@
  *      (header, strictly sorted hashes, 20-bit sector, install flag 0, checksum, every row inside PACKAGE.BIN)
  *   3. collision check: every row whose hash is also in the disc's own PACKAGE_INFO.BIN must be flagged
  *      "override" in the index's override bitmap; unflagged ones are dropped (counted in g_extra.rejected)
- *   4. if rows are left: RAM-patches ONE game word, 0x08871420 `jal 0x08871288` -> `jal xidx_tramp`, behind the
+ *   4. if rows are left: RAM-patches ONE game word, 0x08871420 (the game's call of 0x08871288) -> `jal xidx_tramp`, behind the
  *      JIT-safe guard from P0.7 (so our rows are searched first, then the game's PACKAGE_INFO)
  * Anything wrong -> no hook, the game runs as vanilla, the reason is in g_extra.state. It never writes any other
  * game word (Phase 0's fixed words 0x089A8B14.. are NOT used any more), creates no thread, never frees the rows
  * (the game keeps row pointers for the whole session).
  * Phase 2 API skeleton: g_api ('XAPI') = registry pointer (NULL) + find_row + feature (always 0). No behaviour.
  *
- * Build: tools/dlc/pspenv.sh make -C tools/pkg/engine/extra   -> extra.prx + extra.layout
- *        then python3 -I tools/pkg/engine/make_manifest.py   (engine.json + patches/engine-loader.json)
+ * Build: tools/dlc/pspenv.sh make -C tools/pkg/engine/extra   -> extra.prx + extra.layout (v1, release 1.0 bytes)
+ *                                                              + extra_v2.prx + extra_v2.layout (Makefile.v2)
+ *        then python3 -I tools/pkg/engine/make_manifest.py   (engine.json + engine_v2.json + patches/engine-loader.json)
+ * ENGINE_V2 (Makefile.v2 only): the same file plus v2.c + beh.c = Phase-2 engine (P2.4 step 1): EXTRA.REG registry,
+ * XSTB v2 stub table, EXRUN + TRI + EE behaviours. Without ENGINE_V2 the preprocessor output is exactly v1 (same
+ * extra.prx sha256). The step-0 pilot module is frozen in extra/pilot/.
  */
 #ifdef HOST_TEST
 #include "../test/host_mock.h"      /* host unit test: tools/pkg/engine/test/run_host_test.sh */
@@ -25,18 +29,33 @@
 #include <pspiofilemgr.h>
 #include <psputils.h>
 
+#ifdef ENGINE_V2
+PSP_MODULE_INFO("ExtraEngine", 0, 2, 0);
+#else
 PSP_MODULE_INFO("ExtraEngine", 0, 1, 0);
+#endif
 #define HOOK_AT   ((volatile unsigned int *)0x08871420)
 #endif
 
+#ifdef ENGINE_V2
+#define ENGINE_VERSION 0x00020500u      /* 2.5.0 = P2.3 flag gate (EXTRA.REG gate-flag range list published as
+                                         * FLAG_PTR / FLAG_N for the EBOOT helper FLAGPKG; frozen 2.4.0 = P2.4 step 4 in
+                                         * extra/items/); 2.4.0 = P2.4 step 4 (item ownership + menu hooks in C, STUBS_V2I; frozen
+                                         * 2.3.0 = step 3 in extra/shield/); 2.3.0 = P2.4 step 3 (SHIELD stub 20 in C,
+                                         * STUBS_V2S; frozen 2.2.0 = step 2 in extra/reflect/); 2.2.0 = P2.4 step 2 (Reflect cave C1/C2/C3/C7 + HELM in C, STUBS_V2R);
+                                         * 2.1.1 = tri2 (step 1 + freeze fix: 16-byte aligned game calls, beh.c gt_*;
+                                         * frozen in extra/tri2/); 2.1.0 = P24-tri; 2.0.0 = step-0 pilot */
+#define STATUS_LAYOUT  2
+#else
 #define ENGINE_VERSION 0x00010000u      /* 1.0.0 = major << 16 | minor << 8 | patch */
 #define STATUS_LAYOUT  1
+#endif
 #define MAGIC_STATUS   0x41525458u      /* bytes "XTRA" */
 #define MAGIC_TAIL     (~MAGIC_STATUS)  /* last word of the block */
 #define MAGIC_API      0x49504158u      /* bytes "XAPI" */
 #define MAGIC_IDX      0x58444958u      /* bytes "XIDX" */
 
-#define HOOK_ORIG 0x0E21C4A2u           /* jal 0x08871288 (name hash) in lookup FUN_088713e4 */
+#define HOOK_ORIG 0x0E21C4A2u           /* the game's call of 0x08871288 (name hash) in lookup FUN_088713e4 */
 #define HOOK_LINE 0x08871400u           /* 64-byte line around the hook */
 #define PKG_ISO_SECTOR 186624u          /* PACKAGE.BIN's ISO sector (sanity field of EXTRA.IDX) */
 #define MAX_ROWS  16384u
@@ -107,12 +126,47 @@ struct extra_status {
 	unsigned int row_hits[4];       /* +0x68 hits on live rows 0..3 */
 	unsigned int step;              /* +0x78 last module_start step reached (1..8) */
 	unsigned int tail;              /* +0x7C ~"XTRA" */
+#ifdef ENGINE_V2                        /* layout 2 (append-only; docs/ENGINE.md "Status block v2" + P2.4 stub_calls) */
+	int reg_state;                  /* +0x80 REG_* */
+	unsigned int reg_rows;          /* +0x84 rows in EXTRA.REG */
+	unsigned int reg_addr;          /* +0x88 dense row array (owner - 33, 64 B each) */
+	unsigned int reg_file_size;     /* +0x8C */
+	int stub_state;                 /* +0x90 STB_* */
+	unsigned int stub_hdr;          /* +0x94 address of the XSTB header (0x089A8B24) */
+	unsigned int stub_count;        /* +0x98 header count */
+	unsigned int stub_written;      /* +0x9C bit n = FN_PTR[n] now points into the module */
+	unsigned int feat_live;         /* +0xA0 OR of every row's feat */
+	unsigned int item_count;        /* +0xA4 EXTRA.REG item_owner entries (not used by the pilot) */
+	unsigned int fx_count;          /* +0xA8 EXTRA.REG item_fx rows (not used by the pilot) */
+	unsigned int flag_ranges;       /* +0xAC (2.5.0) gate-flag ranges | total flags << 16 (was the bitmap's bits) */
+	unsigned int first_bad;         /* +0xB0 owner / offset / stub index that failed */
+	unsigned int reg_slots;         /* +0xB4 published REG_COUNT (dense slots = highest owner - 32) */
+	unsigned int v2_step;           /* +0xB8 last v2 step reached (1..6) */
+	unsigned int tail2;             /* +0xBC "XTR2" */
+	unsigned int stub_calls[32];    /* +0xC0 calls per stub wrapper (each wrapper: lw/addiu/sw) */
+	unsigned int abi_disc;          /* +0x140 (P2.4 step 1) abi_hash word on the disc (fnptr_base - 4) */
+	unsigned int abi_module;        /* +0x144 STUB_ABI_HASH this module was built for */
+	unsigned int owners_tri;        /* +0x148 bit (owner - 33): TRI rows (BURST_MODULE + burst_ctl 0x80 + aux TRI) */
+	unsigned int owners_ee;         /* +0x14C low 16: EE_HIT rows, high 16: EE_GUARD rows */
+	unsigned int aux_rows;          /* +0x150 rows with an aux TRI record | rows with aux EE << 8 */
+	unsigned int owners_reflect;    /* +0x154 (P2.4 step 2) low 16: REFLECT_GUARD rows, high 16: C2 rows (+ EE_GUARD) */
+	unsigned int owners_helm;       /* +0x158 (P2.4 step 2) HELM rows (ITEM_EFFECTS + an EX_DRAIN item) */
+	unsigned int owners_shield;     /* +0x15C (P2.4 step 3) SHIELD rows (ITEM_EFFECTS + a REFLECT_POWER item) */
+	unsigned int owners_items;      /* +0x160 (P2.4 step 4) low 16: ITEM_OWNER rows owning items, high 16: rows with
+	                                 * start-owned items (ENSURE / NEWGAME) */
+	unsigned int owners_pics_scale; /* +0x164 low 16: rows with an aux EXPAGE record (PICID), high 16: ITEM_SCALING rows */
+	unsigned int item_info;         /* +0x168 start-owned items | scale entries << 8 | item_owner range << 16 */
+	unsigned int menu_guard;        /* +0x16C menu-overlay guard refusals (MENU_FIX / PANEL_LIT with no menu resident) */
+#endif
 };
 struct extra_status g_extra __attribute__((aligned(16)));
 
 /* ---- Phase 2 API skeleton (v1: no behaviour) ---- */
 const Row *extra_find_row(unsigned int hash);
 int extra_feature(unsigned int id);
+#ifdef ENGINE_V2
+static void v2_start(void);
+#endif
 struct extra_api {
 	unsigned int magic;             /* +0x00 "XAPI" */
 	unsigned short version, size;   /* +0x04 1, sizeof */
@@ -127,7 +181,9 @@ struct extra_api g_api = {MAGIC_API, 1, sizeof(struct extra_api), 0, 0, extra_fi
 			  {0, 0, 0, 0, 0}};
 
 struct extra_api *extra_get_api(void) { return &g_api; }
+#ifndef ENGINE_V2
 int extra_feature(unsigned int id) { (void)id; return 0; }
+#endif
 
 static int find_index(unsigned int h)
 {
@@ -422,6 +478,10 @@ static int engine_start(void)
 	return ST_LIVE;
 }
 
+#ifdef ENGINE_V2
+#include "v2.c"
+#endif
+
 int module_start(SceSize args, void *argp)
 {
 	(void)args;
@@ -440,6 +500,9 @@ int module_start(SceSize args, void *argp)
 	g_extra.boot_max = (unsigned int)sceKernelMaxFreeMemSize();
 	g_extra.boot_total = (unsigned int)sceKernelTotalFreeMemSize();
 	g_extra.state = engine_start();
+#ifdef ENGINE_V2
+	v2_start();                         /* registry + stubs: independent of the EXTRA.IDX result above */
+#endif
 	g_extra.step = 8;
 	return 0;                           /* always stay resident (status block + rows live here) */
 }
@@ -452,5 +515,8 @@ int module_stop(SceSize args, void *argp)
 		*HOOK_AT = HOOK_ORIG;
 		code_sync();
 	}
+#ifdef ENGINE_V2
+	v2_stop();
+#endif
 	return 0;
 }

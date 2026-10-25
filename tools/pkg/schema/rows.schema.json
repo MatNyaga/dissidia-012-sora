@@ -11,12 +11,16 @@
     "table": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
     "row_size": {"type": ["integer", "null"], "minimum": 1},
     "key_fields": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"}},
-    "codec": {"type": "string", "pattern": "^[a-z][a-z0-9_.]*$"},
+    "codec": {"type": "string", "pattern": "^[a-z][a-z0-9_.-]*$"},
     "note": {"type": "string"},
     "rows": {"type": "array", "items": {"$ref": "#/$defs/row"}}
   },
   "$defs": {
     "hex": {"type": "string", "pattern": "^([0-9a-f]{2})*$"},
+    "from": {"type": "object", "required": ["ns", "off", "len", "sha256"], "additionalProperties": false,
+             "description": "format 1.1 (P2.9): the bytes are taken at install time from the CLEAN disc node ns at [off, off + len), guarded by their sha256; nothing of them is shipped",
+             "properties": {"ns": {"$ref": "#/$defs/ns"}, "off": {"type": "integer", "minimum": 0}, "len": {"type": "integer", "minimum": 1},
+                            "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}},
     "ns": {"type": "string", "pattern": "^(pkg:[^!#]+(![^!#]+)*(#[0-9]+)?|iso:PSP_GAME/[^!#]+|img:(EBOOT|OVL_MENU_APP|OVL_BATTLE_APP)|save:[a-z0-9_]+)$"},
     "row": {
       "type": "object",
@@ -28,16 +32,22 @@
         "op": {"enum": ["add", "replace", "delete", "patch"]},
         "raw": {"$ref": "#/$defs/hex"},
         "old_raw": {"$ref": "#/$defs/hex"},
+        "old_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "codec": {"type": "string", "pattern": "^[a-z][a-z0-9_.-]*$"},
         "offset": {"type": "integer", "minimum": 0},
         "old": {"$ref": "#/$defs/hex"},
         "new": {"$ref": "#/$defs/hex"},
         "fields": {"type": "object"},
+        "raw_from": {"$ref": "#/$defs/from"},
+        "old_from": {"$ref": "#/$defs/from"},
+        "set": {"type": "array", "items": {"type": "array", "minItems": 2, "maxItems": 2, "prefixItems": [{"type": "integer", "minimum": 0}, {"$ref": "#/$defs/hex"}]}},
         "text": {"type": "string"},
         "note": {"type": "string"}
       },
       "oneOf": [
-        {"properties": {"op": {"const": "add"}}, "required": ["raw"]},
-        {"properties": {"op": {"const": "replace"}}, "required": ["raw", "old_raw"]},
+        {"properties": {"op": {"const": "add"}}, "anyOf": [{"required": ["raw"]}, {"required": ["raw_from"]}]},
+        {"properties": {"op": {"const": "replace"}}, "allOf": [{"anyOf": [{"required": ["raw"]}, {"required": ["raw_from"]}]},
+                                                             {"anyOf": [{"required": ["old_raw"]}, {"required": ["old_from"]}]}]},
         {"properties": {"op": {"const": "delete"}}, "required": ["old_raw"]},
         {"properties": {"op": {"const": "patch"}}, "required": ["offset", "old", "new"]}
       ]

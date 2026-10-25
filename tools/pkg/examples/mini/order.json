@@ -1,0 +1,18 @@
+{
+  "format_version": "1.0",
+  "sequences": [
+    {
+      "keys": [
+        {
+          "line": 1201
+        },
+        {
+          "line": 1200
+        }
+      ],
+      "ns": "pkg:voice/EN/voice_load_P_SEV100.bin",
+      "reason": "DUMMY: line 1201 must come before 1200 in the merged list",
+      "table": "vold_lists"
+    }
+  ]
+}

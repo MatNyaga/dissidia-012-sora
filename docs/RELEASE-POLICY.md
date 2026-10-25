@@ -1,7 +1,8 @@
 # Release policy: how the Sora fan patch is delivered, updated and removed (RR-21)
 
 Written 2026-10-18 by Claude (release helper) for the Phase 1 release-readiness item RR-21 (refines P1.8–P1.11).
-**Release 1.0 is out (20 October 2026)**; a 1.0.1 candidate exists and is not released. Plain English on purpose:
+**Release 1.0 is out (20 October 2026)**; a 1.0.1 candidate exists and is not released; the next release is 1.1, the
+first fighter-pack release (§11). Plain English on purpose:
 the player README and the app texts should say the same things. Technical detail: [INSTALLER-TECH.md](INSTALLER-TECH.md),
 screens and texts: [INSTALLER-UX.md](INSTALLER-UX.md). Decisions already made by Mat are marked **(decided)**.
 
@@ -20,6 +21,11 @@ screens and texts: [INSTALLER-UX.md](INSTALLER-UX.md). Decisions already made by
   1,798,516,736 B, SHA-256 `36b6bc40d014fe6296c7061b4a2538bd26e8384a0ef6f478e6e133b4a05a0cdd`. (RC1 `dumps/release-1.0-rc1/`, result
   e04ce4d2…fcf3, and RC2 `dumps/release-1.0-rc2/`, result 69a07222…e3d5 — no grwp row, crashes on real PSP/Vita — are
   superseded and were never published, so they are not listed in `older_outputs`.)
+- A 1.0.1 candidate (Sora's name on Opponent Info) exists, not released. **The next release is 1.1** (Mat,
+  2026-10-22): the first fighter-pack release (§11).
+- **Pack releases (Phase 2, P2.11, decided by Mat 2026-10-19 (b); built locally 2026-10-22, not released): §11.** One
+  app with a fighter-pack checklist. A pack release has one result file **per offered fighter mix**; its identity is
+  (version, mix) → one SHA-256, and the file name names the fighters: `Dissidia 012 + Sora (fan patch 1.1).iso`.
 - The result file's name carries the version: `Dissidia 012 + Sora (fan patch 1.0).iso`. The game's own title, disc code
   and save data ID inside the disc stay exactly as on the original disc **(decided: no PARAM.SFO change)**.
 
@@ -62,6 +68,10 @@ screens and texts: [INSTALLER-UX.md](INSTALLER-UX.md). Decisions already made by
 - Your save carries over within 1.x (same layout; the one-time move catch-up adds any newly learnable moves for Sora).
 - **No original any more?** Not supported in 1.x. A later release may add "update from the previous Sora file"
   deltas. Until then: make a fresh copy from your own disc/PSP.
+- **Pack releases (§11):** the same rule. `older_outputs` lists every result of every earlier version (release 1.0's
+  `36b6bc40…0cdd` included), so an older file gets "This file has an older fan patch (1.0)" and the player picks the
+  original. A file this version already made (any mix) gets "This file already has {fighters}!"; for another mix the
+  player builds again from the original file.
 - When an update is out, delete the old Sora file yourself after you have checked the new one works.
 
 ## 6. Going back / uninstalling
@@ -82,6 +92,9 @@ screens and texts: [INSTALLER-UX.md](INSTALLER-UX.md). Decisions already made by
   Lock any card you want to keep before you start.
 - **Downgrade is not supported:** loading a Sora-era save on the original game can wipe Sora's record (the 25th card
   slot), and the original game doesn't know Sora's four items or replays with Sora. To go back, restore your backup.
+- **Pack releases:** each extra fighter uses one more friend-card space (slot 57 − fighter number; P2.5): adding one
+  replaces the oldest unlocked card. Taking a fighter out of the mix later keeps its record only until the Friend Card
+  menu saves (P2.5 D6), so **back up the save before changing the fighter mix**.
 
 ## 8. Platforms and devices
 
@@ -120,7 +133,11 @@ Advertise only rows that have a recorded test. Until then the README says "teste
 - The release data (`patch.vcdiff` + `release.json`) is our own content, kept separate from the program.
 - **We never ship game files:** no ISO, no EBOOT (encrypted or decrypted), no extracted game data, no `packages/sora`
   (it is derived from the disc). The patch holds only our changes; the vanilla-code check in `make_release.py` fails the
-  release if any vanilla executable bytes or unchanged disc sectors would be stored in it.
+  release if any vanilla executable bytes or unchanged disc sectors would be stored in it. A pack release
+  (`make_pack_release.py`, §11) runs the same four checks on every pack delta and every set patch.
+- **The engine test fighter (`packages/testfighter`) is never in any release artifact.** The pack-release maker refuses
+  it (only `--local-test`, which marks the folder LOCAL TEST), the app core refuses a test pack in a release that is not
+  local-test, and the app build refuses a local-test release (`SORAPATCH_ALLOW_LOCAL_TEST=1` = local proofs only).
 - No trademarks, and no branding that suggests the games' makers are involved, in the app, its name, its icon or the
   download page; "fan-made, not affiliated"
   is shown in the app and README.
@@ -133,7 +150,38 @@ Advertise only rows that have a recorded test. Until then the README says "teste
 3. App built for each advertised OS with that release embedded, started once on that OS, one full patch run.
 4. GUI dependency advisories triaged (glib GHSA-wrw7-89jp-8q8g disposition: INSTALLER-TECH §8).
 5. README states: US only, back up saves, friend-card note, no downgrade, tested platforms, licence + source link.
+6. Pack release (§11) in addition: `make_pack_release.py` → RELEASE OK (roster id of every mix = the ticked set,
+   vanilla check on every pack delta and set patch, `xdelta3 -d` + `sorapatch-cli --packs` rebuild every mix);
+   `tests/run_packs_synthetic.sh` PASS; the app built from the exact public commit (GPL sync, §11.6) with that folder;
+   no `local_test` anywhere; one full app run per advertised OS with the default ticks.
 
 Decisions 2026-10-20 (Mat): the trailer post doesn't mention the gauge refills between takes; the research repository
 is under the MIT licence; the landing page went live on GitHub Pages when Mat published release v1.0.0. Mat posts
 everything.
+
+## 11. Pack releases: one app, a fighter-pack checklist (P2.11)
+
+Decided by Mat 2026-10-19 (option b). Built and proven locally 2026-10-22 ([notes/phase2/P2.11-delivery.md](../notes/phase2/P2.11-delivery.md)); **not
+released**. Technical format: release.json **format 3** ([INSTALLER-TECH.md §11](INSTALLER-TECH.md#11-format-3-pack-release-with-a-fighter-pack-checklist-p211-built-locally-2026-10-22-not-released)).
+
+1. **What the player does.** The app shows "Fighters to add" with one box per fighter pack, all ticked. The fighter
+   engine is always included (not a box). The player ticks, drops the original US disc file, and gets one new file;
+   its name lists the ticked fighters. Everything else (checks, never overwrite, temp file + rename, Stop) is §2-§4.
+2. **What a release holds.** `release.json`, `README.txt`, `packs/engine.vcdiff`, one `packs/<fighter>.vcdiff` per
+   fighter pack (that pack's own bytes once), one `sets/<mix>.vcdiff` per offered mix (the small glue). All built from
+   the canonical installer's discs (`tools/pkg/install.py --layout C`), all decoded against the player's own disc with
+   the EBOOT decrypted in memory (app side, as 1.0). No game file, no decrypted game code, no package folder.
+3. **Which mixes.** Every non-empty mix of the offered fighter packs whose `requires` / `conflicts` hold (today: Sora
+   only = one mix). The engine test fighter is never offered (§9). More than 8 fighter packs needs a new delivery
+   model (255 mixes); revisit before pack #9.
+4. **Fighter list check.** Each result carries a roster id (EXTRA.REG +0x40 = EXTRA.IDX +0x20, engine ≥ 2.6.0) =
+   the fingerprint of exactly the installed packages. The release maker checks it on every mix disc, release.json
+   records it, and the app checks it in the finished file before giving it its name (`E-ROSTER` otherwise).
+5. **Versions.** As §1 and §5: one SHA-256 per (version, mix); updates build from the original disc; `older_outputs`
+   carries every earlier result with its fighter names. **Decided by Mat 2026-10-22** (P2.11 note §10): the first pack
+   release is **1.1** (saves stay compatible); the app / release title stays "Sora for Dissidia 012" / "Sora Fan Patch"
+   until a second real pack exists; the "Fighters to add" box is shown even with only Sora.
+6. **Source sync (GPL, §9).** The app that embeds a pack release must be built from a public commit that has the
+   format-3 code. The public repository is ahead of the local `tools/installer/` in version strings, CI and the landing
+   page, so the sync is a merge of the P2.11 files, never a `rsync --delete` (P2.11 note §9). **Decided by Mat
+   2026-10-22:** merge when a pack release is planned; push only with Mat's OK at that time.

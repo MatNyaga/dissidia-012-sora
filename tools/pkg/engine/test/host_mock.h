@@ -23,3 +23,4 @@ void sceKernelIcacheInvalidateRange(const void *p, unsigned int n);
 extern volatile unsigned int host_code[32];   /* stands for 0x08871400.. */
 #define HOOK_AT (&host_code[8])
 void xidx_tramp(void);
+#define PSP_SEEK_END 2                  /* engine v2 (EXTRA.REG size) */

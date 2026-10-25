@@ -81,6 +81,10 @@ def main():
     fighter_feps = [i for i in fep_ids if 3100 <= i < 3200]
     bank_ids = sorted(banks)
     newcomer = [b for b in bank_ids if 210000 <= b < 230000]
+    # 2026-10-23 (Phase 3 P3.2, F8 finding notes/phase3/P3-beyond-45.md §7): the owner rule 210000 + 1000 x (owner - 24)
+    # reaches 249999 at owner 63, but vanilla banks sit in the blocks of owners 44-47 and 54-55, so the allocator takes
+    # the k-th FREE block (allocate.py); 210000-279999 holds enough free blocks for owners up to 63. Additive field.
+    wide = [b for b in bank_ids if 210000 <= b < 280000]
     doc = {
         'format': 'id_spaces v1 (P2.6)', 'iso': os.path.basename(iso),
         'fep': {'distinct_ids': len(fep_ids), 'min': fep_ids[0], 'max': fep_ids[-1],
@@ -88,6 +92,7 @@ def main():
                 'free_in_3100_3199': [i for i in range(3100, 3200) if i not in feps],
                 'dupes': {str(i): sorted(v) for i, v in feps.items() if len(v) > 1}},
         'sound_banks': {'distinct': len(bank_ids), 'newcomer_h14_form_210000_229999': newcomer,
+                        'scan_210000_279999': wide,
                         'free_owner_slots_from_owner34': [
                             {'owner': o_, 'base': 210000 + 1000 * (o_ - 24),
                              'free': all(210000 + 1000 * (o_ - 24) + d not in banks for d in (0, 100, 500, 600))}

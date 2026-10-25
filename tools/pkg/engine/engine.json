@@ -1,0 +1,86 @@
+{
+  "disc_path": "PSP_GAME/USRDIR/DATA/MODULE/EXTRA.PRX",
+  "loader_patch": "patches/engine-loader.json",
+  "module_name": "ExtraEngine",
+  "name": "EXTRA.PRX",
+  "sections": {
+    ".bss": {
+      "offset": "0xDE0",
+      "size": 128
+    },
+    ".data": {
+      "offset": "0xDB0",
+      "size": 48
+    },
+    ".lib.ent": {
+      "offset": "0xAA4",
+      "size": 32
+    },
+    ".lib.ent.btm": {
+      "offset": "0xAC4",
+      "size": 4
+    },
+    ".lib.ent.top": {
+      "offset": "0xAA0",
+      "size": 4
+    },
+    ".lib.stub": {
+      "offset": "0xACC",
+      "size": 60
+    },
+    ".lib.stub.btm": {
+      "offset": "0xB08",
+      "size": 4
+    },
+    ".lib.stub.top": {
+      "offset": "0xAC8",
+      "size": 4
+    },
+    ".rodata": {
+      "offset": "0xBE8",
+      "size": 176
+    },
+    ".rodata.sceModuleInfo": {
+      "offset": "0xB10",
+      "size": 52
+    },
+    ".rodata.sceNid": {
+      "offset": "0xBB8",
+      "size": 48
+    },
+    ".rodata.sceResident": {
+      "offset": "0xB44",
+      "size": 116
+    },
+    ".sceStub.text": {
+      "offset": "0xA40",
+      "size": 96
+    },
+    ".text": {
+      "offset": "0x0",
+      "size": 2624
+    }
+  },
+  "sha256": "e7e25242fa90eb07afe16ef6d606822ff377149b18ba25384257c637ebee7116",
+  "size": 5702,
+  "status_block": {
+    "layout": 1,
+    "offset": "0xDE0",
+    "signature": "u32 \"XTRA\" at a 16-aligned address A with u32 at A+8 == A",
+    "size": "0x80",
+    "symbol": "g_extra"
+  },
+  "symbols_from_module_base": {
+    "extra_feature": "0x48",
+    "extra_find_row": "0xB0",
+    "extra_get_api": "0x944",
+    "g_api": "0xDB0",
+    "g_extra": "0xDE0",
+    "module_info": "0xB10",
+    "module_start": "0x124",
+    "module_stop": "0x9D4",
+    "xidx_find": "0x950",
+    "xidx_tramp": "0x0"
+  },
+  "version": "1.0.0"
+}

@@ -1,0 +1,511 @@
+{
+  "format": "registry-source v1 (P2.2)",
+  "package": "sora",
+  "placeholder": false,
+  "note": "Sora's real values as built on R2/test352. Every value: [value, source]. Source tree: tools/scripts (R2-era scripts + spot33_oqslot of test352); packages/sora-R2 did not exist yet when this was written (RC3 helper mid re-extract), so nothing was read from packages/.",
+  "row": {
+    "owner": [
+      33,
+      "owner number (owner_tables owner 33; roster_patch)"
+    ],
+    "features": [
+      [
+        "EX_RUN",
+        "REFLECT_GUARD",
+        "ITEM_OWNER",
+        "ITEM_EFFECTS",
+        "ITEM_SCALING",
+        "BURST_MODULE",
+        "PKG_FLAGS",
+        "RECORD_SLOT",
+        "OQ_FACE"
+      ],
+      "ENGINE.md P2.1 section 4 (EX_BURST_SOUND_SKIP only on TRINITY_CTL=0 builds; release = TRINITY_CTL on)"
+    ],
+    "panel_tex": [
+      [
+        3179,
+        7269,
+        8321
+      ],
+      "owner_tables picture_numbers / spot33_charpanel (order to confirm in P2.3)"
+    ],
+    "panel_sprite": [
+      32,
+      "spot33_charpanel.py header: owner 32's free sprite cell (t9 = (owner<33)+owner)"
+    ],
+    "name_index": [
+      63,
+      "spot33_ownername.py NAME_INDEX = 63 (name-list groups, 'Sora' appended)"
+    ],
+    "record_slot": [
+      24,
+      "spot33_save.py: record inside friend card slot 24, limit 25 -> 24"
+    ],
+    "museum_record": [
+      34,
+      "spot33_museum.py: appends record 34 for Sora"
+    ],
+    "pic_slot": [
+      245,
+      "spot33_menuart.py / spot33_qbpics.py PIC = 245 (owner-1 runs)"
+    ],
+    "pic_slot_party": [
+      246,
+      "spot33_menuart.py FUN_08b2c330: s6 = owner==33 ? 246 : owner (owner-form of 245)"
+    ],
+    "party_frame": [
+      14,
+      "spot33_menuart.py: 0x08B2D168[owner-1], owner 33 uses owner 24's entry = frame 14"
+    ],
+    "setup_frame": [
+      12,
+      "spot33_qbpics.py FRAME_PATCH / CPU_FRAME_PATCH: frame row 12 of 0x08AA8864 (= owner 13 Cloud's row, frames 24/26/25/27/11). Resolves P2.1 'own frame' = borrowed row 12"
+    ],
+    "oq_name": [
+      122,
+      "spot33_oqslot.py SORA_FULL = 122 (full-name groups)"
+    ],
+    "oq_face_pic": [
+      25897,
+      "spot33_oqslot.py ICON = 25897 (= OQ icon base 0x6434 + 245)"
+    ],
+    "oq_face_layout": [
+      26126,
+      "spot33_oqslot.py LAYOUT = 0x660E"
+    ],
+    "oq_banner": [
+      26028,
+      "spot33_oqslot.py fix d: 0x08A6B394[33] = 26028 (= face_r, OQ face_r base 0x64B7 + 245). Resolves P2.1 'check vs spot33_oqslot' = 26028 confirmed"
+    ],
+    "oq_row": [
+      [
+        26028,
+        26063,
+        25929
+      ],
+      "spot33_oqslot.py ROW33 (face_r, face, name)"
+    ],
+    "burst_ctl": [
+      128,
+      "0x80 = module controller 0 = TRI (spot33_reflect TRINITY_CTL)"
+    ],
+    "ex_run_mult": [
+      1.4,
+      "built EXRUN constant (high half 0x3fb3, low half 0x3333) at 0x089a8b68/6c = f32 0x3FB33333 = 1.4 (spot33_exspeed EXSPEED_MULT 1.40; packages/sora-R4 ex_run_speed mult 1.4). Was 1.3984375 (lui half only): caught 2026-10-20 by the P2.4 pilot runtime (+0xBC x1.3984 on the pilot vs x1.4000 on the oracle), notes/phase2/P2.4-exrun-pilot.md"
+    ],
+    "key": [
+      "sev120",
+      "owner_tables name keys / voice key table [33] = sev120"
+    ],
+    "params": {
+      "layout": "behaviours-v1",
+      "items": [
+        [
+          678,
+          679,
+          680,
+          681
+        ],
+        "spot33_exitems.py KK_ID, PB_ID, SK_ID, CP_ID"
+      ],
+      "voice_bar": [
+        42,
+        "spot33_reflect.py: bar-fill voice 'Give me strength!' = voice slot 42"
+      ],
+      "voice_reflect": [
+        7,
+        "spot33_reflectvoice.py: 'Back off!' = voice slot 7"
+      ],
+      "_retired": "crown_drain (0.769) RETIRED 2026-10-21 (P2.4 step 4): the Crown Pendant factor is the item_fx EX_DRAIN row of item 681 (HELM reads it since step 2); the f32 slot at params +0x0C stays 0 and registry.py refuses a source that sets it. shield_pct (192) retired the same way in step 3."
+    }
+  },
+  "behaviours": {
+    "_about": "P2.4 step 1 (2026-10-20, Claude P2.4 step-1 helper): EXTRA.REG aux records 'behaviours-v1 aux' read by EXTRA.PRX v2 (registry.py AUX_*; notes/phase2/P2.4-tri.md). Values = the bytes of the frozen oracle R4 (TRI table 0x089C24C8, TBV_VOICE halves 0x14e / 0x521a, EE_A immediates).",
+    "tri": {
+      "voice_bank": [
+        219100,
+        "spot33_reflect.py TBV_VOICE: voice id 21910042 (halves 0x14e / 0x521a, BOTH decoded) = bank 219100 x 100 + slot 42 (params.voice_bar); bank = 210000 + 1000 x (33 - 24) + 100 (voice bank of owner 33, spot33_soundids)"
+      ],
+      "full_motion": [
+        8500,
+        "spot33_reflect.py TRI_FULL (R4 table 0x089C24F8)"
+      ],
+      "inc_motion": [
+        8501,
+        "spot33_reflect.py TRI_INC = [8501] x 4 (every incomplete grade; R4 table 0x089C24E8)"
+      ],
+      "follow_motion": [
+        0,
+        "spot33_reflect.py TRI_FOLLOW (0 = none)"
+      ],
+      "banner_full": [
+        1,
+        "spot33_reflect.py TRI_BANNER_FULL (fighter text 1 = LIMIT BREAK)"
+      ],
+      "banner_name": [
+        0,
+        "spot33_reflect.py TRI_BANNER_NAME (fighter text 0 = burst name)"
+      ],
+      "prompt_text": [
+        2,
+        "spot33_reflect.py TRI_PROMPT: variant-1 prompt text 1 -> 2 ('Rapidly tap O!')"
+      ]
+    },
+    "ee": {
+      "combo_cap": [
+        300,
+        "spot33_reflect.py EE_COMBO_CAP (EE_HIT: at most 300 gauge units per combo)"
+      ],
+      "combo_gap": [
+        60,
+        "spot33_reflect.py EE_COMBO_GAP (hits <= 60 frames apart = one combo; built sltiu 61)"
+      ],
+      "hpref_gain": [
+        10000,
+        "spot33_reflect.py EE_HPREF_GAIN (innate HP Reflect in EX = full refill)"
+      ],
+      "dup_frames": [
+        180,
+        "spot33_reflect.py EE_DUP_FRAMES (HP-Reflect dedup window)"
+      ],
+      "hit_in_ex": [
+        false,
+        "spot33_reflect.py EE_COMBO_IN_EX = 0 (Kingdom Key gain not in EX Mode)"
+      ]
+    },
+    "ex_page": {
+      "_about": "P2.4 step 4 (aux kind 3 EXPAGE, PICID stubs 18/19): Customization -> EX Mode page header. The EX scene's picture bases (15395 face, 15363 name) + owner - 1 would give owner 33 an EN label (15427) and Warrior of Light's face (15395); R4's PICID3/PICID0 replaced them with Sora's own pictures appended to the EX packs.",
+      "face_pic": [
+        15434,
+        "spot33_exitems.py EX_FACE_ID = 15434 (menu_pk_exmode_gim_0 entry 74 = Sora's customize face; R4 PICID loads 15434)"
+      ],
+      "name_pic": [
+        15435,
+        "spot33_exitems.py EX_NAME_ID = 15435 (menu_lpk_exmode_gim_0 EN entry 75 = Sora's name plate; R4 PICID loads 15435)"
+      ]
+    }
+  },
+  "items": {
+    "owned": [
+      [
+        678,
+        679,
+        680,
+        681
+      ],
+      "spot33_exitems.py ITEMS (Sora-only equip)"
+    ],
+    "start_owned": [
+      [
+        678,
+        679,
+        680,
+        681
+      ],
+      "spot33_exitems.py ENSURE / NEWGAME_GIVE (R4: a fresh game and an old save both own all four items once, count 1, flags 0x0b); P2.4 step 4 = bit 7 of the item_owner byte"
+    ],
+    "scale": [
+      {
+        "item": 678,
+        "slot": 0,
+        "points": [
+          4,
+          40,
+          58,
+          63,
+          106
+        ],
+        "src": "spot33_exitems.py SCALE_TAB Kingdom Key slot 0 ATK (R4 dead jump table TAB 0x089d2044, aux kind 4 SCALE since P2.4 step 4)"
+      },
+      {
+        "item": 679,
+        "slot": 2,
+        "points": [
+          428,
+          1882,
+          2610,
+          2610,
+          6482
+        ],
+        "src": "spot33_exitems.py SCALE_TAB Protect Belt slot 2 HP"
+      },
+      {
+        "item": 680,
+        "slot": 1,
+        "points": [
+          3,
+          39,
+          61,
+          67,
+          131
+        ],
+        "src": "spot33_exitems.py SCALE_TAB Save the King slot 1 DEF"
+      },
+      {
+        "item": 681,
+        "slot": 3,
+        "points": [
+          38,
+          167,
+          255,
+          255,
+          629
+        ],
+        "src": "spot33_exitems.py SCALE_TAB Crown Pendant slot 3 BRV"
+      }
+    ],
+    "fx": [
+      {
+        "item": 678,
+        "effect": "EX_HIT_GAIN",
+        "value": 100,
+        "src": "spot33_reflect.py EE_HIT_GAIN (cap EE_COMBO_CAP 300 per combo -> aux in P2.4)"
+      },
+      {
+        "item": 679,
+        "effect": "EX_GUARD_GAIN",
+        "value": 1000,
+        "src": "spot33_reflect.py EE_GUARD_GAIN (Protect Belt, per blocked hit)"
+      },
+      {
+        "item": 680,
+        "effect": "REFLECT_POWER",
+        "value": 1.5,
+        "src": "spot33_exitems.py SHIELD_MULT (R4 SHIELD: power x 192 >> 7; module SHIELD stub 20 uses round(1.5 x 128) = 192, P2.4 step 3). The duplicate params.shield_pct (192) was retired 2026-10-21"
+      },
+      {
+        "item": 681,
+        "effect": "EX_DRAIN",
+        "value": 0.7692307692307692,
+        "src": "spot33_exitems.py CROWN_DRAIN"
+      }
+    ]
+  },
+  "flags": [
+    {
+      "flag": 925,
+      "use": "unlock (Sora's PP Catalog purchase)",
+      "gate": true,
+      "reuse_vanilla": "Chaos's unlock flag (row 22); Chaos is not playable in this mod",
+      "src": "spot33_catalog.py, unlock table row 22"
+    },
+    {
+      "flag": 888,
+      "use": "Encounter Voice - Sora purchase",
+      "gate": true,
+      "src": "spot33_jukebox.py EV_FLAG"
+    },
+    {
+      "flag": 1263,
+      "use": "BGM KHII - Tension Rising",
+      "gate": true,
+      "src": "spot33_unlockflags.py"
+    },
+    {
+      "flag": 1264,
+      "use": "BGM KHII - Working Together",
+      "gate": true,
+      "src": "spot33_unlockflags.py"
+    },
+    {
+      "flag": 1265,
+      "use": "BGM KHII - Sinister Shadows",
+      "gate": true,
+      "src": "spot33_unlockflags.py"
+    },
+    {
+      "flag": 1266,
+      "use": "KH icon set (uicn 414-416)",
+      "gate": true,
+      "src": "spot33_unlockflags.py"
+    },
+    {
+      "flag": 1267,
+      "use": "Avatar (uicn 417)",
+      "gate": true,
+      "src": "spot33_unlockflags.py"
+    },
+    {
+      "flag": 1268,
+      "use": "reserved (Sora block)",
+      "gate": true,
+      "reserved": true,
+      "src": "spot33_unlockflags.py reserved 1263..1270"
+    },
+    {
+      "flag": 1269,
+      "use": "reserved (Sora block)",
+      "gate": true,
+      "reserved": true,
+      "src": "spot33_unlockflags.py"
+    },
+    {
+      "flag": 1270,
+      "use": "reserved (Sora block)",
+      "gate": true,
+      "reserved": true,
+      "src": "spot33_unlockflags.py"
+    },
+    {
+      "flag": 2093,
+      "use": "catalog NEW tag of Encounter Voice - Sora",
+      "src": "spot33_jukebox.py NEW_FLAG"
+    },
+    {
+      "flag": 3633,
+      "use": "select-grid SEEN flag (3600 + owner)",
+      "src": "spot33_newtag.py"
+    },
+    {
+      "flag": 3681,
+      "use": "Museum Character File viewed",
+      "src": "spot33_museum.py"
+    },
+    {
+      "flag": 2993,
+      "use": "Player Icon 413 viewed (2580 + 413)",
+      "src": "spot33_museum.py"
+    },
+    {
+      "flag": 2263,
+      "use": "catalog NEW tag of the Sora item",
+      "reuse_vanilla": "Chaos's NEW flag (known cosmetic, RR-07)",
+      "src": "spot33_catalog.py"
+    }
+  ],
+  "install": {
+    "objentry_ids": [
+      [
+        1187,
+        1436,
+        1437
+      ],
+      "spot33_museum.py header (P_SEV120_1P/2P/3P)"
+    ],
+    "uicn": [
+      [
+        414,
+        415,
+        416,
+        417
+      ],
+      "owner_tables uicn"
+    ],
+    "title_call_index": [
+      34,
+      "owner_tables title_call; P2.7: informational, the installer derives the index (34 + position among the roster packages with install.title_call)"
+    ],
+    "title_call": [
+      {
+        "sqe": "title_so_SQE",
+        "ddd": "title_so_DDD",
+        "days": [
+          25,
+          29
+        ]
+      },
+      "spot33_vsvoices.py: voice/EN/event/title_call/title_so_SQE.at3 + title_so_DDD.at3, days 25 and 29 (were Exdeath 15/25, Kuja 19/29); P2.7: written by the generic title-call generator (rowgen D13)"
+    ],
+    "_rowgen": "fields below added 2026-10-20 by the P2.3 rowgen helper (P2.3 Q9): install-time table rows written by tools/pkg/rowgen.py; values = the bytes of the frozen oracle R4 (rowgen check IDENTICAL)",
+    "manikin_name": [
+      63,
+      "spot33_ownername.py / spot33_oppinfo.py: 2nd column = 63 too (scenario_names (63,63), opp_info_name (63,63)); default = name_index"
+    ],
+    "start_preset": [
+      250,
+      "spot33_save.py PRESET: start_preset_table 0x089CB7E8[33] = 250"
+    ],
+    "labyrinth_icon": [
+      4141,
+      "spot33_menuart.py WM_ID 0x102D (wm GIM appended to menu_pk_dungeon_gim_0 as entry 4141)"
+    ],
+    "records_icon": [
+      16480,
+      "spot33_museum.py: 0x4060 (face GIM appended to menu_pk_collection_gim_0 as entry 16480)"
+    ],
+    "unlock_row": [
+      22,
+      "eboot_plain.py / spot33_catalog.py: reuses Chaos's unlock row 22 (owner 23); 'append' = the free row at the -1 end"
+    ],
+    "unlock_flag": [
+      925,
+      "spot33_catalog.py: Chaos's unlock flag 925 (flags list)"
+    ],
+    "costume_flags": [
+      [
+        1,
+        1
+      ],
+      "spot33_outfits.py: costume-2 / costume-3 flags -1 -> 1"
+    ],
+    "seen_flag": [
+      3633,
+      "spot33_newtag.py: SEEN flag 3600 + owner (flags list)"
+    ],
+    "qb_row": [
+      31,
+      "roster_patch.py qb-row 23 33 (bootstrap): Chaos's grid row 31"
+    ],
+    "qb_logo": [
+      148,
+      "spot33_qbpics.py LOGO = 148"
+    ],
+    "char_number": [
+      33,
+      "roster_patch.py qb-row: 4th u16 (character number = char_blurbs text id) = owner"
+    ],
+    "select_panel_pos": [
+      30,
+      "roster_patch.py select-swap 32 33 (bootstrap): list entry 30 (was Feral Chaos)"
+    ],
+    "ex_page_row": [
+      22,
+      "spot33_exitems.py EXMODE_ROW_NO = 22 (unused Chaos row)"
+    ],
+    "ex_page_texts": [
+      [
+        82,
+        -1,
+        23,
+        68,
+        83,
+        84,
+        85,
+        82,
+        -1,
+        23,
+        68,
+        83,
+        84,
+        85
+      ],
+      "spot33_exitems.py EXMODE_ROW (14 x i16 after the owner; texts 82..85 of mess_pk_exmode groups 2/3)"
+    ],
+    "grwp_copy_owner": [
+      13,
+      "spot33_grwp.py: Cloud's Max CP growth row (owner 13), index/owner rewritten"
+    ],
+    "ablt_rows": [
+      19,
+      "packages/sora-R4/rows/ablt_rows.json: 19 add rows (clean 790 -> R4 809 rows)"
+    ],
+    "jukebox_group": [
+      true,
+      "spot33_jukebox.py: own Jukebox character entry (menu list caps 33 -> 34)"
+    ],
+    "records_append": [
+      true,
+      "spot33_museum.py: Chaos's Records append (the owner constant 23 at 0x08A3D8F4 -> 33; Chaos is not playable in this mod) lists Sora; P2.3 museum step: REC_APPEND OXT byte (tools/pkg/engine/patches/p23_lookups.py)"
+    ],
+    "_p25": "fields below added 2026-10-21 by the P2.5 save-records helper: written into the EBOOT SRC1 save-record block by tools/pkg/engine/patches/p25_saves.py (REC_MARK / REC_FLAGS), not into EXTRA.REG",
+    "record_mark": [
+      193,
+      "spot33_savefix.py MARK = 0xC1: catch-up version byte at record +0x777 (R4 SORA_REC; bump when Sora's chrl learning table changes)"
+    ],
+    "record_legacy": [
+      true,
+      "spot33_savefix.py case 1a: a Sora record with marker 00 (saves of test20..test343, before the marker existed) counts as a valid record during the friend-card migration (R4 tests owner byte + level only); grandfathered, new packages leave it false"
+    ]
+  }
+}

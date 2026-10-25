@@ -1,0 +1,67 @@
+{
+ "name": "p29-test34",
+ "what": "P2.9 = engine 2.5.1 + Sora + the owner-34 TEST FIGHTER (packages/testfighter, Cloud copy taken from the clean disc at install time), layout C from the CLEAN dump: install.py CLEAN OUT packages/engine-2.5.1 packages/sora-C packages/testfighter --layout C (notes/phase2/P2.9-build.md). Code images = P29-gate + the roster words of owner 34; equiv is run against P29-gate separately (the test fighter data differs by design), so A5 / A16 are skipped with --skip A5,A16.",
+ "ref": "dumps/ULUS10566-P29-gate.iso",
+ "disc_sha256": "f83269383ed65ec9b868d77dc65944ec51a9175a001c10e000dcb4c3518a16a7",
+ "owners": [
+  33,
+  34
+ ],
+ "registry": [
+  "sora",
+  "testfighter"
+ ],
+ "objentry_owners": [
+  34
+ ],
+ "sora_checks": true,
+ "rowgen": true,
+ "equiv": {
+  "expect_engine": false,
+  "allow_site": [],
+  "allow_shrink": [],
+  "allowed_words": null,
+  "controls": []
+ },
+ "owner_scan": {
+  "xori_max": 0,
+  "xori_expected": [],
+  "hits_max": 0,
+  "why": "P2.7/P2.8: xori 0, other owner / package immediates 0, allowed 3 (= P27-capacity)"
+ },
+ "owner_names": {
+  "no_by_code": true
+ },
+ "freed": null,
+ "freed_na": "the freed EBOOT block holds the P2.3 OXT tables now (not free code)",
+ "engine": {
+  "module": "tools/pkg/engine/extra/flags/extra_v2_flags.prx",
+  "reg": "dumps/screens/p29-build/ref/EXTRA.REG.sora+testfighter",
+  "layout": "v2i",
+  "names": true,
+  "p23_upto": "flags"
+ },
+ "package": {
+  "dirs": [
+   "packages/engine-2.5.1",
+   "packages/sora-C",
+   "packages/testfighter"
+  ],
+  "clean": "dumps/ULUS10566.iso",
+  "reference": "dumps/ULUS10566-P27-capacity.iso",
+  "note": "format 1.1 (+ P2.9 clean_copy / raw_from); pkgapply verify reads 1.0 only"
+ },
+ "tree_checks": [
+  "host_v1",
+  "host_v2",
+  "host_p23",
+  "host_p25",
+  "host_p27",
+  "selftests",
+  "host_p29"
+ ],
+ "known": {
+  "A1": "owner 34 has no row in system.bin acas (assist-only table, owners 1..31 + 33; the test fighter has no assist and is not listed in the assist pickers) and the detector false positives miss / reli (sequential ids, not owners); runtime strict battle 0 bad accesses (P2.9-build \u00a74)",
+  "A2": "validate --strict turns the 5 cross-package warnings \"layout pin ... canonical re-encode\" into errors; two fighters editing one pinned text pack = canonical re-pack by design (Mat Q-P28-M2 = yes); without --strict VALID"
+ }
+}

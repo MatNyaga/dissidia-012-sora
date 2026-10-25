@@ -1,0 +1,69 @@
+{
+ "name": "p25-saves",
+ "what": "P2.5 done = P23-flags + generic save records (SRC1 block EBOOT 0x089C2340-0x089C2508 + PKG_REC, GET_RECORD / OQ has-record / friend-card caps; notes/phase2/P2.5-saves.md), recipe tools/pkg/engine/build_p25.sh; module + EXTRA.REG unchanged = the frozen flags recipe (extra/flags/: engine 2.5.0 4e546662..., EXTRA.REG 74eeaa85...)",
+ "ref": "dumps/ULUS10566-P2-oracle-R4.iso",
+ "disc_sha256": "8f163258febef4846978c44866f223552fd15906d84c1bd9a4d97a757cba31c7",
+ "owners": [
+  33
+ ],
+ "registry": [
+  "sora"
+ ],
+ "objentry_owners": [
+  34
+ ],
+ "sora_checks": true,
+ "rowgen": true,
+ "equiv": {
+  "expect_engine": true,
+  "allow_site": [
+   "stub_table",
+   "stub_hooks",
+   "name_index_eboot",
+   "network_name_hook",
+   "p24_freed",
+   "p24_freed_items",
+   "p23_oxt",
+   "p23_pictures",
+   "p23_museum",
+   "p23_oqface",
+   "p23_flags",
+   "p25_saves"
+  ],
+  "allow_shrink": [
+   "OVL_BATTLE_APP:0x08b62f70-0x08b63170"
+  ],
+  "allowed_words": 1214,
+  "controls": [
+   "p25_saves"
+  ]
+ },
+ "owner_scan": {
+  "xori_max": 0,
+  "xori_expected": [],
+  "hits_max": 0,
+  "why": "P2.5: xori 0 and other owner/package immediates 5 -> 0 (allowed 3, no new ALLOW entry; notes/phase2/P2.5-saves.md)"
+ },
+ "owner_names": {
+  "no_by_code": true
+ },
+ "freed": null,
+ "freed_na": "the freed EBOOT block holds the P2.3 OXT tables now (not free code)",
+ "engine": {
+  "module": "tools/pkg/engine/extra/flags/extra_v2_flags.prx",
+  "reg": "tools/pkg/engine/extra/flags/EXTRA.REG",
+  "layout": "v2i",
+  "names": true,
+  "p23_upto": "flags"
+ },
+ "package": null,
+ "package_na": "engine test disc, no package format yet (P2.8); recipe tools/pkg/engine/build_p25.sh",
+ "tree_checks": [
+  "host_v1",
+  "host_v2",
+  "host_p23",
+  "host_p25",
+  "selftests"
+ ],
+ "known": {}
+}

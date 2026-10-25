@@ -9,8 +9,6 @@ History / working note — for the current picture start at [README](../../READM
 > **New session or new agent?** (At the time: read the project's internal work log first. In this repository, start
 > with [AGENTS.md](../../AGENTS.md).)
 > **Want to understand the whole process? Read [`docs/GUIDE.md`](../GUIDE.md).**
->
-> Some tools named here are in the private working project and not published yet: [list](../REPRODUCIBILITY.md#phase-2-tools-not-in-this-snapshot).
 
 Goal: add **new moves** to Dissidia 012 (PSP). Sora is the end goal, moves are the real project.
 

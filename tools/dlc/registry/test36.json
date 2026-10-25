@@ -1,0 +1,234 @@
+{
+ "format": "registry-source v1 (P2.2)",
+ "package": "test36",
+ "placeholder": true,
+ "note": "THROW-AWAY Phase 3 fixture (P3.2, notes/phase3/P3.2-owner-range.md): a copy of Zidane (vanilla owner 17, FF9, nin100) at owner 36. Registry source only: names the vanilla fighter by owner number, holds no game bytes, never released. Numbers from the allocator rules (owner 36), pictures reused from owner 17 (install.picture_owner). Valid only on an engine with the Phase 3 features (registry.py PHASE3); engine 2.7.0 refuses owner 36 with the Phase 3 tasks that remove each blocker.",
+ "row": {
+  "owner": [
+   36,
+   "Phase 3 owner (Mat M1: owners up to 45); page 2 of the grid (M3)"
+  ],
+  "features": [
+   [
+    "PKG_FLAGS",
+    "RECORD_SLOT"
+   ],
+   "record in the package card 57 - owner (Mat M5, P3.8); no behaviours, no items (Mat M8)"
+  ],
+  "panel_tex": [
+   [
+    0,
+    0,
+    0
+   ],
+   "Characters panel page 2 (Mat M6) = P3.6"
+  ],
+  "panel_sprite": [
+   0,
+   "P3.6"
+  ],
+  "name_index": [
+   66,
+   "rule 30 + owner (allocate.py)"
+  ],
+  "record_slot": [
+   36,
+   "P3.8 packed save (Mat Q-P38-1 (a)): record_slot = the owner for 35+; record at save +0x38668"
+  ],
+  "museum_record": [
+   37,
+   "rule owner + 1"
+  ],
+  "pic_slot": [
+   16,
+   "install.picture_owner 17 - 1 (reuse Zidane's menu pictures)"
+  ],
+  "pic_slot_party": [
+   17,
+   "pic_slot + 1"
+  ],
+  "party_frame": [
+   14,
+   "012 newcomers' frame (as Sora and the test fighter)"
+  ],
+  "setup_frame": [
+   16,
+   "Zidane's setup frame row (owner 17 - 1)"
+  ],
+  "oq_name": [
+   125,
+   "rule owner + 89"
+  ],
+  "oq_face_pic": [
+   25668,
+   "OQ icon base 0x6434 + pic_slot"
+  ],
+  "oq_face_layout": [
+   26126,
+   "owner-icon layout 0x660E"
+  ],
+  "oq_banner": [
+   25799,
+   "OQ face_r base 0x64B7 + pic_slot"
+  ],
+  "oq_row": [
+   [
+    25799,
+    25834,
+    25700
+   ],
+   "OQ face_r / face / name bases + pic_slot"
+  ],
+  "burst_ctl": [
+   255,
+   "0xFF = chrp choice (a vanilla controller, no module code)"
+  ],
+  "ex_run_mult": [
+   0.0,
+   "off"
+  ],
+  "key": [
+   "tst036",
+   "fixture key"
+  ],
+  "params": {
+   "layout": "none"
+  }
+ },
+ "items": {
+  "owned": [
+   [],
+   "none (Mat M8: no own items for fighters #3+)"
+  ],
+  "fx": []
+ },
+ "flags": [
+  {
+   "flag": 3216,
+   "use": "unlock purchase",
+   "gate": true,
+   "src": "P3.2 fixture (allocate.py plan --roster packages/sora-C packages/testfighter-2 tools/dlc/registry/test35.json --owner 36): unlock block 3216-3223 (3200 + 8 x (owner - 34))"
+  },
+  {
+   "flag": 3636,
+   "use": "select-grid SEEN flag (3600 + owner)",
+   "src": "P3.2 fixture (allocate.py plan --roster packages/sora-C packages/testfighter-2 tools/dlc/registry/test35.json --owner 36)"
+  }
+ ],
+ "install": {
+  "objentry_ids": [
+   [
+    1082,
+    1083,
+    1084
+   ],
+   "P3.2 fixture (allocate.py plan --roster packages/sora-C packages/testfighter-2 tools/dlc/registry/test35.json --owner 36): highest free run of 3 below 1338 not taken by sora / testfighter-2 / test35 (1162-1164)"
+  ],
+  "uicn": [
+   [],
+   "none"
+  ],
+  "manikin_name": [
+   66,
+   "= name_index (default)"
+  ],
+  "start_preset": [
+   76,
+   "Chaos's unreferenced eqpm preset 76 (P3.9 C5: 77, 76 after the test fighter's 78)"
+  ],
+  "labyrinth_icon": [
+   4124,
+   "Zidane's vanilla Labyrinth icon (menu 0x08B4173C[17] = 4124): reused, no new picture"
+  ],
+  "records_icon": [
+   16417,
+   "Zidane's vanilla Records icon (menu 0x08A40720[17] = 16417): reused"
+  ],
+  "unlock_row": [
+   "append",
+   "relocated unlock table (P3.4)"
+  ],
+  "unlock_flag": [
+   3216,
+   "flags list"
+  ],
+  "costume_flags": [
+   [
+    1,
+    1
+   ],
+   "as the test fighter"
+  ],
+  "seen_flag": [
+   3636,
+   "flags list (3600 + owner)"
+  ],
+  "qb_row": [
+   "append",
+   "grid page 2 (Mat M3, P3.5)"
+  ],
+  "qb_logo": [
+   8,
+   "Zidane's vanilla series logo (logo number 8)"
+  ],
+  "char_number": [
+   36,
+   "= owner (blurb text id)"
+  ],
+  "select_panel_pos": [
+   "append",
+   "Characters panel page 2 (Mat M6, P3.6)"
+  ],
+  "ex_page_row": [
+   "append",
+   "EX Mode page list move (P3.7)"
+  ],
+  "ex_page_texts": [
+   [
+    86,
+    -1,
+    23,
+    68,
+    87,
+    88,
+    89,
+    86,
+    -1,
+    23,
+    68,
+    87,
+    88,
+    89
+   ],
+   "placeholder: the test fighter's texts"
+  ],
+  "grwp_copy_owner": [
+   17,
+   "Zidane's Max CP growth row"
+  ],
+  "ablt_rows": [
+   19,
+   "Zidane's 19 ablt rows (clean disc: owner 17 idx 0..18), all added (no clean placeholder row above owner 34)"
+  ],
+  "jukebox_group": [
+   false,
+   "no Jukebox entry"
+  ],
+  "records_append": [
+   false,
+   "not the Records append owner"
+  ],
+  "record_mark": [
+   1,
+   "first catch-up version (any 1..255)"
+  ],
+  "record_legacy": [
+   false,
+   "new package"
+  ],
+  "picture_owner": [
+   17,
+   "reuse Zidane's menu pictures everywhere (no picture added to any pack)"
+  ]
+ }
+}

@@ -1,0 +1,261 @@
+{
+  "context": [
+    {
+      "va": "0x0886F27C"
+    },
+    {
+      "va": "0x0886F284"
+    },
+    {
+      "va": "0x08881A8C"
+    },
+    {
+      "va": "0x08881A94"
+    },
+    {
+      "va": "0x08933614"
+    },
+    {
+      "va": "0x08933618"
+    },
+    {
+      "va": "0x08933620"
+    },
+    {
+      "va": "0x08933628"
+    }
+  ],
+  "context_sha256": "7c5b3b12a5528845ee0441505d38e88631c06a94bd58fd3fd8d14a40c71d8e36",
+  "file": "EBOOT.BIN (plain ELF)",
+  "format": 1,
+  "game_words": "the game's own words are not stored here, only their addresses and sha256 values; tools/pkg/engine/patches/gamewords.py reads them from the clean dump and checks them",
+  "id": "engine-loader",
+  "iso_sector": 560,
+  "old_sha256": "c85354ce655f5187ef6c1a57b66d2b125a6c154871357ede8baffb665b7590b0",
+  "spare_word": "0x0886EF90",
+  "stub": "0x0886EF60",
+  "va_to_file": "file offset = VA - 0x08804040 + 0x1018",
+  "what": "EBOOT: module loader FUN_0886eebc rewritten (same behaviour for libfont/libsuppreacc + mode 2 = one try, no retry) + stub 0x0886EF60 loading data/module/extra.prx once; boot site 0x0893361C jal FUN_08862650 -> jal stub (stub tail-jumps to FUN_08862650). Missing/failed EXTRA.PRX = boot continues (P0.2 runtime PASS).",
+  "words": [
+    {
+      "same": true,
+      "va": "0x0886EEBC"
+    },
+    {
+      "new": "0xAFB10118",
+      "va": "0x0886EEC0"
+    },
+    {
+      "new": "0xAFBF0120",
+      "va": "0x0886EEC4"
+    },
+    {
+      "new": "0x30D100FF",
+      "va": "0x0886EEC8"
+    },
+    {
+      "new": "0xAFB1011C",
+      "va": "0x0886EECC"
+    },
+    {
+      "new": "0x0E218C12",
+      "va": "0x0886EED0"
+    },
+    {
+      "new": "0x03A02025",
+      "va": "0x0886EED4"
+    },
+    {
+      "new": "0x34020014",
+      "va": "0x0886EED8"
+    },
+    {
+      "new": "0xAFA20100",
+      "va": "0x0886EEDC"
+    },
+    {
+      "new": "0xAFA00104",
+      "va": "0x0886EEE0"
+    },
+    {
+      "new": "0xAFA00108",
+      "va": "0x0886EEE4"
+    },
+    {
+      "new": "0xAFA0010C",
+      "va": "0x0886EEE8"
+    },
+    {
+      "new": "0x3A240001",
+      "va": "0x0886EEEC"
+    },
+    {
+      "new": "0x2C840001",
+      "va": "0x0886EEF0"
+    },
+    {
+      "new": "0xAFA40110",
+      "va": "0x0886EEF4"
+    },
+    {
+      "new": "0x03A02025",
+      "va": "0x0886EEF8"
+    },
+    {
+      "new": "0x00002825",
+      "va": "0x0886EEFC"
+    },
+    {
+      "new": "0x0E2715F6",
+      "va": "0x0886EF00"
+    },
+    {
+      "new": "0x27A60100",
+      "va": "0x0886EF04"
+    },
+    {
+      "new": "0x1C400006",
+      "va": "0x0886EF08"
+    },
+    {
+      "new": "0x00408825",
+      "va": "0x0886EF0C"
+    },
+    {
+      "new": "0x8FA2011C",
+      "va": "0x0886EF10"
+    },
+    {
+      "new": "0x1040FFF8",
+      "va": "0x0886EF14"
+    },
+    {
+      "new": "0x00000000",
+      "va": "0x0886EF18"
+    },
+    {
+      "new": "0x1000000C",
+      "va": "0x0886EF1C"
+    },
+    {
+      "new": "0x02201025",
+      "va": "0x0886EF20"
+    },
+    {
+      "new": "0x02202025",
+      "va": "0x0886EF24"
+    },
+    {
+      "new": "0x00002825",
+      "va": "0x0886EF28"
+    },
+    {
+      "new": "0x00003025",
+      "va": "0x0886EF2C"
+    },
+    {
+      "new": "0x00003825",
+      "va": "0x0886EF30"
+    },
+    {
+      "new": "0x0E2715F2",
+      "va": "0x0886EF34"
+    },
+    {
+      "new": "0x00004025",
+      "va": "0x0886EF38"
+    },
+    {
+      "new": "0x04410004",
+      "va": "0x0886EF3C"
+    },
+    {
+      "new": "0x02201025",
+      "va": "0x0886EF40"
+    },
+    {
+      "new": "0x0E2715F0",
+      "va": "0x0886EF44"
+    },
+    {
+      "same": true,
+      "va": "0x0886EF48"
+    },
+    {
+      "new": "0x00001025",
+      "va": "0x0886EF4C"
+    },
+    {
+      "new": "0x8FB10118",
+      "va": "0x0886EF50"
+    },
+    {
+      "new": "0x8FBF0120",
+      "va": "0x0886EF54"
+    },
+    {
+      "new": "0x03E00008",
+      "va": "0x0886EF58"
+    },
+    {
+      "new": "0x27BD0130",
+      "va": "0x0886EF5C"
+    },
+    {
+      "new": "0x27BDFFF0",
+      "va": "0x0886EF60"
+    },
+    {
+      "new": "0xAFBF0000",
+      "va": "0x0886EF64"
+    },
+    {
+      "new": "0x3C050887",
+      "va": "0x0886EF68"
+    },
+    {
+      "new": "0x24A5EF84",
+      "va": "0x0886EF6C"
+    },
+    {
+      "new": "0x0E21BBAF",
+      "va": "0x0886EF70"
+    },
+    {
+      "new": "0x34060002",
+      "va": "0x0886EF74"
+    },
+    {
+      "new": "0x8FBF0000",
+      "va": "0x0886EF78"
+    },
+    {
+      "new": "0x0A218994",
+      "va": "0x0886EF7C"
+    },
+    {
+      "new": "0x27BD0010",
+      "va": "0x0886EF80"
+    },
+    {
+      "new": "0x72747865",
+      "va": "0x0886EF84"
+    },
+    {
+      "new": "0x72702E61",
+      "va": "0x0886EF88"
+    },
+    {
+      "new": "0x00000078",
+      "va": "0x0886EF8C"
+    },
+    {
+      "new": "0x00000000",
+      "va": "0x0886EF90"
+    },
+    {
+      "new": "0x0E21BBD8",
+      "va": "0x0893361C"
+    }
+  ]
+}

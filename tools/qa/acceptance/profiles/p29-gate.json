@@ -1,0 +1,81 @@
+{
+ "name": "p29-gate",
+ "what": "P2.9 / E6 = engine package 2.5.1 (visibility gate) + Sora, installer layout C from the CLEAN dump: install.py CLEAN OUT packages/engine-2.5.1 packages/sora-C --layout C (notes/phase2/P2.9-build.md). Code images = P28-soraC + the 34 gate words (allow-site visibility_gate); data, module and EXTRA.REG = P28-soraC.",
+ "ref": "dumps/ULUS10566-P2-oracle-R4.iso",
+ "disc_sha256": "03dcd480041eecfdab82ca462ce9f261da261b227ee032fb07b9c1fa24456be3",
+ "owners": [
+  33
+ ],
+ "registry": [
+  "sora"
+ ],
+ "objentry_owners": [
+  34
+ ],
+ "sora_checks": true,
+ "rowgen": true,
+ "equiv": {
+  "expect_engine": true,
+  "allow_site": [
+   "stub_table",
+   "stub_hooks",
+   "name_index_eboot",
+   "network_name_hook",
+   "p24_freed",
+   "p24_freed_items",
+   "p23_oxt",
+   "p23_pictures",
+   "p23_museum",
+   "p23_oqface",
+   "p23_flags",
+   "p25_saves",
+   "p27_grid",
+   "visibility_gate"
+  ],
+  "allow_shrink": [
+   "OVL_BATTLE_APP:0x08b62f70-0x08b63170"
+  ],
+  "allowed_words": 1219,
+  "controls": [
+   "visibility_gate"
+  ],
+  "why_1219": "vs the oracle R4: P28-soraC 1217 + the 2 gate hooks; the 32 gate words sit in the dead jump table, where R4 already differed from P28 (R4 kept its SCALE code there, P2.4 step 4 cleaned it), so they were already counted"
+ },
+ "owner_scan": {
+  "xori_max": 0,
+  "xori_expected": [],
+  "hits_max": 0,
+  "why": "P2.7/P2.8: xori 0, other owner / package immediates 0, allowed 3 (= P27-capacity)"
+ },
+ "owner_names": {
+  "no_by_code": true
+ },
+ "freed": null,
+ "freed_na": "the freed EBOOT block holds the P2.3 OXT tables now (not free code)",
+ "engine": {
+  "module": "tools/pkg/engine/extra/flags/extra_v2_flags.prx",
+  "reg": "tools/pkg/engine/extra/flags/EXTRA.REG",
+  "layout": "v2i",
+  "names": true,
+  "p23_upto": "flags"
+ },
+ "package": {
+  "dirs": [
+   "packages/engine-2.5.1",
+   "packages/sora-C"
+  ],
+  "clean": "dumps/ULUS10566.iso",
+  "reference": "dumps/ULUS10566-P27-capacity.iso",
+  "note": "format 1.1; engine 2.5.1 (gate). pkgapply verify reads 1.0 only."
+ },
+ "tree_checks": [
+  "host_v1",
+  "host_v2",
+  "host_p23",
+  "host_p25",
+  "host_p27",
+  "selftests",
+  "host_p29"
+ ],
+ "known": {}
+}

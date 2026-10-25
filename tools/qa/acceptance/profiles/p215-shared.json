@@ -1,0 +1,68 @@
+{
+ "name": "p215-shared",
+ "what": "P2.15 shared tables = packages/engine-2.6.0 (frozen; the default packages/engine is 2.7.0 since 2026-10-23) + Sora (sora-C, bytes.v1 rows) + the owner-34 test fighter with the shared-table rows (packages/testfighter-2: seco.v1 CPU AI row, assist.v1 row + kind-8 objentry rows + assist files, catalog.v1 PP Catalog item; registry tools/dlc/registry/testfighter-2.json incl. install.assist_picker), layout C from the CLEAN dump: install.py CLEAN OUT packages/engine-2.6.0 packages/sora-C packages/testfighter-2 --layout C (notes/phase2/P2.15-shared-tables.md). Content = P29-roster + exactly the expected table rows / files (equiv vs P29-roster is run separately: A5 / A16 skipped with --skip A5,A16).",
+ "ref": "dumps/ULUS10566-P29-roster.iso",
+ "disc_sha256": "32266e71e174e5114d1bf6ed3958c7d69a40f120dbc2e2a8935d3942d173bdc2",
+ "owners": [
+  33,
+  34
+ ],
+ "registry": [
+  "sora",
+  "testfighter-2"
+ ],
+ "objentry_owners": [
+  34
+ ],
+ "sora_checks": true,
+ "rowgen": true,
+ "equiv": {
+  "expect_engine": false,
+  "allow_site": [],
+  "allow_shrink": [],
+  "allowed_words": null,
+  "controls": []
+ },
+ "owner_scan": {
+  "xori_max": 0,
+  "xori_expected": [],
+  "hits_max": 0,
+  "why": "P2.7/P2.8: xori 0, other owner / package immediates 0, allowed 3 (= P27-capacity)"
+ },
+ "owner_names": {
+  "no_by_code": true
+ },
+ "freed": null,
+ "freed_na": "the freed EBOOT block holds the P2.3 OXT tables now (not free code)",
+ "engine": {
+  "module": "tools/pkg/engine/extra/roster/extra_v2_roster.prx",
+  "reg": "dumps/screens/p215/ref/EXTRA.REG.p215-shared",
+  "layout": "v2i",
+  "names": true,
+  "p23_upto": "flags"
+ },
+ "package": {
+  "dirs": [
+   "packages/engine-2.6.0",
+   "packages/sora-C",
+   "packages/testfighter-2"
+  ],
+  "clean": "dumps/ULUS10566.iso",
+  "reference": "dumps/ULUS10566-P27-capacity.iso",
+  "note": "format 1.1 (+ P2.9 clean_copy / raw_from); pkgapply verify reads 1.0 only"
+ },
+ "tree_checks": [
+  "host_v1",
+  "host_v2",
+  "host_p23",
+  "host_p25",
+  "host_p27",
+  "selftests",
+  "host_p29",
+  "host_p29b"
+ ],
+ "known": {
+  "A1": "owner 34 has no row in system.bin acas (the CPU's random-assist table, FUN_088b50a4; the player's picker uses OVL_MENU_APP 0x08AE45FA = owner_tables assist_picker_order, which lists 34 on this disc) and the detector false positives miss / reli (sequential ids, not owners); runtime strict battle with the Test Fighter assist called: 0 bad accesses",
+  "A2": "validate --strict turns the 5 cross-package warnings \"layout pin ... canonical re-encode\" into errors; two fighters editing one pinned text pack = canonical re-pack by design (Mat Q-P28-M2 = yes); without --strict VALID"
+ }
+}

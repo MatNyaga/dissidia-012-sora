@@ -78,3 +78,8 @@ node_modules/
 /codex/QUESTIONS.md
 /codex/TASKS.md
 /codex/**/HANDOFF.md
+
+# Dummy text placeholders of the package-format example (no game data; they only carry game-like names)
+!/tools/pkg/examples/mini/files/**
+# Local reference files made from your own disc (game words): never commit
+*.local.json
